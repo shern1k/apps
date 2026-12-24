@@ -41,15 +41,34 @@ jobs:
           get $P/model.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task
           test $(stat -c %s $P/model.task) -gt 5000000
 
-      - name: Мужской голос
+      # Новая запись голоса: android/cuts.txt говорит, откуда взять записи и где границы фраз.
+      # Готовые фразы сохраняются в папку voice, а сам cuts.txt удаляется.
+      - name: Нарезка голоса
+        if: hashFiles('android/cuts.txt') != ''
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install -q piper-tts==1.9.2
-          V=https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/ru_RU/dmitri/medium/ru_RU-dmitri-medium.onnx
-          curl -fsSL --retry 5 --retry-all-errors -o /tmp/v.onnx $V
-          curl -fsSL --retry 5 --retry-all-errors -o /tmp/v.onnx.json $V.json
+          grep '^part' android/cuts.txt | while read -r _ n url; do
+            curl -fsSL --retry 3 -o /tmp/p$n.wav "$url"
+            ffmpeg -nostdin -loglevel error -y -i /tmp/p$n.wav -af loudnorm=I=-15:TP=-1.5:LRA=7 -ar 44100 -ac 1 /tmp/n$n.wav
+          done
+          grep '^cut' android/cuts.txt | while read -r _ n name from to; do
+            d=$(awk "BEGIN{print $to-$from}"); f=$(awk "BEGIN{print $d-0.05}")
+            ffmpeg -nostdin -loglevel error -y -i /tmp/n$n.wav -ss $from -t $d -af "asetpts=PTS-STARTPTS,afade=t=in:d=0.02,afade=t=out:st=$f:d=0.05" -b:a 80k -map_metadata -1 voice/$name.mp3
+          done
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git rm -q --ignore-unmatch android/cuts.txt android/voice.py
+          git add voice && git commit -qm 'Голос тренера' && git push -q origin HEAD:${{ github.ref_name }}
+
+      - name: Мужской голос
+        run: |
+          cp -r voice site/
           node android/phrases.mjs > /tmp/phrases.json
-          python android/voice.py /tmp/v.onnx /tmp/phrases.json site/voice
+          node -e '
+            const fs = require("fs"), list = JSON.parse(fs.readFileSync("voice/list.json")), all = JSON.parse(fs.readFileSync("/tmp/phrases.json"));
+            const no = all.filter(t => !list[t] || !fs.existsSync("voice/" + list[t]) || fs.statSync("voice/" + list[t]).size < 3000);
+            if (no.length) { console.log("::error::Нет записи для фраз: " + no.join("; ")); process.exit(1); }
+            console.log("Фраз с голосом:", all.length);'
 
       # Ключ подписи создаётся один раз и хранится в репозитории зашифрованным паролем KEY_PASS.
       # Потеряешь пароль или файл keys/app.enc — обновления не встанут поверх старой версии.
