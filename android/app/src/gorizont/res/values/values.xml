@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="name">Горизонт</string>
+    <string name="start" translatable="false">index.html</string>
+    <color name="back">#cfe6f0</color>
+    <style name="App" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/back</item>
+        <item name="android:statusBarColor">@color/back</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
