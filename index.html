@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#8ccbea">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Горизонт">
+<title>Горизонт</title>
+<meta name="claude:search" content="Прототип семейного приложения об учёбе и экранном времени: TikTok, YouTube и игры закрыты, пока ребёнок не ответит на школьные вопросы с 1 по 11 класс, не сделает упражнение перед камерой или паузу с дыханием. Родителя добавляют по желанию: он входит по PIN, видит статистику и ставит лимит. Серия дней ведёт точку вверх по горе, есть норма дня, календарь и звания, кнопки сделаны из стекла. Похоже на Forest или one sec, но время нужно заработать.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1c2430;--mute:#586273;--line:#e4e8ee;--card:#f7f9fb;--edge:#d3dae4;--blue:#2f6bdb;--red:#c8423b;--amber:#e0a02c;--green:#2f8a60;--soft:cubic-bezier(.2,.8,.2,1);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:#dfe6ee;color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;-webkit-text-size-adjust:100%;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+input,.code,.bk b{user-select:text;-webkit-user-select:text}
+h1{font-size:16px;margin:0;font-weight:800;white-space:nowrap}
+
+/* приложение: на телефоне весь экран, на компьютере колонка посередине */
+main{height:100vh;height:100dvh;display:grid;align-items:center}
+.screen{--face:#e8f0fc;--acc:#2f6bdb;--fg:#fff;background:var(--face);width:100%;max-width:480px;height:100%;margin:0 auto;position:relative;overflow:hidden;display:flex;flex-direction:column;transition:background .5s}
+@media(min-width:561px){.screen{height:min(100%,860px);border-radius:28px;box-shadow:0 20px 40px #1c243022}}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;font-weight:700;padding:calc(14px + var(--st)) 20px 8px}
+#hello{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
+
+/* вкладки: четыре грани куба */
+.stage{flex:1;position:relative;perspective:1000px;touch-action:pan-y;overflow:hidden}
+.stage.turn{background:#b9c3d1}
+.face{position:absolute;inset:0;overflow:hidden auto;padding:8px 18px 20px;display:flex;flex-direction:column;gap:18px;backface-visibility:hidden}
+.face h2{margin:0;font-size:28px;line-height:1.1;font-weight:800}
+.face p{margin:0}
+.top{display:flex;align-items:center;gap:14px}
+.top>div:last-child{flex:1}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:10px 12px calc(12px + var(--sb));padding:6px;border-radius:24px;background:#fff;box-shadow:0 4px 0 #1c24301f;position:relative;z-index:1}
+.tabs button{border:0;background:none;color:var(--mute);font:inherit;font-size:13px;font-weight:600;line-height:1.2;min-height:54px;border-radius:18px;padding:4px 2px;cursor:pointer;display:grid;justify-items:center;align-content:center;gap:2px;transition:transform .25s var(--soft),background .25s,color .25s,box-shadow .25s}
+.tabs svg{width:22px;height:22px;fill:currentColor}
+.tabs [aria-current=page]{background:var(--acc);color:var(--fg);transform:translateY(-6px);box-shadow:0 4px 0 color-mix(in srgb,var(--acc),#000 25%)}
+
+/* объёмные фигуры: одна форма, сложенная слоями */
+.sol{width:84px;height:84px;perspective:500px;flex:none}
+.sol>div{width:100%;height:100%;position:relative;transform-style:preserve-3d;transform:rotateX(-14deg) rotateY(-28deg)}
+.sol svg{position:absolute;inset:0;width:100%;height:100%}
+.sol.big{width:124px;height:124px;align-self:center;margin:4px 0}
+
+.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px}
+.app{background:none;border:0;color:var(--ink);font:inherit;font-size:13px;font-weight:600;line-height:1.3;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:4px 0;border-radius:14px}
+.ic{--c:#10131a;width:66px;height:66px;border-radius:20px;display:grid;place-items:center;position:relative;margin-bottom:10px;background:var(--c);box-shadow:inset 0 2px 0 #fff4,0 6px 0 color-mix(in srgb,var(--c),#1c2430 26%);transition:transform .15s,box-shadow .15s}
+.ic svg{width:34px;height:34px;fill:currentColor}
+@media(hover:hover){.app:hover .ic{transform:perspective(300px) rotateX(8deg) rotateY(-10deg) translateY(-2px)}}
+.app:active .ic{transform:translateY(5px);box-shadow:inset 0 2px 0 #fff4,0 1px 0 color-mix(in srgb,var(--c),#1c2430 26%)}
+.lock{position:absolute;right:-7px;top:-7px;background:#fff;color:var(--ink);font-size:13px;font-weight:800;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;box-shadow:0 2px 0 #b8c3d3}
+.open .lock{background:#2f8a60;color:#fff;box-shadow:0 2px 0 #21664a}
+.app small{font-size:13px;font-weight:600;color:var(--mute)}
+
+/* кнопки: у каждой есть толщина, при нажатии она уходит вниз */
+button.o,.btn{--e:var(--edge);min-height:50px;border-radius:16px;border:0;background:var(--card);color:var(--ink);font:inherit;font-weight:600;line-height:1.3;padding:12px 16px;text-align:start;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line),inset 0 2px 0 #ffffff30,0 5px 0 var(--e);transition:transform .1s,box-shadow .1s,background .2s;margin-bottom:5px}
+.btn{text-align:center}
+.btn:not(.ghost){--e:#2351a7;background:#2f6bdb;color:#fff;box-shadow:inset 0 1px 0 #fff4,0 5px 0 var(--e)}
+.face .btn{flex:none}
+.face .btn.ghost{--e:#ebcfca;background:#fff}
+button.o:active:not(:disabled),.btn:active{transform:translateY(5px);box-shadow:inset 0 2px 0 #fff3,0 0 0 var(--e)}
+button.o.ok{--e:#21664a;background:#2f8a60;color:#fff}
+button.o.bad{--e:#96302a;background:#c8423b;color:#fff}
+button.o:disabled{cursor:default}
+:is(.btn,.o,.app,.tabs button,.flip,.ex):focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+/* экраны поверх вкладок */
+.ov,.gh{position:absolute;inset:0;padding:calc(24px + var(--st)) 20px calc(24px + var(--sb));perspective:1000px}
+.ov{background:var(--bg);color:var(--ink);overflow:hidden auto;z-index:2}
+.gh{z-index:3;pointer-events:none;overflow:hidden;color:var(--ink)}
+.gh .pg{position:absolute;left:20px;right:20px}
+.pg{display:flex;flex-direction:column;gap:14px;backface-visibility:hidden}
+.ov h3,.gh h3{margin:0;font-size:24px;line-height:1.15;font-weight:800}
+.ov p,.gh p{margin:0;color:var(--mute)}
+.ov h4,.gh h4{margin:8px 0 0;font-size:16px}
+.c{text-align:center}
+.prog{height:12px;background:var(--line);border-radius:8px;overflow:hidden;box-shadow:inset 0 2px 3px #0003}
+.prog i{display:block;height:100%;border-radius:8px;background:#2f6bdb;transition:width .4s var(--soft)}
+.q{font-size:20px;line-height:1.35;font-weight:600;padding:18px;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line),0 6px 0 var(--edge);margin-bottom:6px}
+.opts{display:grid;gap:10px}
+.why{font-size:15px}
+.breath{width:180px;height:180px;border-radius:50%;background:radial-gradient(circle at 34% 24%,#cfe9dd,#5d9a80 48%,var(--tint));margin:16px auto;display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px;transform:scale(.6);transition:transform 4s ease-in-out}
+.breath.in{transform:scale(1)}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
+select,input:not([type=checkbox]){font:inherit;font-size:16px;font-weight:600;min-height:50px;border-radius:14px;border:0;background:var(--card);color:var(--ink);padding:0 12px;width:100%;box-shadow:inset 0 0 0 1px var(--line),inset 0 4px 5px #0002}
+.face select{background:#fff;color:#10131a;color-scheme:light}
+.tg{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:16px;cursor:pointer;background:var(--card);box-shadow:inset 0 0 0 1px var(--line),0 5px 0 var(--edge);margin-bottom:5px}
+.tg input{width:24px;height:24px;accent-color:var(--blue);flex:none;margin-top:2px}
+.tg b{display:block}
+.tg span{font-size:14px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+.err{color:#b5362f;font-size:14px;font-weight:600;min-height:20px}
+.code{font-size:36px;font-weight:800;letter-spacing:.1em;text-align:center;color:#2f6bdb;background:var(--card);border-radius:18px;padding:14px 6px;box-shadow:inset 0 0 0 1px var(--line),0 6px 0 var(--edge);margin-bottom:6px;perspective:400px}
+.code span{display:inline-block}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kpis div{background:var(--card);border-radius:16px;padding:10px 12px;font-size:13px;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line),0 5px 0 var(--edge)}
+.kpis b{display:block;font-size:28px;color:var(--ink);line-height:1.1}
+.br{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:14px;margin-bottom:6px}
+.br i{height:14px;background:#2f6bdb;border-radius:7px;box-shadow:0 3px 0 #2351a7}
+.face .br i{background:#c8423b;box-shadow:0 3px 0 #96302a}
+.br b{text-align:end}
+.cam{position:relative;border-radius:18px;overflow:hidden;background:#10131a;aspect-ratio:4/3}
+.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.live{position:absolute;left:10px;top:10px;background:#10131acc;color:#fff;font-size:13px;padding:3px 8px;border-radius:8px}
+.count{text-align:center;font-size:20px;color:var(--mute)}
+.count b{font-size:56px;color:var(--ink);line-height:1}
+.stp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.stp i{height:10px;border-radius:5px;background:var(--line);position:relative;overflow:hidden;box-shadow:inset 0 2px 2px #0002}
+.stp i.done,.stp i.on::after{background:#2f6bdb}
+.stp i.on::after{content:'';position:absolute;inset:0;transform-origin:left}
+.stp+.note{margin-top:-8px}
+.win{font-size:92px;line-height:1;font-weight:800;color:#2f6bdb;text-align:center;margin-top:36px;text-shadow:0 1px 0 #2b62c9,0 2px 0 #295dc0,0 3px 0 #2759b8,0 4px 0 #2555af,0 5px 0 #2351a7}
+.cf{position:absolute;left:50%;top:22%;width:10px;height:15px;border-radius:2px;pointer-events:none;opacity:0}
+
+/* спорт и профиль */
+.ex{border:0;font:inherit;color:var(--mute);background:#fff;border-radius:20px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:start;cursor:pointer;box-shadow:0 5px 0 #bfdccb;transition:transform .12s,box-shadow .12s;line-height:1.3}
+.ex:active{transform:translateY(4px);box-shadow:0 1px 0 #bfdccb}
+.ex b{display:block;font-size:18px;color:var(--ink)}
+.ex span:last-child{font-weight:800;font-size:20px;color:#26734f;white-space:nowrap}
+.flip{border:0;background:none;padding:0;font:inherit;color:var(--ink);perspective:900px;height:178px;flex:none;cursor:pointer;border-radius:24px;display:block;width:100%}
+.flip>span{display:block;position:relative;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.3,.5,1)}
+.flip[aria-pressed=true]>span{transform:rotateY(180deg)}
+.flip>span>span{position:absolute;inset:0 0 8px;border-radius:24px;background:#fff;box-shadow:0 6px 0 #ebcfca;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:start;overflow-wrap:anywhere;line-height:1.3}
+.flip>span>.bk{transform:rotateY(180deg);background:#fdf3dc;box-shadow:0 6px 0 #ead7a8;text-align:center}
+.flip b{font-size:24px;line-height:1.15}
+.flip .bk b{font-size:36px;letter-spacing:.1em}
+
+/* переключатель «Обычный / Сложный» */
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:18px;background:#1c243014;flex:none}
+.seg button{border:0;background:none;color:var(--ink);font:inherit;font-weight:700;line-height:1.2;min-height:48px;border-radius:14px;padding:6px 8px;cursor:pointer;transition:background .2s}
+.seg button span{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+.seg [aria-pressed=true]{background:#fff;box-shadow:0 3px 0 #1c243026}
+.seg button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+/* новый вид: одна картина (гора и солнце) и стекло поверх неё.
+   «Семья» — летний день, «Дисциплина» — холодный рассвет. Размытие только у шапки, вкладок, панели и главных кнопок */
+.screen{--ink:#10262d;--mute:#3f535a;--tint:#14443a;--acc:#e24a22;--s1:#8ccbea;--s2:#f0f9f5;--m0:#b7dccb;--m1:#6db58c;--m2:#357f60;--m3:#1c5a45;--m4:#103c30;--sun:#ffc63a;
+ --card:#ffffffa8;--edge:#0000;--line:#10262d1f;--rim:inset 0 1px 0 #fff,inset 0 0 0 1px #ffffff8c,inset 0 -8px 14px -10px #fff;--cast:0 10px 24px -10px #10262d59;color:var(--ink);background:var(--s2)}
+.screen[data-mode=self]{--tint:#12323c;--s1:#a5c6d5;--s2:#f7ece2;--m0:#abc5ca;--m1:#4f7f8b;--m2:#2a5763;--m3:#173f4b;--m4:#0c2831;--sun:#f0552b}
+/* гора за всеми экранами: на главной видна целиком, на остальных уходит в дымку */
+.scene{position:absolute;inset:0;width:100%;height:100%;transition:opacity .5s,transform .7s var(--soft);transform:scale(1.02)}
+.screen:not([data-view=home]) .scene{opacity:.22;transform:scale(1.12) translateY(-3%)}
+.stage{position:absolute;inset:0}
+.stage.turn{background:none}
+.face{padding:calc(62px + var(--st)) 18px calc(108px + var(--sb));scroll-padding:calc(62px + var(--st)) 0 calc(108px + var(--sb))}
+.face h2{font-size:32px;letter-spacing:-.02em}
+.face>h2+p{margin-top:-10px;color:var(--mute)}
+.bar{position:absolute;inset:0 0 auto;z-index:1;padding-bottom:12px;background:#ffffff40;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
+.tabs{position:absolute;left:12px;right:12px;bottom:calc(12px + var(--sb));margin:0;border-radius:32px;background:linear-gradient(#ffffffb3,#ffffff80);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);box-shadow:var(--rim),0 12px 30px -8px #10262d66}
+.tabs button{border-radius:26px;color:var(--ink)}
+.tabs [aria-current=page]{transform:none;color:#fff;background:color-mix(in srgb,var(--tint) 86%,transparent);box-shadow:inset 0 1px 0 #ffffff80,inset 0 -7px 12px -8px #ffffff80,0 6px 14px -6px var(--tint)}
+.ov{background:color-mix(in srgb,var(--s2) 82%,transparent);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5)}
+
+/* Hyperglass: толстое стекло. Свет по верхнему краю, отражение снизу, блик идёт за пальцем */
+button.o,.btn,.ex{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;margin:0;color:var(--ink);background:linear-gradient(#ffffffd9,#ffffff8c 55%,#ffffffbf);box-shadow:0 0 0 1px #10262d12,inset 0 -9px 14px -10px #fff,inset 0 9px 12px -10px #fff,var(--cast);transition:transform .35s cubic-bezier(.3,1.8,.5,1),box-shadow .2s,background .2s}
+.btn{min-height:54px;font-weight:700}
+.face .btn.ghost{background:linear-gradient(#ffffffd9,#ffffff8c 55%,#ffffffbf)}
+.btn:not(.ghost){color:#fff;background:linear-gradient(color-mix(in srgb,var(--tint) 74%,transparent),color-mix(in srgb,var(--tint) 94%,transparent) 50%,color-mix(in srgb,var(--tint) 80%,transparent));-webkit-backdrop-filter:blur(8px) saturate(1.8);backdrop-filter:blur(8px) saturate(1.8);box-shadow:inset 0 1.5px 0 #ffffff99,inset 0 0 0 1px #ffffff33,inset 0 -12px 18px -12px #ffffffa6,0 14px 26px -12px var(--tint)}
+:is(button.o,.btn,.ex)::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(130px 70px at var(--mx,24%) var(--my,-6%),#ffffffb3,#fff0);opacity:.75;transition:opacity .3s}
+.btn:not(.ghost)::before{opacity:.38}
+/* грань стекла: свет обходит край кнопки и гаснет на боках */
+:is(button.o,.btn,.ex)::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from 200deg,#fff,#fff3 14%,#fff0 30%,#fffffff2 44%,#fff 52%,#fff3 66%,#fff0 84%,#fff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+:is(button.o:not(:disabled),.btn,.ex):active{transform:scale(.965);box-shadow:var(--rim),0 3px 8px -4px #10262d66}
+.btn:not(.ghost):active{box-shadow:inset 0 1px 0 #ffffff80,inset 0 0 22px #ffffff40}
+:is(button.o,.btn,.ex):active::before{opacity:1}
+button.o.ok{background:#256f53;color:#fff}
+button.o.bad{background:#b63c2f;color:#fff}
+button.o:is(.ok,.bad)::before{opacity:.25}
+.kpis div,.face .kpis div,.tg,.q,.flip>span>span,.pk,.panel{background:linear-gradient(150deg,#ffffffd1,#ffffff85);box-shadow:var(--rim),var(--cast);border-radius:24px;margin:0}
+.kpis b{font-weight:700;letter-spacing:-.02em}
+.flip>span>.bk{background:linear-gradient(150deg,#fffffff0,#ffffffb8)}
+.face select,select,input:not([type=checkbox]){border-radius:20px;padding:0 16px;color:var(--ink);background:#ffffffb8;box-shadow:inset 0 0 0 1px #ffffffd9,inset 0 2px 5px #10262d1f}
+option{background:#fff;color:#10131a}
+.seg{border-radius:26px;background:#ffffff66;box-shadow:inset 0 0 0 1px #ffffff99,inset 0 2px 6px #10262d1a}
+.seg button{border-radius:22px}
+.seg [aria-pressed=true]{background:#fffffff0;box-shadow:var(--rim),0 5px 12px -5px #10262d59}
+.code{color:var(--ink);box-shadow:var(--rim),var(--cast);border-radius:24px}
+.win,.ex span:last-child{color:var(--ink);text-shadow:none;letter-spacing:-.03em}
+.prog,.stp i{box-shadow:none}
+.prog i,.stp i.done,.stp i.on::after,.br i,.face .br i{background:var(--acc);box-shadow:none}
+.tg input{accent-color:var(--tint)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.bar,.tabs{background:#fffffff2}.ov{background:var(--s2)}.btn:not(.ghost){background:var(--tint)}}
+@media(prefers-reduced-transparency:reduce){.bar,.tabs{background:#fff}.ov{background:var(--s2)}.btn:not(.ghost){background:var(--tint)}}
+
+/* главная: серия дней в небе, под горой панель с нормой и приложениями */
+.hero{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:start;align-self:start;cursor:pointer;border-radius:16px}
+.hero b{display:block;font-size:104px;line-height:.86;font-weight:700;letter-spacing:-.06em}
+.hero span{display:block;font-size:18px;font-weight:600;margin-top:10px}
+.hero .say{font-size:16px;font-weight:500;margin-top:6px;max-width:11.8em;line-height:1.35;overflow-wrap:anywhere}
+#spot{transition:transform 1.4s var(--soft)}
+.panel{margin-top:auto;border-radius:32px;padding:16px 14px 14px;display:grid;gap:14px;background:linear-gradient(150deg,#ffffffc7,#ffffff94);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+.norm{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
+.norm span:last-child{color:var(--mute)}
+.bits{display:flex;gap:5px;margin-top:8px}
+.bits i{flex:1;height:8px;border-radius:4px;background:#10262d24}
+.bits i.on{background:var(--acc)}
+/* приложения одной строкой: больше четырёх листаются вбок, чтобы тропа на горе оставалась на виду */
+.apps{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 12px)/4);gap:4px;overflow:auto hidden;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x;margin:0 -14px;padding:0 14px}
+.apps:has(:nth-child(5)){grid-auto-columns:22%}
+@media(hover:hover){.apps{scrollbar-width:thin}}
+.app{gap:0;font-size:13px;overflow-wrap:anywhere}
+.app small{color:#256f53;font-weight:700;font-variant-numeric:tabular-nums}
+.ic,.app:active .ic{width:56px;height:56px;border-radius:15px;margin-bottom:7px;background:var(--c);box-shadow:0 5px 12px -5px #10262d80}
+.ic svg{width:60%;height:60%}
+.ic svg.full{width:100%;height:100%;border-radius:15px}
+.app:active .ic{transform:scale(.92)}
+.lock{right:-6px;top:auto;bottom:-6px;box-shadow:0 2px 6px #10262d4d}
+.lock svg{width:13px;height:13px;fill:currentColor}
+.open .lock{box-shadow:0 2px 6px #10262d4d}
+
+/* путь: звание, полоса до следующего и календарь пяти недель */
+.rank{font-size:44px;line-height:1;font-weight:700;letter-spacing:-.04em}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:13px;color:var(--mute);background:none}
+.cal i{font-style:normal;aspect-ratio:1;border-radius:12px;display:grid;place-items:center;background:#ffffff80;color:var(--mute);font-weight:600}
+.cal i.on{background:var(--tint);color:#fff}
+.cal i.now{outline:2.5px solid var(--acc);outline-offset:1px}
+.cal i.far{opacity:.4}
+
+/* выбор версии: гора видна целиком, поверх только название и две кнопки */
+.first :is(.stage,.tabs,.bar){visibility:hidden}
+.screen.first{background:var(--s1)}
+.first .scene{transform:translateY(17%) scale(1.02)}
+.first .ov{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.first .ov>.pg{min-height:100%}
+.first .ov .ver:nth-of-type(1){margin-top:auto}
+.first .ov p{color:var(--ink)}
+.ver{display:grid;gap:4px;padding:20px;font-weight:500;line-height:1.35}
+.ver b{font-size:24px;letter-spacing:-.02em}
+
+/* камера: силуэт и счёт видно издалека */
+.cam{border-radius:28px;aspect-ratio:auto;height:44vh;height:44dvh;box-shadow:var(--cast)}
+.on .pre{display:none}
+.on .cam{height:62vh;height:62dvh}
+.cam video{object-fit:contain}
+.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}
+.num{position:absolute;right:16px;bottom:8px;color:#fff;font-size:84px;font-weight:700;line-height:1;letter-spacing:-.05em;text-shadow:0 2px 14px #000a}
+.num small{font-size:26px;letter-spacing:0}
+.cue{font-size:22px;line-height:1.25;font-weight:700;min-height:2.5em;display:grid;place-items:center;text-align:center}
+.cue.good{color:#1d6b4e}
+.cue.bad{color:#b2361f}
+
+/* выбор приложений для лимита */
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.pk{border:0;font:inherit;font-size:13px;font-weight:600;line-height:1.2;color:var(--ink);padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;cursor:pointer;overflow-wrap:anywhere;transition:background .2s,box-shadow .2s}
+.pk .ic{width:48px;height:48px;border-radius:13px}
+.ic>b{font-size:26px;line-height:1}
+.pk .lock{visibility:hidden;background:var(--tint);color:#fff;box-shadow:none}
+.pk[aria-pressed=true]{background:#fffffff2;box-shadow:inset 0 0 0 3px var(--tint)}
+.pk[aria-pressed=true] .lock{visibility:visible}
+.pk:disabled{cursor:default}
+.pk:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+
+/* жидкое стекло: светлые кромки, прозрачная середина, наклон к пальцу и волна */
+.btn.ghost,.face .btn.ghost,.ex,button.o:not(.ok,.bad){background:linear-gradient(#ffffffd1,#ffffff70 42%,#ffffff57 60%,#ffffffad)}
+.btn.ghost,.ex,.pk,button.o:not(.ok,.bad){box-shadow:inset 0 2px 2px #fff,inset 0 -2px 3px #ffffffd9,inset 7px 0 12px -8px #fff,inset -7px 0 12px -8px #fff,0 0 0 .5px #10262d2e,0 14px 26px -14px #10262d80,0 3px 6px -2px #10262d21}
+.btn:not(.ghost){box-shadow:inset 0 2px 2px #ffffffd9,inset 0 -3px 6px #ffffff8c,inset 0 0 18px #ffffff33,0 16px 28px -14px var(--tint),0 3px 6px -2px #10262d40}
+:is(button.o:not(:disabled),.btn,.ex,.pk){position:relative;isolation:isolate;overflow:hidden;transform:none;transition:transform .3s cubic-bezier(.3,1.5,.5,1),box-shadow .2s,background .2s}
+/* наклон только пока палец на кнопке: в покое преобразований нет, и текст не мылится */
+:is(button.o:not(:disabled),.btn,.ex,.pk)[style*="--rx"]{transform:perspective(700px) rotateX(var(--rx)) rotateY(var(--ry))}
+:is(button.o:not(:disabled),.btn,.ex,.pk):active{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(.96);transition-duration:.1s}
+/* размытия фона нет: телефон пересчитывал бы его на каждом кадре. Стекло держится на бликах и кромках */
+:is(.bar,.tabs,.panel,.ov,.btn){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.bar{background:none}
+.screen:not([data-view=home]) .bar{background:linear-gradient(color-mix(in srgb,var(--s1) 26%,var(--s2)) 72%,transparent)}
+.tabs{background:linear-gradient(#fffffff0,#ffffffd6)}
+.panel{background:linear-gradient(150deg,#ffffffd9,#ffffffa8)}
+.ov{background:linear-gradient(color-mix(in srgb,var(--s1) 34%,var(--s2)),var(--s2) 60%)}
+.scene,.screen:not([data-view=home]) .scene{transform:scale(1.02);transition:opacity .25s}
+.screen{--turn:cubic-bezier(.25,.75,.35,1)}
+.ripple{position:absolute;z-index:-1;width:20px;height:20px;margin:-10px;border-radius:50%;background:#ffffffa6;pointer-events:none}
+.gl{position:absolute;inset:-20% auto -20% -40%;width:34%;z-index:-1;background:linear-gradient(90deg,#fff0,#ffffff73,#fff0);transform:skewX(-22deg);pointer-events:none}
+.pk .lock{visibility:visible;transform:scale(0);transition:transform .3s cubic-bezier(.3,1.7,.45,1)}
+.pk[aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 3.5px var(--acc),0 12px 20px -12px #10262d99}
+.pk[aria-pressed=true] .lock{transform:none;background:var(--acc)}
+.ov h3{outline:none}
+.tabs button{position:relative;transition:color .3s}
+.tabs [aria-current=page]{background:none;box-shadow:none}
+.tabs button svg{transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.tabs [aria-current=page] svg{transform:translateY(-1px) scale(1.12)}
+.tabs{gap:0}
+#drop{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/4);border-radius:26px;background:linear-gradient(color-mix(in srgb,var(--tint) 74%,transparent),color-mix(in srgb,var(--tint) 94%,transparent) 50%,color-mix(in srgb,var(--tint) 80%,transparent));box-shadow:inset 0 2px 2px #ffffffb3,inset 0 -3px 6px #ffffff80,0 6px 14px -6px var(--tint)}
+@media(prefers-reduced-motion:no-preference){.gl{animation:sweep 6.5s 1.2s ease-in-out infinite}}
+@keyframes sweep{0%,62%{transform:translateX(0) skewX(-22deg)}88%,100%{transform:translateX(480%) skewX(-22deg)}}
+
+/* низкие экраны: всё помещается без прокрутки */
+@media(max-height:660px){
+ .face{gap:12px}.sol.big{width:88px;height:88px}
+ .scene,.screen:not([data-view=home]) .scene{transform:scale(1.12) translateY(-5%)}.hero b{font-size:76px}.panel{gap:10px}.ic,.app:active .ic{width:48px;height:48px;border-radius:13px}.flip{height:158px}
+}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+@media(prefers-reduced-motion:no-preference){
+ /* старый экран сразу гаснет, новый доворачивается на его место. Всё заканчивается за треть секунды, в конце поворота нет, текст чёткий */
+ .pg.fwd{animation:cubeR .26s .08s var(--turn) backwards}
+ .pg.back{animation:cubeL .26s .08s var(--turn) backwards}
+ .gh .pg *{animation:none}
+ .gh .pg.fwd{animation:cubeRo .1s linear forwards}
+ .gh .pg.back{animation:cubeLo .1s linear forwards}
+ .ov.opening{animation:fade .2s ease-out}
+ .ov.closing{animation:fall .2s ease-in forwards}
+ :where(.pg.up)>*{animation:rise .34s var(--turn) both}
+ :where(.pg.up)>:nth-child(2){animation-delay:.03s}:where(.pg.up)>:nth-child(3){animation-delay:.06s}:where(.pg.up)>:nth-child(n+4){animation-delay:.09s}
+ .sol>div{animation:sway 5s ease-in-out infinite}
+ .sol.go>div{animation:whirl 1.2s var(--soft)}
+ .sol .sh{animation:shackle 1s .7s cubic-bezier(.3,1.5,.5,1) both;transform-box:fill-box;transform-origin:100% 100%}
+ .stp i.on::after{animation:grow .35s .1s var(--turn) both}
+ .win{animation:drop .5s var(--turn) both}
+ .cf{animation:fly 1.2s cubic-bezier(.1,.7,.3,1) forwards}
+ button.o.ok{animation:nod .3s var(--turn)}
+ button.o.bad,.err:not(:empty){animation:shake .3s}
+ .why{animation:rise .25s both}
+ .app.intro{animation:rise .34s var(--turn) both}
+ .app.just .ic{animation:turn .6s var(--turn)}
+ .cue.good,.num.hit{animation:hit .3s var(--turn)}
+}
+@keyframes hit{40%{transform:scale(1.14)}}
+@keyframes nod{40%{transform:scale(1.03)}}
+@keyframes fade{from{opacity:0}}
+@keyframes cubeR{0%{transform:translateX(46%) rotateY(38deg);opacity:0}45%{opacity:1}100%{transform:none}}
+@keyframes cubeL{0%{transform:translateX(-46%) rotateY(-38deg);opacity:0}45%{opacity:1}100%{transform:none}}
+@keyframes cubeRo{to{transform:translateX(-22%) rotateY(-24deg);opacity:0}}
+@keyframes cubeLo{to{transform:translateX(22%) rotateY(24deg);opacity:0}}
+@keyframes fall{to{transform:translateY(36px);opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes sway{0%,100%{transform:rotateX(-14deg) rotateY(-34deg)}50%{transform:rotateX(-8deg) rotateY(34deg)}}
+@keyframes whirl{from{transform:rotateX(-14deg) rotateY(-34deg)}to{transform:rotateX(-14deg) rotateY(686deg)}}
+@keyframes shackle{from{transform:none}to{transform:translateY(-7px) rotate(-20deg)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes flip{from{opacity:0;transform:rotateY(180deg)}}
+@keyframes drop{0%{opacity:0;transform:perspective(500px) translateY(-120px) rotateX(80deg)}60%{opacity:1;transform:perspective(500px) translateY(8px) rotateX(-14deg)}100%{transform:perspective(500px) rotateX(0)}}
+@keyframes fly{0%{opacity:1;transform:translate(-50%,0) rotate3d(1,1,0,0deg)}40%{opacity:1;transform:translate(calc(-50% + var(--x) * .6),var(--y)) rotate3d(1,1,0,calc(var(--r) * .4))}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(var(--y) + 240px)) rotate3d(1,1,0,var(--r))}}
+@keyframes roll{from{transform:perspective(600px) rotateX(-360deg)}to{transform:perspective(600px) rotateX(0)}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes popIn{from{opacity:0;transform:perspective(400px) translateY(30px) rotateX(-70deg)}}
+@keyframes turn{0%{transform:perspective(400px) rotateY(0) scale(1)}50%{transform:perspective(400px) rotateY(200deg) scale(1.2)}100%{transform:perspective(400px) rotateY(360deg) scale(1)}}
+</style>
+</head>
+<body>
+<main>
+<div class="screen" id="screen" data-view="home" data-mode="family">
+<!-- гора: светлый склон слева, тень справа. Точка на тропе поднимается с каждым выполненным днём -->
+<svg class="scene" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--s1)"/><stop offset=".6" style="stop-color:var(--s2)"/></linearGradient>
+<linearGradient id="lit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--m1)"/><stop offset="1" style="stop-color:var(--m2)"/></linearGradient>
+</defs>
+<rect width="400" height="800" fill="url(#sky)"/>
+<circle cx="318" cy="168" r="44" style="fill:var(--sun)"/>
+<path d="M0 372 52 318 96 346 150 292 210 350 400 300V800H0Z" style="fill:var(--m0)"/>
+<path d="M-20 560 C40 500 84 470 128 410 L176 352 204 322 246 226 278 278 300 292 340 362 420 470V800H-20Z" fill="url(#lit)"/>
+<path d="M246 226 278 278 300 292 340 362 420 470V800H262C286 700 236 640 258 560 274 500 226 450 250 390 262 350 238 300 246 226Z" style="fill:var(--m3)"/>
+<path d="M246 226 228 270 240 264 246 280 254 266 268 262Z" fill="#fff"/>
+<g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9" opacity=".9"><path d="M36 562C110 546 196 520 188 484 180 452 134 430 162 390"/><path id="trail" d="M162 390C176 394 184 386 196 376 212 362 222 350 216 330 210 312 226 296 232 276L246 232"/></g>
+<path d="M246 228V200" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M247 200 268 207 247 214Z" fill="#fff"/>
+<g id="spot"><g id="me"><circle r="11" fill="#fff" opacity=".45"/><circle r="6.500" fill="#fff"/><circle r="3.500" style="fill:var(--acc)"/></g></g>
+<path d="M0 590C70 540 130 560 200 600S330 610 400 560V800H0Z" style="fill:var(--m4)"/>
+</svg>
+<div class="bar"><h1>Горизонт</h1><span id="hello"></span></div>
+<div class="stage" id="stage">
+<div class="face" id="home">
+<button class="hero" type="button" id="hero"><b id="streak">0</b><span id="streakL">дней подряд</span><span class="say" id="say"></span></button>
+<div class="panel">
+<div><div class="norm"><span id="normT"></span><span id="earnedT"></span></div><div class="bits" id="bits"></div></div>
+<div class="apps" id="apps"></div>
+<button class="btn" type="button" id="go">Заработать время</button>
+</div>
+</div>
+<div class="face" id="study" hidden>
+<h2>Учёба</h2><p>Выбери тему, которую сейчас проходишь.</p>
+<div class="seg" role="group" aria-label="Режим"></div>
+<label class="f">Класс<select id="grade"></select></label>
+<label class="f">Предмет<select id="subject"></select></label>
+<label class="f">Тема<select id="topic"></select></label>
+<label class="f">Сколько вопросов<select id="level"><option value="5"></option><option value="6"></option><option value="7"></option></select></label>
+<button class="btn" type="button" id="goStudy">Начать</button>
+</div>
+<div class="face" id="sport" hidden>
+<h2>Спорт</h2><p>Сегодня повторений: <b id="sReps">0</b></p>
+<div class="seg" role="group" aria-label="Режим"></div>
+<div class="opts" id="exs"></div>
+</div>
+<div class="face" id="path" hidden></div>
+<div class="face" id="prof" hidden></div>
+</div>
+<nav class="tabs" id="tabs" aria-label="Вкладки"></nav>
+<div class="ov" id="ov" hidden></div>
+<div class="gh" id="gh" aria-hidden="true" inert hidden></div>
+</div>
+</main>
+
+<script src="config.js"></script>
+<script src="account.js"></script>
+<script src="trainer.js"></script>
+<script>
+{
+const g24=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/></svg>`;
+const G=[
+ {n:'Короткие видео',c:'#4a5568',t:g24('M7 4.2v15.6c0 .9 1 1.4 1.7.9l11.4-7.8a1.1 1.1 0 0 0 0-1.8L8.7 3.3C8 2.8 7 3.3 7 4.2z')},
+ {n:'Игры',c:'#d96b63',t:g24('M7 6h10a6 6 0 0 1 5.9 7l-.6 3.6a3 3 0 0 1-5.3 1.4L15.500 16h-7L7 18a3 3 0 0 1-5.300-1.400L1.100 13A6 6 0 0 1 7 6zM7 8.500v2H5v2h2v2h2v-2h2v-2H9v-2zM15 9a1.300 1.300 0 1 0 0 2.600A1.300 1.300 0 0 0 15 9zm3 2.400a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600z')},
+ {n:'Соцсети',c:'#f0c56a',t:g24('M12 21S2.500 15.300 2.500 8.900A5.200 5.200 0 0 1 12 6a5.200 5.200 0 0 1 9.500 2.900C21.500 15.300 12 21 12 21z'),d:1},
+ {n:'Сериалы',c:'#4fa57c',t:g24('M8.500 2 12 5l3.500-3 1.300 1.500L15 5h4a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h4L7.200 3.500zM5 7.500v10h14v-10z')},
+ {n:'Мессенджер',c:'#ffffff',t:g24('M12 3c5.500 0 10 3.700 10 8.300s-4.500 8.300-10 8.300c-1 0-2-.1-2.900-.4L4 21.500l1.200-4.300A7.700 7.700 0 0 1 2 11.300C2 6.700 6.500 3 12 3zM7.500 10a1.400 1.400 0 1 0 0 2.800 1.400 1.400 0 0 0 0-2.800zm4.500 0a1.400 1.400 0 1 0 0 2.800 1.400 1.400 0 0 0 0-2.800zm4.500 0a1.400 1.400 0 1 0 0 2.800 1.400 1.400 0 0 0 0-2.800z'),d:1},
+ {n:'Стримы',c:'#7788a3',t:g24('M4 6h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm12.500 4.500L21 7.300c.5-.3 1 0 1 .5v8.400c0 .5-.5.8-1 .5l-4.500-3.200z')}
+].map(x=>x.t);
+/* из чего человек выбирает, что ограничить. Новые дописывать только в конец: номер хранится в памяти.
+   Знаки взяты из открытого набора Simple Icons, нужны только чтобы узнать приложение. Minecraft и Brawl Stars там нет, их значки нарисованы заново */
+const TT='M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z';
+const art=(h,full)=>`<svg viewBox="0 0 24 24" aria-hidden="true"${full?' class="full"':''}>${h}</svg>`;
+const APPS=[
+ ['TikTok','#000',art(`<g transform="translate(1.2 .6)"><path d="${TT}" fill="#25f4ee" transform="translate(-1.1 -.7)"/><path d="${TT}" fill="#fe2c55" transform="translate(.9 .7)"/><path d="${TT}" fill="#fff"/></g>`)],
+ ['YouTube','#fff',art('<path fill="red" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.070 0 12 0 12s0 3.930.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.930 24 12 24 12s0-3.930-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>')],
+ ['Instagram','radial-gradient(circle at 28% 105%,#fdd36b 4%,#f9793c 28%,#e1306c 52%,#a434b5 74%,#5757d6)',art('<path d="M7.030.084c-1.277.060-2.149.264-2.911.563-.789.308-1.458.720-2.123 1.388-.665.668-1.075 1.337-1.380 2.127-.295.764-.496 1.637-.552 2.914-.056 1.278-.069 1.688-.063 4.947.006 3.259.021 3.667.083 4.947.061 1.277.264 2.148.564 2.911.308.789.720 1.457 1.388 2.123.668.666 1.337 1.074 2.129 1.380.763.295 1.636.496 2.913.552 1.277.056 1.688.069 4.946.063 3.258-.006 3.668-.021 4.948-.081 1.280-.061 2.147-.265 2.910-.563.789-.309 1.458-.720 2.123-1.388.665-.668 1.075-1.338 1.380-2.128.296-.763.497-1.636.552-2.912.056-1.281.069-1.690.063-4.948-.006-3.258-.021-3.667-.082-4.947-.061-1.280-.264-2.149-.563-2.912-.308-.789-.720-1.457-1.388-2.123C21.298 1.330 20.628.921 19.838.617c-.764-.296-1.636-.497-2.913-.552C15.647.009 15.236-.005 11.977.001 8.718.008 8.310.022 7.030.084m.140 21.693c-1.170-.051-1.805-.245-2.229-.408-.561-.216-.960-.477-1.382-.895-.422-.418-.681-.819-.900-1.378-.164-.423-.362-1.058-.417-2.228-.060-1.265-.072-1.644-.079-4.848-.007-3.204.005-3.583.061-4.848.050-1.169.246-1.805.408-2.228.216-.561.476-.960.895-1.382.419-.422.818-.681 1.378-.900.423-.165 1.058-.361 2.227-.417 1.266-.060 1.645-.072 4.848-.079 3.203-.007 3.584.005 4.850.061 1.169.051 1.805.245 2.228.408.561.216.960.475 1.382.895.422.419.682.818.901 1.379.165.422.362 1.056.417 2.226.060 1.266.074 1.645.080 4.848.006 3.203-.006 3.583-.061 4.848-.051 1.170-.245 1.806-.408 2.229-.216.560-.476.960-.895 1.381-.419.422-.818.681-1.378.900-.422.165-1.058.362-2.226.417-1.266.060-1.645.072-4.849.079-3.205.007-3.583-.006-4.848-.061M16.953 5.586A1.440 1.440 0 1 0 18.390 4.144a1.440 1.440 0 0 0-1.437 1.442M5.839 12.012c.007 3.403 2.771 6.156 6.173 6.149 3.403-.007 6.157-2.770 6.151-6.173-.007-3.403-2.771-6.157-6.174-6.150-3.403.007-6.156 2.771-6.150 6.174M8 12.008a4 4 0 1 1 4.008 3.992A3.999 3.999 0 0 1 8 12.008" fill="#fff"/>')],
+ ['ВКонтакте','#07f',art('<path fill="#fff" d="M6.790 7.300H4.050c.130 6.240 3.250 9.990 8.720 9.990h.310v-3.570c2.010.200 3.530 1.670 4.140 3.570h2.840c-.780-2.840-2.830-4.410-4.110-5.010 1.280-.740 3.080-2.540 3.510-4.980h-2.580c-.560 1.980-2.220 3.780-3.800 3.950V7.300H10.500v6.920c-1.600-.400-3.620-2.340-3.710-6.920Z"/>',1)],
+ ['Telegram','linear-gradient(#37bbfe,#1c93e3)',art('<path fill="#fff" d="M16.906 7.224c.100-.002.321.023.465.140a.506.506 0 0 1 .171.325c.016.093.036.306.020.472-.180 1.898-.962 6.502-1.360 8.627-.168.900-.499 1.201-.820 1.230-.696.065-1.225-.460-1.900-.902-1.056-.693-1.653-1.124-2.678-1.800-1.185-.780-.417-1.210.258-1.910.177-.184 3.247-2.977 3.307-3.230.007-.032.014-.150-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.140-5.061 3.345-.480.330-.913.490-1.302.480-.428-.008-1.252-.241-1.865-.440-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.830-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>',1)],
+ ['WhatsApp','linear-gradient(#5bf675,#1fb844)',art('<path fill="#fff" d="M17.472 14.382c-.297-.149-1.758-.867-2.030-.967-.273-.099-.471-.148-.670.150-.197.297-.767.966-.940 1.164-.173.199-.347.223-.644.075-.297-.150-1.255-.463-2.390-1.475-.883-.788-1.480-1.761-1.653-2.059-.173-.297-.018-.458.130-.606.134-.133.298-.347.446-.520.149-.174.198-.298.298-.497.099-.198.050-.371-.025-.520-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.500-.669-.510-.173-.008-.371-.010-.570-.010-.198 0-.520.074-.792.372-.272.297-1.040 1.016-1.040 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.200 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.360.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.570-.347m-5.421 7.403h-.004a9.870 9.870 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.860 9.860 0 0 1-1.510-5.260c.001-5.450 4.436-9.884 9.888-9.884 2.640 0 5.122 1.030 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.450-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.050 0C5.495 0 .160 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893a11.821 11.821 0 0 0-3.480-8.413Z"/>')],
+ ['Discord','#5865f2',art('<path fill="#fff" d="M20.317 4.370a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.211.375-.445.865-.608 1.250-1.845-.276-3.680-.276-5.487 0-.164-.393-.406-.874-.618-1.250a.077.077 0 0 0-.079-.037 19.736 19.736 0 0 0-4.885 1.515.070.070 0 0 0-.032.028C.533 9.046-.319 13.580.099 18.058a.082.082 0 0 0 .031.056c2.053 1.508 4.041 2.423 5.993 3.029a.078.078 0 0 0 .084-.028c.462-.630.873-1.295 1.226-1.994a.076.076 0 0 0-.042-.106c-.653-.248-1.274-.550-1.872-.892a.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.011c3.928 1.793 8.180 1.793 12.061 0a.074.074 0 0 1 .079.010c.120.099.246.198.373.292a.077.077 0 0 1-.007.128 12.299 12.299 0 0 1-1.873.891.077.077 0 0 0-.041.107c.360.698.772 1.363 1.225 1.993a.076.076 0 0 0 .084.029c1.961-.607 3.950-1.522 6.002-3.029a.077.077 0 0 0 .031-.055c.500-5.177-.838-9.674-3.549-13.660a.061.061 0 0 0-.031-.029zM8.020 15.331c-1.183 0-2.157-1.086-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.211 0 2.176 1.095 2.157 2.419 0 1.333-.956 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.086-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.211 0 2.176 1.095 2.157 2.419 0 1.333-.946 2.419-2.157 2.419Z"/>')],
+ ['Roblox','#17181c',art('<path fill="#fff" d="M18.926 23.998 0 18.892 5.075.002 24 5.108ZM15.348 10.090l-5.282-1.453-1.414 5.273 5.282 1.453z"/>')],
+ ['Minecraft','#8a5a36',art('<path fill="#6fae3f" d="M0 0h24v8h-3v3h-3V8h-3v5h-3V9H9v2H6V8H3v3H0z"/><path fill="#8ccb55" d="M3 0h3v3H3zM12 3h3v3h-3zM18 0h3v3h-3zM6 5h3v3H6z"/><path fill="#6b4327" d="M3 15h3v3H3zM12 18h3v3h-3zM18 14h3v3h-3zM7 20h3v3H7z"/><path fill="#a87247" d="M9 14h3v3H9zM16 20h3v3h-3zM0 20h3v3H0z"/>',1)],
+ ['Brawl Stars','linear-gradient(#ffd83d,#f7a90c)',art('<path fill="#fff" stroke="#1a1420" stroke-width="1.800" stroke-linejoin="round" d="m12 2.500 2.900 6.100 6.600.900-4.800 4.600 1.200 6.600-5.900-3.200-5.900 3.200 1.200-6.600L2.500 9.500l6.600-.900z"/>')],
+ ['Twitch','#9146ff',art('<path fill="#fff" d="M11.571 4.714h1.715v5.143H11.570zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/>')],
+ ['Кино и сериалы','#24343c',G[3]]
+].map(([n,c,t])=>({n,c,t}));
+const LK=g24('M7 10V7.500a5 5 0 0 1 10 0V10h1a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zm2.400 0h5.200V7.500a2.600 2.600 0 0 0-5.200 0z'),OK=g24('M9.500 18.200 3.600 12.300l2.100-2.100 3.800 3.800 8.800-8.800 2.100 2.100z');
+const BASE=APPS.length;
+const TABS=[
+ ['Сегодня',g24('M14.500 3 23 20.500H1L8 8l3.300 5z')],
+ ['Учёба',g24('M3 4.500c3-1 6-.7 8.200 1v14C9 18 6 17.700 3 18.500zM21 4.500c-3-1-6-.7-8.200 1v14c2.200-1.500 5.200-1.800 8.200-1z')],
+ ['Спорт',g24('M4 7h3v10H4zM1.500 10H3v4H1.500zM17 7h3v10h-3zM21 10h1.500v4H21zM8 10.700h8v2.600H8z')],
+ ['Профиль',g24('M12 3a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9zM3.500 21c0-4.700 3.800-7.500 8.500-7.500s8.500 2.800 8.500 7.500z')],
+ ['Путь',g24('M5 2h2.200v1.500h12L16.500 8l2.700 4.500h-12V22H5z')]
+];
+/* какие экраны и вкладки у каждой версии: id экрана → номер в TABS */
+const VIEWS={family:[['home',0],['study',1],['sport',2],['prof',3]],self:[['home',0],['sport',2],['path',4],['prof',3]]};
+/* объёмная фигура: 12 слоёв одной формы, детали только спереди */
+const SHAPE={
+ /* знак приложения: замок, в дужке встаёт солнце, на корпусе гора. Тот же рисунок в icon.svg */
+ lock:['<path class="sh" d="M19 30V20a13 13 0 0 1 26 0v10" fill="none" stroke="currentColor" stroke-width="6.500" stroke-linecap="round"/><rect x="9" y="27" width="46" height="33" rx="10" fill="currentColor"/>','<circle cx="32" cy="20" r="5.500" fill="#f0552b"/><path d="M14 55 27 37l5 6.500 5-5.500 13 17z" fill="#fff"/><path d="m27 37 5 6.500 1.500 11.500H29c2-5-3-9-2-18z" fill="#a9c3c9"/>']
+};
+const solid=(k,front,side)=>`<div aria-hidden="true">${Array.from({length:12},(_,j)=>`<svg viewBox="0 0 64 64" style="color:${j===11||j===0?front:side};transform:translateZ(${((j-5.5)*1.5).toFixed(2)}px)">${SHAPE[k][0]}${j===11?SHAPE[k][1]:''}</svg>`).join('')}</div>`;
+
+const T={
+'Математика':[
+ {t:'Сложение и вычитание до 20',g:[1,2],q:[
+  ['7 + 5 = ?',['12','11','13','2'],'7 + 3 = 10, и ещё 2: получается 12.'],
+  ['15 − 8 = ?',['7','8','6','23'],'15 − 5 = 10, потом 10 − 3 = 7.'],
+  ['9 + 9 = ?',['18','19','17','81'],'9 + 9 = 18.'],
+  ['20 − 6 = ?',['14','16','13','26'],'20 − 6 = 14.']]},
+ {t:'Таблица умножения',g:[2,4],q:[
+  ['6 · 7 = ?',['42','48','36','13'],'6 · 7 = 42.'],
+  ['8 · 9 = ?',['72','81','64','17'],'8 · 9 = 72.'],
+  ['7 · 7 = ?',['49','47','56','14'],'7 · 7 = 49.'],
+  ['9 · 4 = ?',['36','32','45','13'],'9 · 4 = 36.']]},
+ {t:'Порядок действий',g:[3,4],q:[
+  ['2 + 3 · 4 = ?',['14','20','24','9'],'Сначала умножение: 3 · 4 = 12, потом 2 + 12 = 14.'],
+  ['(8 − 2) · 5 = ?',['30','20','40','18'],'Сначала скобки: 8 − 2 = 6, потом 6 · 5 = 30.'],
+  ['36 : 4 + 1 = ?',['10','7','9','36'],'Сначала деление: 36 : 4 = 9, потом 9 + 1 = 10.'],
+  ['100 − 20 : 4 = ?',['95','20','80','25'],'Сначала деление: 20 : 4 = 5, потом 100 − 5 = 95.']]},
+ {t:'Дроби',g:[5,6],q:[
+  ['1/2 + 1/4 = ?',['3/4','2/6','1/6','2/4'],'Приводим к знаменателю 4: 2/4 + 1/4 = 3/4.'],
+  ['Сколько будет 3/5 от 20?',['12','15','10','8'],'20 : 5 = 4, а 4 · 3 = 12.'],
+  ['Какая дробь больше?',['3/4','2/3','3/5','1/2'],'3/4 = 0,75, это больше, чем 0,67, 0,6 и 0,5.'],
+  ['2/3 · 3/4 = ?',['1/2','5/7','6/7','1/4'],'Числители и знаменатели перемножаем: 6/12 = 1/2.'],
+  ['Сократи до конца 12/18',['2/3','4/6','6/9','3/4'],'Делим числитель и знаменатель на 6: 2/3.']]},
+ {t:'Проценты',g:[6,7],q:[
+  ['10% от 250 = ?',['25','2,5','50','250'],'10% это одна десятая: 250 : 10 = 25.'],
+  ['25% это какая часть?',['1/4','1/25','1/5','1/2'],'25 из 100 это 1/4.'],
+  ['Цена 200 ₽ выросла на 15%. Новая цена?',['230 ₽','215 ₽','300 ₽','170 ₽'],'15% от 200 = 30, значит 200 + 30 = 230.'],
+  ['30 из 120 это сколько процентов?',['25%','30%','40%','20%'],'30 : 120 = 0,25 = 25%.']]},
+ {t:'Линейные уравнения',g:[7,8],q:[
+  ['3x + 5 = 20. Чему равен x?',['5','15','4','25/3'],'3x = 15, значит x = 5.'],
+  ['2(x − 1) = 10. Чему равен x?',['6','5','4','11/2'],'x − 1 = 5, значит x = 6.'],
+  ['5x = 3x + 8. Чему равен x?',['4','8','2','1'],'2x = 8, значит x = 4.'],
+  ['x / 4 = 7. Чему равен x?',['28','11','3','7/4'],'Умножаем обе части на 4: x = 28.']]},
+ {t:'Квадратные уравнения',g:[8,9],q:[
+  ['Корни уравнения x² − 9 = 0',['3 и −3','только 3','9 и −9','только 9'],'x² = 9, значит x = 3 или x = −3.'],
+  ['Корни уравнения x² − 5x + 6 = 0',['2 и 3','−2 и −3','1 и 6','−1 и 6'],'По теореме Виета: сумма 5, произведение 6. Это 2 и 3.'],
+  ['Дискриминант уравнения x² + 4x + 4 = 0',['0','8','16','−4'],'D = 4² − 4·1·4 = 16 − 16 = 0.'],
+  ['Сколько действительных корней, если D < 0?',['Ни одного','Один','Два','Бесконечно много'],'При отрицательном дискриминанте действительных корней нет.'],
+  ['Корни уравнения x² = 2x',['0 и 2','только 2','только 0','2 и −2'],'x² − 2x = 0, x(x − 2) = 0, значит x = 0 или x = 2.']]},
+ {t:'Логарифмы',g:[10,11],q:[
+  ['log₂ 8 = ?',['3','4','2','16'],'2³ = 8, значит log₂ 8 = 3.'],
+  ['log₃ 1 = ?',['0','1','3','−1'],'Любое число в нулевой степени равно 1.'],
+  ['lg 1000 = ?',['3','100','2','30'],'10³ = 1000.'],
+  ['log₂ 4 + log₂ 8 = ?',['5','12','32','6'],'2 + 3 = 5. Или так: log₂ 32 = 5.']]},
+ {t:'Тригонометрия',g:[10,11],q:[
+  ['sin 30° = ?',['1/2','√3/2','1','√2/2'],'sin 30° = 1/2.'],
+  ['cos 0° = ?',['1','0','1/2','−1'],'cos 0° = 1.'],
+  ['sin²x + cos²x = ?',['1','0','2','sin 2x'],'Основное тригонометрическое тождество.'],
+  ['tg 45° = ?',['1','0','√3','1/2'],'sin 45° = cos 45°, поэтому tg 45° = 1.']]},
+ {t:'Производная',g:[10,11],q:[
+  ["(x³)′ = ?",['3x²','x²','3x³','x⁴/4'],'(xⁿ)′ = n · xⁿ⁻¹.'],
+  ["(5x)′ = ?",['5','5x','x','0'],'(kx)′ = k.'],
+  ["(7)′ = ?",['0','7','1','7x'],'Производная числа равна 0.'],
+  ["(sin x)′ = ?",['cos x','−cos x','−sin x','tg x'],'(sin x)′ = cos x.']]}
+],
+'Русский язык':[
+ {t:'ЖИ-ШИ, ЧА-ЩА, ЧУ-ЩУ',g:[1,2],q:[
+  ['Как пишется правильно?',['машина','машына'],'ЖИ-ШИ пиши с буквой И.'],
+  ['Как пишется правильно?',['чаща','чяща'],'ЧА-ЩА пиши с буквой А.'],
+  ['Как пишется правильно?',['щука','щюка'],'ЧУ-ЩУ пиши с буквой У.'],
+  ['Как пишется правильно?',['жираф','жыраф'],'ЖИ-ШИ пиши с буквой И.']]},
+ {t:'Безударные гласные',g:[2,4],q:[
+  ['Г..ра',['о','а'],'Проверочное слово: гОры.'],
+  ['Тр..ва',['а','о'],'Проверочное слово: трАвы.'],
+  ['З..мой',['и','е'],'Проверочное слово: зИмы.'],
+  ['Сл..ны',['о','а'],'Проверочное слово: слОн.']]},
+ {t:'Части речи',g:[3,5],q:[
+  ['Слово «бежать» это...',['глагол','существительное','прилагательное'],'Отвечает на вопрос «что делать?».'],
+  ['Слово «красный» это...',['прилагательное','глагол','существительное'],'Отвечает на вопрос «какой?».'],
+  ['Слово «стол» это...',['существительное','глагол','прилагательное'],'Отвечает на вопрос «что?».'],
+  ['Слово «быстро» это...',['наречие','прилагательное','глагол'],'Отвечает на вопрос «как?».']]},
+ {t:'НЕ с глаголами',g:[5,6],q:[
+  ['Как пишется правильно?',['не знаю','незнаю'],'НЕ с глаголами пишется раздельно.'],
+  ['Как пишется правильно?',['ненавидеть','не навидеть'],'Без НЕ глагол не употребляется («навидеть» нет), поэтому слитно.'],
+  ['Как пишется правильно?',['не был','небыл'],'НЕ с глаголами пишется раздельно.'],
+  ['Как пишется правильно?',['негодовать','не годовать'],'Слова «годовать» нет, поэтому слитно.']]},
+ {t:'Н и НН в прилагательных',g:[6,7],q:[
+  ['Деревя..ый дом',['НН','Н'],'Деревянный — слово-исключение, как стеклянный и оловянный.'],
+  ['Кожа..ый ремень',['Н','НН'],'Суффикс -ан-: кожаный.'],
+  ['Серебря..ое кольцо',['Н','НН'],'Суффикс -ян-: серебряное.'],
+  ['Лимо..ый сок',['НН','Н'],'Корень на Н + суффикс -н-: лимон + н = лимонный.'],
+  ['Ветре..ый день',['Н','НН'],'Ветреный — исключение, пишется с одной Н.']]},
+ {t:'Ударения (ОГЭ и ЕГЭ)',g:[8,11],q:[
+  ['Где правильное ударение?',['звонИт','звОнит'],'Правильно: звонИт, звонИшь.'],
+  ['Где правильное ударение?',['тОрты','тортЫ'],'Правильно: тОрты, тОртов.'],
+  ['Где правильное ударение?',['красИвее','красивЕе'],'Правильно: красИвее.'],
+  ['Где правильное ударение?',['каталОг','катАлог'],'Правильно: каталОг.'],
+  ['Где правильное ударение?',['щавЕль','щАвель'],'Правильно: щавЕль.']]},
+ {t:'Паронимы (ЕГЭ)',g:[10,11],q:[
+  ['___ куртку',['надеть','одеть'],'Надеть что-то на себя, одеть кого-то.'],
+  ['___ ребёнка',['одеть','надеть'],'Одеть кого-то, надеть что-то.'],
+  ['___ в бассейн',['абонемент','абонент'],'Абонемент — право пользоваться чем-то, абонент — человек.'],
+  ['___ конкурса',['дипломант','дипломат'],'Дипломант — награждённый дипломом, дипломат — работник МИД.']]}
+],
+'Английский язык':[
+ {t:'Цвета и числа',g:[2,3],q:[
+  ['red это...',['красный','синий','зелёный','жёлтый'],'Red = красный.'],
+  ['Как будет «семь»?',['seven','six','eleven','nine'],'Seven = семь.'],
+  ['green это...',['зелёный','серый','коричневый','белый'],'Green = зелёный.'],
+  ['Как будет «двенадцать»?',['twelve','twenty','two','eleven'],'Twelve = двенадцать, twenty = двадцать.']]},
+ {t:'Глагол to be',g:[3,4],q:[
+  ['I ___ a student.',['am','is','are'],'С I всегда am.'],
+  ['She ___ happy.',['is','am','are'],'С he, she, it используется is.'],
+  ['We ___ friends.',['are','is','am'],'С we, you, they используется are.'],
+  ['It ___ a dog.',['is','are','am'],'С it используется is.']]},
+ {t:'Present Simple',g:[5,7],q:[
+  ['She ___ to school every day.',['goes','go','going','is go'],'С he, she, it добавляем -s/-es: she goes.'],
+  ['They ___ like milk.',["don't","doesn't","isn't",'not'],"С they отрицание через don't."],
+  ['___ he play football?',['Does','Do','Is','Are'],'Вопрос с he, she, it начинается с Does.'],
+  ['My cat ___ fish.',['likes','like','liking','is like'],'My cat = it, поэтому likes.']]},
+ {t:'Past Simple',g:[6,8],q:[
+  ['Вторая форма глагола go',['went','goed','gone','wented'],'Go — неправильный глагол: go, went, gone.'],
+  ['Yesterday I ___ a film.',['watched','watch','watches','am watching'],'Yesterday указывает на прошлое, правильный глагол получает -ed.'],
+  ['Вторая форма глагола buy',['bought','buyed','brought','buied'],'Buy, bought, bought. Brought — это от bring.'],
+  ['We ___ at home last night.',['were','was','are','been'],'С we в прошлом используется were.'],
+  ['Did you ___ him?',['see','saw','seen','sees'],'После did глагол стоит в начальной форме.']]},
+ {t:'Present Perfect',g:[8,9],q:[
+  ['I have ___ this film.',['seen','saw','see','seeing'],'Have + третья форма: seen.'],
+  ['She has lived here ___ 2020.',['since','for','from','during'],'Since + момент начала (год, дата).'],
+  ['___ you ever been to London?',['Have','Did','Do','Has'],'С you используется have: Have you ever been...?'],
+  ['They have known each other ___ ten years.',['for','since','from','ago'],'For + длительность (ten years).']]},
+ {t:'Условные предложения',g:[10,11],q:[
+  ['If it rains, I ___ at home.',['will stay','stayed','would stay','stay will'],'Первый тип: If + Present, will + глагол.'],
+  ['If I ___ rich, I would travel.',['were','am','will be','be'],'Второй тип: If + Past (were), would + глагол.'],
+  ['If she had studied, she ___ the exam.',['would have passed','will pass','passed','would pass'],'Третий тип: If + Past Perfect, would have + третья форма.'],
+  ['If you heat ice, it ___.',['melts','will melted','melted','would melt'],'Нулевой тип, факты: Present + Present.']]}
+]};
+
+const ADD={
+'Математика':[
+ {t:'Площадь и периметр',g:[4,5],q:[
+  ['Периметр квадрата со стороной 5 см',['20 см','25 см','10 см','15 см'],'P = 4 · 5 = 20 см.'],
+  ['Площадь прямоугольника 6 см × 4 см',['24 см²','20 см²','10 см²','48 см²'],'S = 6 · 4 = 24 см².'],
+  ['Периметр прямоугольника 7 см × 3 см',['20 см','21 см','10 см','14 см'],'P = 2 · (7 + 3) = 20 см.'],
+  ['Сколько см² в 1 дм²?',['100','10','1000','60'],'1 дм = 10 см, значит 10 · 10 = 100 см².']]},
+ {t:'Отрицательные числа',g:[6,7],q:[
+  ['−5 + 8 = ?',['3','−3','13','−13'],'8 − 5 = 3, знак берём у большего по модулю: плюс.'],
+  ['−4 · (−3) = ?',['12','−12','7','−7'],'Минус на минус даёт плюс.'],
+  ['−10 : 2 = ?',['−5','5','−20','8'],'Знаки разные, поэтому результат отрицательный.'],
+  ['Какое число меньше всех?',['−7','−2','0','3'],'На числовой прямой −7 левее всех.']]},
+ {t:'Степени',g:[7,8],q:[
+  ['2⁵ = ?',['32','10','25','16'],'2 · 2 · 2 · 2 · 2 = 32.'],
+  ['a³ · a⁴ = ?',['a⁷','a¹²','a¹','2a⁷'],'При умножении степеней показатели складываются.'],
+  ['(a²)³ = ?',['a⁶','a⁵','a⁸','a⁹'],'Степень в степени: показатели перемножаются.'],
+  ['5⁰ = ?',['1','0','5','50'],'Любое ненулевое число в нулевой степени равно 1.'],
+  ['10⁻² = ?',['0,01','−100','0,1','−20'],'10⁻² = 1/100 = 0,01.']]}
+],
+'Русский язык':[
+ {t:'-ТСЯ и -ТЬСЯ',g:[4,6],q:[
+  ['Он хочет научи..ся',['ть','т'],'Что делать? Научиться — с Ь.'],
+  ['Мальчик учи..ся в школе',['т','ть'],'Что делает? Учится — без Ь.'],
+  ['Нужно собра..ся',['ть','т'],'Что сделать? Собраться — с Ь.'],
+  ['Дети смею..ся',['т','ть'],'Что делают? Смеются — без Ь.']]},
+ {t:'Запятые при однородных членах',g:[5,6],q:[
+  ['Нужна ли запятая: «Я купил яблоки и груши»?',['Нет','Да'],'Одиночный союз И между однородными членами: запятая не нужна.'],
+  ['«Я купил яблоки груши и сливы». Где запятая?',['после «яблоки»','после «груши»','нигде'],'Яблоки, груши и сливы: перед одиночным И запятой нет.'],
+  ['Нужна ли запятая: «Он маленький но сильный»?',['Да, перед «но»','Нет'],'Перед противительным союзом НО запятая ставится всегда.'],
+  ['Нужна ли запятая: «И дождь и ветер»?',['Да','Нет'],'При повторяющемся союзе И запятая нужна: и дождь, и ветер.']]},
+ {t:'Приставки ПРЕ- и ПРИ-',g:[7,9],q:[
+  ['Пр..ехать',['и','е'],'ПРИ- со значением приближения: приехать.'],
+  ['Пр..красный',['е','и'],'ПРЕ- со значением «очень»: прекрасный.'],
+  ['Пр..морский',['и','е'],'ПРИ- со значением близости: приморский.'],
+  ['Пр..вышать (скорость)',['е','и'],'ПРЕ- близко к ПЕРЕ-: превышать = перевышать.']]}
+],
+'Английский язык':[
+ {t:'Future Simple',g:[5,6],q:[
+  ['I ___ call you tomorrow.',['will','am','did','was'],'Будущее время: will + глагол.'],
+  ["She ___ come, she is ill.",["won't","doesn't","didn't","isn't"],"Отрицание в будущем: won't = will not."],
+  ['___ you help me tomorrow?',['Will','Did','Are','Was'],'Вопрос в будущем начинается с Will.']]},
+ {t:'Сравнение прилагательных',g:[5,7],q:[
+  ['big → ?',['bigger','biger','more big','biggest'],'Короткое слово: удваиваем согласную и добавляем -er.'],
+  ['good → ?',['better','gooder','more good','best'],'Good — исключение: good, better, the best.'],
+  ['beautiful → ?',['more beautiful','beautifuller','beautifulest','most beautiful'],'Длинные слова сравниваем через more.'],
+  ['She is the ___ girl in class.',['tallest','taller','most tall','tall'],'The + превосходная степень: the tallest.']]},
+ {t:'Passive Voice',g:[9,11],q:[
+  ['The book ___ by Tolstoy.',['was written','wrote','is wrote','written'],'Пассив в прошлом: was/were + третья форма.'],
+  ['English ___ all over the world.',['is spoken','speaks','is speaking','spoken'],'Пассив в настоящем: is/are + третья форма.'],
+  ['The house ___ next year.',['will be built','will build','is built','builds'],'Пассив в будущем: will be + третья форма.'],
+  ['The letter has ___ sent.',['been','be','being','was'],'Present Perfect пассив: has/have been + третья форма.']]}
+],
+'Окружающий мир':[
+ {t:'Природа и календарь',g:[1,2],q:[
+  ['Сколько месяцев в году?',['12','10','4','7'],'В году 12 месяцев.'],
+  ['Какое время года идёт после зимы?',['весна','лето','осень'],'Зима, весна, лето, осень.'],
+  ['Кто из них насекомое?',['бабочка','паук','воробей','лягушка'],'У насекомых 6 ног. У паука 8, поэтому он не насекомое.'],
+  ['Сколько дней в неделе?',['7','5','10','6'],'В неделе 7 дней.']]},
+ {t:'Планета Земля',g:[2,4],q:[
+  ['Какая планета ближе всего к Солнцу?',['Меркурий','Венера','Марс','Земля'],'Порядок: Меркурий, Венера, Земля, Марс...'],
+  ['Сколько материков на Земле?',['6','5','7','4'],'Евразия, Африка, Северная и Южная Америка, Австралия, Антарктида.'],
+  ['Самый большой океан',['Тихий','Атлантический','Индийский','Северный Ледовитый'],'Тихий океан самый большой и глубокий.'],
+  ['За какое время Земля делает оборот вокруг своей оси?',['за сутки','за год','за месяц','за неделю'],'Оборот вокруг оси — это смена дня и ночи, сутки.']]},
+ {t:'Тело человека',g:[3,4],q:[
+  ['Какой орган качает кровь?',['сердце','лёгкие','желудок','печень'],'Сердце — это насос для крови.'],
+  ['Каким органом мы дышим?',['лёгкими','сердцем','желудком','почками'],'Воздух попадает в лёгкие.'],
+  ['Что защищает головной мозг?',['череп','рёбра','позвоночник','мышцы'],'Мозг находится внутри черепа.'],
+  ['Сколько основных органов чувств у человека?',['5','3','7','10'],'Зрение, слух, обоняние, вкус и осязание.']]}
+],
+'Биология':[
+ {t:'Растения',g:[5,6],q:[
+  ['Где в основном происходит фотосинтез?',['в листьях','в корнях','в цветках','в семенах'],'Фотосинтез идёт в зелёных частях растения, больше всего в листьях.'],
+  ['Какой газ растения выделяют при фотосинтезе?',['кислород','углекислый газ','азот','водород'],'Растения поглощают углекислый газ и выделяют кислород.'],
+  ['Что даёт листьям зелёный цвет?',['хлорофилл','крахмал','глюкоза','вода'],'Хлорофилл — зелёный пигмент.'],
+  ['Зачем растению корень?',['впитывать воду и держаться в почве','для фотосинтеза','для опыления','чтобы цвести'],'Корень всасывает воду с солями и закрепляет растение.']]},
+ {t:'Клетка',g:[5,6],q:[
+  ['Где в клетке в основном хранится наследственная информация?',['в ядре','в мембране','в вакуоли','в цитоплазме'],'ДНК находится в основном в ядре.'],
+  ['Чего нет в клетке животного?',['клеточной стенки','ядра','мембраны','цитоплазмы'],'Клеточная стенка есть у растений, грибов и бактерий.'],
+  ['«Энергетические станции» клетки',['митохондрии','рибосомы','ядро','вакуоли'],'В митохондриях образуется энергия.'],
+  ['Чем рассматривают клетки?',['микроскопом','телескопом','биноклем','перископом'],'Клетки очень маленькие, нужен микроскоп.']]},
+ {t:'Человек',g:[8,9],q:[
+  ['Сколько камер в сердце человека?',['4','2','3','6'],'Два предсердия и два желудочка.'],
+  ['Какие клетки крови переносят кислород?',['эритроциты','лейкоциты','тромбоциты','нейроны'],'Эритроциты содержат гемоглобин.'],
+  ['Где начинается переваривание крахмала?',['во рту','в желудке','в толстой кишке','в печени'],'Фермент слюны начинает расщеплять крахмал уже во рту.'],
+  ['Самая крупная железа организма',['печень','щитовидная','поджелудочная','слюнная'],'Печень весит около 1,5 кг.']]}
+],
+'География':[
+ {t:'Карта и Земля',g:[5,6],q:[
+  ['Какая линия делит Землю на северное и южное полушария?',['экватор','нулевой меридиан','тропик','полярный круг'],'Экватор — это 0° широты.'],
+  ['Самая высокая гора мира',['Эверест (Джомолунгма)','Эльбрус','Килиманджаро','Монблан'],'Около 8849 метров.'],
+  ['Что на физической карте обозначают синим?',['воду','горы','леса','города'],'Синим показывают океаны, моря, реки и озёра.'],
+  ['Ты стоишь лицом на север. Что слева?',['запад','восток','юг'],'Север впереди, запад слева, восток справа.']]},
+ {t:'География России',g:[8,9],q:[
+  ['Самое глубокое озеро мира',['Байкал','Ладожское','Онежское','Каспийское море'],'Глубина Байкала больше 1600 метров.'],
+  ['Самая высокая гора России',['Эльбрус','Белуха','Казбек','Народная'],'Эльбрус, 5642 метра.'],
+  ['Самый большой по площади регион России',['Якутия','Красноярский край','Чукотка','Москва'],'Республика Саха (Якутия).'],
+  ['Какой океан НЕ омывает Россию?',['Индийский','Тихий','Северный Ледовитый'],'Россию омывают Тихий, Северный Ледовитый и моря Атлантического.']]}
+],
+'История':[
+ {t:'Древний мир',g:[5,5],q:[
+  ['Где построены пирамиды Гизы?',['в Египте','в Греции','в Риме','в Китае'],'Пирамиды Гизы — в Древнем Египте.'],
+  ['Где прошли первые Олимпийские игры?',['в Древней Греции','в Древнем Риме','в Египте','в Персии'],'В Олимпии, в Древней Греции.'],
+  ['Как называли правителя Древнего Египта?',['фараон','император','консул','хан'],'Фараон.'],
+  ['Где построили Великую стену?',['в Китае','в Индии','в Египте','в Греции'],'Великая Китайская стена.']]},
+ {t:'История России',g:[6,9],q:[
+  ['Крещение Руси',['988 год','862 год','1240 год','1380 год'],'Князь Владимир крестил Русь в 988 году.'],
+  ['Куликовская битва',['1380','1242','1612','1812'],'Дмитрий Донской, 1380 год.'],
+  ['Кто основал Санкт-Петербург?',['Пётр I','Иван Грозный','Екатерина II','Александр I'],'Пётр I, 1703 год.'],
+  ['Отечественная война с Наполеоном',['1812','1914','1941','1700'],'1812 год, Бородинская битва.'],
+  ['Первый человек в космосе',['Юрий Гагарин','Герман Титов','Нил Армстронг','Сергей Королёв'],'Юрий Гагарин, 12 апреля 1961 года.']]}
+],
+'Физика':[
+ {t:'Основы физики',g:[7,8],q:[
+  ['Единица силы',['ньютон','джоуль','ватт','паскаль'],'Сила измеряется в ньютонах.'],
+  ['Формула скорости',['v = s / t','v = s · t','v = t / s','v = m · a'],'Скорость = путь : время.'],
+  ['Плотность воды',['1000 кг/м³','100 кг/м³','1 кг/м³','10 000 кг/м³'],'1 литр воды весит 1 кг, значит 1000 кг/м³.'],
+  ['Единица давления',['паскаль','ньютон','джоуль','ампер'],'Давление измеряется в паскалях.']]},
+ {t:'Электричество',g:[8,9],q:[
+  ['Закон Ома',['I = U / R','I = U · R','U = I / R','R = U · I'],'Сила тока = напряжение : сопротивление.'],
+  ['Единица сопротивления',['ом','вольт','ампер','ватт'],'Сопротивление измеряется в омах.'],
+  ['Мощность тока P = ?',['U · I','U / I','I / U','U · R'],'Мощность = напряжение · сила тока.'],
+  ['При последовательном соединении общее сопротивление...',['складывается','уменьшается','не меняется','делится пополам'],'R = R₁ + R₂.']]},
+ {t:'Механика',g:[9,11],q:[
+  ['Второй закон Ньютона',['F = m · a','F = m / a','F = a / m','F = m · v'],'Сила = масса · ускорение.'],
+  ['Ускорение свободного падения на Земле',['≈ 9,8 м/с²','≈ 1 м/с²','≈ 98 м/с²','≈ 3 м/с²'],'g ≈ 9,8 м/с².'],
+  ['Кинетическая энергия',['mv² / 2','mgh','mv','ma'],'Eк = mv² / 2. А mgh — это потенциальная.'],
+  ['Импульс тела p = ?',['m · v','m · a','m · g · h','F · t²'],'Импульс = масса · скорость.']]}
+],
+'Химия':[
+ {t:'Основы химии',g:[8,9],q:[
+  ['Формула воды',['H₂O','CO₂','O₂','NaCl'],'Два атома водорода и один кислорода.'],
+  ['Химический символ натрия',['Na','N','Ne','S'],'Na — от латинского Natrium.'],
+  ['pH чистой воды',['7','0','14','1'],'pH 7 — нейтральная среда.'],
+  ['Сколько протонов у атома кислорода?',['8','16','6','2'],'Порядковый номер кислорода 8.']]},
+ {t:'Органическая химия',g:[10,11],q:[
+  ['Формула метана',['CH₄','C₂H₆','CO₂','CH₃OH'],'Метан — простейший алкан.'],
+  ['Этанол относится к...',['спиртам','алканам','кислотам','альдегидам'],'C₂H₅OH — одноатомный спирт.'],
+  ['Общая формула алканов',['CₙH₂ₙ₊₂','CₙH₂ₙ','CₙH₂ₙ₋₂','CₙHₙ'],'Алканы: CₙH₂ₙ₊₂.'],
+  ['Глюкоза — это...',['углевод','белок','жир','кислота'],'C₆H₁₂O₆, углевод.']]}
+]};
+for(const s in ADD)T[s]=(T[s]||[]).concat(ADD[s]);
+
+const ADD2={
+'Алгебра':[
+ {t:'Формулы сокращённого умножения',g:[7,8],q:[
+  ['(a + b)² = ?',['a² + 2ab + b²','a² + b²','a² + ab + b²','2a + 2b'],'Квадрат суммы: a² + 2ab + b².'],
+  ['(a − b)(a + b) = ?',['a² − b²','a² + b²','(a − b)²','a² − 2ab + b²'],'Разность квадратов.'],
+  ['(x − 3)² = ?',['x² − 6x + 9','x² − 9','x² + 9','x² − 3x + 9'],'Квадрат разности: x² − 2·3x + 9.'],
+  ['Разложи на множители: x² − 16',['(x − 4)(x + 4)','(x − 4)²','(x − 8)(x + 8)','(x − 16)(x + 1)'],'Разность квадратов: 16 = 4².']]}
+],
+'Геометрия':[
+ {t:'Треугольники',g:[7,7],q:[
+  ['Сумма углов треугольника',['180°','360°','90°','270°'],'В любом треугольнике сумма углов 180°.'],
+  ['В равнобедренном треугольнике углы при основании...',['равны','прямые','в сумме 90°','всегда разные'],'Углы при основании равнобедренного треугольника равны.'],
+  ['Два угла треугольника 50° и 60°. Чему равен третий?',['70°','80°','90°','110°'],'180 − 50 − 60 = 70°.'],
+  ['Треугольник с углом 90° называется...',['прямоугольным','тупоугольным','остроугольным','равносторонним'],'Угол 90° — прямой.']]},
+ {t:'Четырёхугольники и площади',g:[8,8],q:[
+  ['Площадь параллелограмма',['a · h','a · b · h','(a + b) / 2','a²'],'Основание умножить на высоту.'],
+  ['Площадь треугольника',['a · h / 2','a · h','a + h','2 · a · h'],'Половина основания на высоту.'],
+  ['Площадь трапеции',['(a + b) / 2 · h','a · b','(a + b) · h','a · h / 2'],'Полусумма оснований на высоту.'],
+  ['У ромба все стороны...',['равны','разные','перпендикулярны','по 90°'],'Ромб — параллелограмм с равными сторонами.']]},
+ {t:'Теорема Пифагора',g:[8,9],q:[
+  ['Катеты 3 и 4. Гипотенуза?',['5','7','6','12'],'√(9 + 16) = √25 = 5.'],
+  ['Теорема Пифагора',['c² = a² + b²','c = a + b','c² = a² − b²','c = a · b'],'Квадрат гипотенузы равен сумме квадратов катетов.'],
+  ['Гипотенуза 13, катет 5. Второй катет?',['12','8','18','10'],'√(169 − 25) = √144 = 12.'],
+  ['Катеты 6 и 8. Гипотенуза?',['10','14','12','48'],'√(36 + 64) = √100 = 10.']]},
+ {t:'Окружность',g:[8,9],q:[
+  ['Длина окружности',['2πr','πr²','πd²','2r'],'C = 2πr.'],
+  ['Площадь круга',['πr²','2πr','πd','r²'],'S = πr².'],
+  ['Диаметр 10. Чему равен радиус?',['5','20','10','π'],'Радиус — половина диаметра.'],
+  ['Вписанный угол равен ... дуги, на которую он опирается',['половине','всей','удвоенной','трети'],'Вписанный угол равен половине дуги.']]},
+ {t:'Стереометрия',g:[10,11],q:[
+  ['Объём куба с ребром a',['a³','6a²','a²','3a'],'V = a³.'],
+  ['Сколько граней у куба?',['6','8','12','4'],'6 граней, 12 рёбер, 8 вершин.'],
+  ['Объём цилиндра',['πr²h','2πrh','πr²','πrh'],'Площадь основания на высоту.'],
+  ['Объём пирамиды',['S · h / 3','S · h','S · h / 2','3 · S · h'],'Треть произведения площади основания на высоту.']]}
+],
+'Вероятность и статистика':[
+ {t:'Среднее, медиана, мода',g:[7,8],q:[
+  ['Среднее арифметическое чисел 2, 4, 6',['4','6','12','3'],'(2 + 4 + 6) : 3 = 4.'],
+  ['Медиана ряда 1, 3, 7',['3','7','1','11/3'],'Медиана — число посередине упорядоченного ряда.'],
+  ['Мода ряда 2, 5, 5, 8',['5','2','8','5,5'],'Мода — значение, которое встречается чаще всего.'],
+  ['Размах ряда 3, 9, 4, 12',['9','12','3','28'],'Наибольшее минус наименьшее: 12 − 3 = 9.']]},
+ {t:'Вероятность',g:[8,11],q:[
+  ['Вероятность, что монета упадёт орлом',['1/2','1','1/4','0'],'Два равных исхода, один подходит.'],
+  ['Вероятность выпадения 6 на кубике',['1/6','1/2','6','1/3'],'Шесть граней, одна подходит.'],
+  ['Вероятность выпадения чётного числа на кубике',['1/2','1/3','1/6','2/3'],'2, 4, 6 — три из шести.'],
+  ['Вероятность невозможного события',['0','1','0,5','−1'],'Невозможное событие имеет вероятность 0.']]}
+],
+'Информатика':[
+ {t:'Информация',g:[7,8],q:[
+  ['Сколько бит в 1 байте?',['8','10','1024','2'],'1 байт = 8 бит.'],
+  ['Сколько байт в 1 килобайте (в школьной информатике)?',['1024','1000','8','100'],'1 Кбайт = 2¹⁰ = 1024 байта.'],
+  ['Минимальная единица информации',['бит','байт','килобайт','пиксель'],'Бит — это 0 или 1.'],
+  ['Сколько разных значений можно закодировать 3 битами?',['8','3','6','9'],'2³ = 8.']]},
+ {t:'Системы счисления',g:[8,9],q:[
+  ['Число 10 в двоичной системе',['1010','1100','1001','0110'],'8 + 2 = 10, значит 1010.'],
+  ['Двоичное 111 в десятичной',['7','3','111','8'],'4 + 2 + 1 = 7.'],
+  ['Сколько цифр в двоичной системе?',['2','10','8','1'],'Только 0 и 1.'],
+  ['Шестнадцатеричная цифра F означает',['15','16','6','10'],'A = 10, B = 11, ... F = 15.']]},
+ {t:'Программирование на Python',g:[9,11],q:[
+  ['Что выведет print(2 + 3 * 2)?',['8','10','7','232'],'Сначала умножение: 3 · 2 = 6, потом 2 + 6.'],
+  ['Каким словом в Python начинают цикл?',['for','if','print','def'],'for и while — циклы.'],
+  ["Что выведет print(len('кот'))?",['3','1','кот','0'],'len считает символы в строке.'],
+  ['Что выведет print(7 // 2)?',['3','3.5','4','1'],'// — деление нацело.']]},
+ {t:'Логика',g:[10,11],q:[
+  ['Истина И Ложь = ?',['Ложь','Истина'],'И истинно, только когда оба истинны.'],
+  ['Истина ИЛИ Ложь = ?',['Истина','Ложь'],'ИЛИ истинно, если хотя бы одно истинно.'],
+  ['НЕ Истина = ?',['Ложь','Истина'],'НЕ меняет значение на противоположное.'],
+  ['Ложь ИЛИ Ложь = ?',['Ложь','Истина'],'Ни одно не истинно, значит Ложь.']]}
+],
+'Литературное чтение':[
+ {t:'Сказки, басни и авторы',g:[1,4],q:[
+  ['Кто написал «Сказку о рыбаке и рыбке»?',['А. С. Пушкин','К. И. Чуковский','И. А. Крылов','Л. Н. Толстой'],'Это сказка Пушкина.'],
+  ['Кто автор «Мойдодыра»?',['К. И. Чуковский','С. Я. Маршак','А. Л. Барто','Н. Н. Носов'],'«Мойдодыр» написал Чуковский.'],
+  ['Короткий рассказ с моралью, часто про животных',['басня','былина','загадка','скороговорка'],'Басня всегда учит чему-то.'],
+  ['Кто написал басню «Стрекоза и Муравей»?',['И. А. Крылов','А. С. Пушкин','Н. А. Некрасов','С. В. Михалков'],'Крылов — самый известный русский баснописец.'],
+  ['Кто придумал Незнайку?',['Н. Н. Носов','Э. Н. Успенский','К. И. Чуковский','А. Н. Толстой'],'Николай Носов.']]}
+],
+'Литература':[
+ {t:'Классика 5–6 класса',g:[5,6],q:[
+  ['Кто написал «Муму»?',['И. С. Тургенев','Л. Н. Толстой','А. П. Чехов','Н. В. Гоголь'],'Рассказ Тургенева.'],
+  ['Кто написал «Бородино»?',['М. Ю. Лермонтов','А. С. Пушкин','Ф. И. Тютчев','А. А. Фет'],'Стихотворение Лермонтова о войне 1812 года.'],
+  ['«Золотая осень»: слово «золотая» здесь это...',['эпитет','рифма','гипербола','олицетворение'],'Эпитет — образное определение.'],
+  ['Кто написал «Вечера на хуторе близ Диканьки»?',['Н. В. Гоголь','А. С. Пушкин','И. С. Тургенев','А. П. Чехов'],'Сборник повестей Гоголя.']]},
+ {t:'Классика 7–8 класса',g:[7,8],q:[
+  ['Кто написал «Тараса Бульбу»?',['Н. В. Гоголь','А. С. Пушкин','Л. Н. Толстой','М. Ю. Лермонтов'],'Повесть Гоголя.'],
+  ['Кто написал «Капитанскую дочку»?',['А. С. Пушкин','Н. В. Гоголь','М. Ю. Лермонтов','И. С. Тургенев'],'Роман Пушкина о Пугачёвском восстании.'],
+  ['Автор поэмы «Мцыри»',['М. Ю. Лермонтов','А. С. Пушкин','Н. А. Некрасов','А. А. Блок'],'Поэма Лермонтова.'],
+  ['Кто написал комедию «Ревизор»?',['Н. В. Гоголь','А. Н. Островский','А. П. Чехов','А. С. Грибоедов'],'Комедия Гоголя.']]},
+ {t:'Классика 9 класса',g:[9,9],q:[
+  ['«Евгений Онегин» — это...',['роман в стихах','поэма','повесть','драма'],'Так его назвал сам Пушкин.'],
+  ['Автор комедии «Горе от ума»',['А. С. Грибоедов','А. С. Пушкин','Н. В. Гоголь','Д. И. Фонвизин'],'Грибоедов.'],
+  ['Кто написал «Мёртвые души»?',['Н. В. Гоголь','Ф. М. Достоевский','И. А. Гончаров','Л. Н. Толстой'],'Поэма Гоголя.'],
+  ['Главный герой «Героя нашего времени»',['Печорин','Онегин','Чацкий','Базаров'],'Григорий Печорин.']]},
+ {t:'Классика 10–11 класса',g:[10,11],q:[
+  ['Автор «Преступления и наказания»',['Ф. М. Достоевский','Л. Н. Толстой','И. С. Тургенев','А. П. Чехов'],'Достоевский, 1866 год.'],
+  ['Базаров — герой романа...',['«Отцы и дети»','«Обломов»','«Война и мир»','«Идиот»'],'Роман Тургенева.'],
+  ['Кто написал «Мастера и Маргариту»?',['М. А. Булгаков','Б. Л. Пастернак','М. А. Шолохов','А. И. Солженицын'],'Булгаков.'],
+  ['Наташа Ростова — героиня...',['«Войны и мира»','«Анны Карениной»','«Отцов и детей»','«Грозы»'],'Роман Л. Н. Толстого.']]}
+],
+'История':[
+ {t:'Средние века',g:[6,6],q:[
+  ['Кто такие рыцари?',['конные воины в доспехах','купцы','крестьяне','монахи-писцы'],'Рыцари служили своему сеньору.'],
+  ['Кто изобрёл книгопечатание в Европе?',['Иоганн Гутенберг','Леонардо да Винчи','Галилео Галилей','Исаак Ньютон'],'Гутенберг, середина XV века.'],
+  ['В каком году турки взяли Константинополь?',['1453','1066','1242','1812'],'В 1453 году пала Византия.'],
+  ['Кто доплыл до Америки в 1492 году?',['Христофор Колумб','Фернан Магеллан','Васко да Гама','Марко Поло'],'Колумб искал путь в Индию.']]},
+ {t:'Новое время',g:[7,8],q:[
+  ['Великая французская революция началась в...',['1789','1917','1612','1848'],'Взятие Бастилии, 1789 год.'],
+  ['Декларация независимости США принята в...',['1776','1789','1812','1492'],'4 июля 1776 года.'],
+  ['Кто возглавил первое кругосветное плавание?',['Фернан Магеллан','Христофор Колумб','Джеймс Кук','Витус Беринг'],'Экспедиция Магеллана, 1519–1522.'],
+  ['Где начался промышленный переворот?',['в Англии','в России','в Японии','в Испании'],'В Англии в XVIII веке.']]},
+ {t:'XX век',g:[9,11],q:[
+  ['Первая мировая война началась в...',['1914','1939','1905','1918'],'1914–1918.'],
+  ['Великая Отечественная война',['1941–1945','1939–1945','1914–1918','1812–1814'],'22 июня 1941 — 9 мая 1945.'],
+  ['Октябрьская революция в России',['1917','1905','1922','1991'],'1917 год.'],
+  ['Образование СССР',['1922','1917','1924','1945'],'30 декабря 1922 года.'],
+  ['Распад СССР',['1991','1985','1999','1961'],'Декабрь 1991 года.']]}
+],
+'Обществознание':[
+ {t:'Человек и общество',g:[6,7],q:[
+  ['Люди, связанные родством и общим бытом',['семья','класс','партия','фирма'],'Это семья.'],
+  ['С какого возраста в России выдают паспорт?',['с 14 лет','с 18 лет','с 16 лет','с 12 лет'],'Паспорт гражданина РФ получают в 14 лет.'],
+  ['Основной закон России',['Конституция','Уголовный кодекс','Устав школы','Гражданский кодекс'],'Конституция имеет высшую силу.'],
+  ['С какого возраста можно голосовать на выборах в России?',['с 18 лет','с 14 лет','с 16 лет','с 21 года'],'С 18 лет.']]},
+ {t:'Экономика',g:[8,9],q:[
+  ['Деньги, которые работник получает за труд',['заработная плата','налог','кредит','дивиденд'],'Зарплата.'],
+  ['Обязательный платёж государству',['налог','зарплата','вклад','премия'],'Налог.'],
+  ['Общий рост цен называют...',['инфляцией','дефляцией','безработицей','конкуренцией'],'Инфляция.'],
+  ['Деньги, взятые в банке на время под процент',['кредит','депозит','налог','пенсия'],'Кредит. А депозит — это когда ты кладёшь деньги в банк.']]},
+ {t:'Право и государство',g:[10,11],q:[
+  ['Глава государства в России',['Президент','Председатель Правительства','Председатель Госдумы','Генеральный прокурор'],'По Конституции — Президент.'],
+  ['Как называется парламент России?',['Федеральное Собрание','Государственный Совет','Верховный Суд','Правительство'],'Совет Федерации и Государственная Дума.'],
+  ['Три ветви власти',['законодательная, исполнительная, судебная','военная, полицейская, налоговая','федеральная, местная, частная','президентская, народная, партийная'],'Принцип разделения властей.'],
+  ['Срок полномочий Президента РФ',['6 лет','4 года','5 лет','7 лет'],'6 лет с 2012 года.']]}
+],
+'География':[
+ {t:'Материки и океаны',g:[7,7],q:[
+  ['Самый большой материк',['Евразия','Африка','Северная Америка','Антарктида'],'Евразия.'],
+  ['Самый жаркий материк',['Африка','Австралия','Южная Америка','Евразия'],'Африка.'],
+  ['Самый холодный материк',['Антарктида','Евразия','Северная Америка','Австралия'],'Антарктида.'],
+  ['Самая большая пустыня Африки',['Сахара','Гоби','Калахари','Намиб'],'Сахара.']]},
+ {t:'Страны мира',g:[10,11],q:[
+  ['Самая населённая страна мира (с 2023 года)',['Индия','Китай','США','Индонезия'],'В 2023 году Индия обогнала Китай.'],
+  ['Самая большая по площади страна',['Россия','Канада','Китай','США'],'Россия, около 17 млн км².'],
+  ['ВВП — это...',['стоимость всех товаров и услуг страны за год','число жителей страны','площадь страны','государственный долг'],'Валовой внутренний продукт.'],
+  ['Где больше всего людей живёт в городах, а не в сёлах?',['в развитых странах','в беднейших странах','одинаково везде','в пустынях'],'В развитых странах уровень урбанизации выше.']]}
+],
+'Биология':[
+ {t:'Животные',g:[7,7],q:[
+  ['Кто из них млекопитающее?',['кит','акула','крокодил','пингвин'],'Кит кормит детёнышей молоком.'],
+  ['Сколько ног у насекомых?',['6','8','4','10'],'У насекомых 6 ног.'],
+  ['Чем дышат рыбы?',['жабрами','лёгкими','только кожей','трахеями'],'Жабры берут кислород из воды.'],
+  ['Кто из них земноводное?',['лягушка','ящерица','змея','черепаха'],'Остальные — пресмыкающиеся.']]},
+ {t:'Генетика',g:[10,11],q:[
+  ['Сколько хромосом в обычной клетке человека?',['46','23','48','44'],'23 пары = 46.'],
+  ['Носитель наследственной информации',['ДНК','АТФ','глюкоза','крахмал'],'ДНК.'],
+  ['Кто открыл законы наследственности?',['Грегор Мендель','Чарльз Дарвин','Луи Пастер','Иван Павлов'],'Мендель, опыты с горохом.'],
+  ['Сколько хромосом в половых клетках человека?',['23','46','92','12'],'Половые клетки содержат половинный набор.']]}
+],
+'ИЗО':[
+ {t:'Цвета и жанры',g:[1,4],q:[
+  ['Основные цвета в живописи',['красный, жёлтый, синий','зелёный, оранжевый, фиолетовый','чёрный и белый','розовый, голубой, серый'],'Из них смешивают остальные.'],
+  ['Синий + жёлтый = ?',['зелёный','оранжевый','фиолетовый','коричневый'],'Синий и жёлтый дают зелёный.'],
+  ['Картина с изображением природы',['пейзаж','портрет','натюрморт','автопортрет'],'Пейзаж.'],
+  ['Картина с фруктами, цветами, посудой',['натюрморт','пейзаж','портрет','марина'],'Натюрморт.']]},
+ {t:'Художники и картины',g:[5,7],q:[
+  ['Кто написал «Утро в сосновом лесу»?',['И. Шишкин и К. Савицкий','И. Айвазовский','В. Васнецов','И. Левитан'],'Медведей нарисовал Савицкий, лес — Шишкин.'],
+  ['Художник, прославившийся картинами моря',['И. Айвазовский','И. Шишкин','В. Суриков','А. Саврасов'],'Айвазовский — маринист.'],
+  ['Какие цвета называют тёплыми?',['красный, оранжевый, жёлтый','синий, голубой, фиолетовый','чёрный и серый','зелёный и синий'],'Они напоминают огонь и солнце.'],
+  ['Кто написал «Мону Лизу»?',['Леонардо да Винчи','Микеланджело','Рафаэль','Ван Гог'],'Леонардо да Винчи.']]}
+],
+'Музыка':[
+ {t:'Ноты и инструменты',g:[1,4],q:[
+  ['Сколько нот в гамме: до, ре, ми...?',['7','5','8','12'],'До, ре, ми, фа, соль, ля, си.'],
+  ['На каком инструменте играют смычком?',['на скрипке','на барабане','на флейте','на фортепиано'],'Смычок ведут по струнам.'],
+  ['Инструмент с клавишами',['фортепиано','гитара','труба','скрипка'],'Фортепиано.'],
+  ['Кто руководит оркестром?',['дирижёр','солист','композитор','звукорежиссёр'],'Дирижёр.']]},
+ {t:'Композиторы',g:[5,8],q:[
+  ['Кто написал балет «Лебединое озеро»?',['П. И. Чайковский','М. И. Глинка','С. В. Рахманинов','Н. А. Римский-Корсаков'],'Чайковский.'],
+  ['Кто написал «Лунную сонату»?',['Л. ван Бетховен','В. А. Моцарт','И. С. Бах','Ф. Шопен'],'Бетховен.'],
+  ['Композитор оперы «Иван Сусанин»',['М. И. Глинка','П. И. Чайковский','М. П. Мусоргский','А. П. Бородин'],'Глинка, первоначальное название «Жизнь за царя».'],
+  ['Большое произведение для оркестра из нескольких частей',['симфония','романс','частушка','этюд'],'Симфония.']]}
+],
+'Труд (технология)':[
+ {t:'Материалы и инструменты',g:[1,4],q:[
+  ['Какими ножницами работают на уроке?',['с закруглёнными концами','любыми острыми','большими садовыми','не нужны ножницы'],'Так безопаснее.'],
+  ['Из чего делают бумагу?',['из древесины','из стекла','из металла','из глины'],'Бумагу делают из древесины.'],
+  ['Пластилин нужен для...',['лепки','шитья','выпиливания','рисования красками'],'Лепка.'],
+  ['Как правильно передавать ножницы?',['кольцами вперёд','остриём вперёд','бросать','в раскрытом виде'],'Так никто не поранится.']]},
+ {t:'Ткани, дерево, безопасность',g:[5,9],q:[
+  ['Из чего получают хлопковую ткань?',['из растения хлопчатника','из шерсти овец','из нефти','из коконов шелкопряда'],'Хлопок — растительное волокно.'],
+  ['Инструмент для забивания гвоздей',['молоток','отвёртка','рубанок','напильник'],'Молоток.'],
+  ['Натуральный шёлк получают из...',['коконов шелкопряда','хлопка','нефти','льна'],'Шелкопряд — гусеница бабочки.'],
+  ['Что сделать перед работой на станке?',['надеть очки и убрать волосы','снять обувь','включить музыку погромче','смочить руки'],'Правила безопасности.']]}
+],
+'Физкультура':[
+ {t:'Здоровье и режим',g:[1,4],q:[
+  ['Сколько раз в день чистить зубы?',['2 раза','раз в неделю','5 раз','не нужно'],'Утром и вечером.'],
+  ['Что сделать перед тренировкой?',['разминку','плотно поесть','сразу бежать изо всех сил','поспать'],'Разминка разогревает мышцы.'],
+  ['Утренний комплекс упражнений',['зарядка','заминка','эстафета','марафон'],'Зарядка.'],
+  ['Сколько примерно должен спать младший школьник?',['10–11 часов','4–5 часов','6 часов','15 часов'],'Детям нужно много сна.']]},
+ {t:'Спорт и правила',g:[5,11],q:[
+  ['Сколько игроков одной команды на футбольном поле?',['11','5','6','9'],'10 полевых и вратарь.'],
+  ['Сколько игроков одной команды на баскетбольной площадке?',['5','6','11','7'],'5 игроков.'],
+  ['Сколько игроков одной команды на волейбольной площадке?',['6','5','7','11'],'6 игроков.'],
+  ['Длина марафона',['42,195 км','10 км','21 км','100 км'],'42 километра 195 метров.'],
+  ['Сколько колец на олимпийском флаге?',['5','4','6','7'],'Пять колец — пять частей света.']]}
+],
+'ОРКСЭ (светская этика)':[
+ {t:'Этика и поступки',g:[4,4],q:[
+  ['«Поступай с другими так, как хочешь, чтобы поступали с тобой»',['золотое правило нравственности','закон физики','правило дорожного движения','поговорка о погоде'],'Это золотое правило нравственности.'],
+  ['Правила вежливого поведения в обществе',['этикет','этюд','эпитет','эскиз'],'Этикет.'],
+  ['Что такое совесть?',['внутренний голос, который оценивает наши поступки','школьный предмет','вид спорта','праздник'],'Совесть.'],
+  ['Обращение к взрослым на «вы» показывает...',['уважение','обиду','страх','безразличие'],'Уважение.']]}
+],
+'ОДНКНР':[
+ {t:'Культура народов России',g:[5,6],q:[
+  ['Масленица — это праздник...',['проводов зимы','встречи осени','урожая винограда','Нового года'],'Провожают зиму и пекут блины.'],
+  ['Хохлома — это...',['роспись по дереву','танец','блюдо','музыкальный инструмент'],'Красно-чёрно-золотая роспись.'],
+  ['Сине-белая роспись по керамике',['гжель','хохлома','городец','палех'],'Гжель.'],
+  ['Сколько народов живёт в России?',['более 190','около 10','ровно 50','более 1000'],'По переписи — более 190 народов.']]}
+],
+'ОБЗР':[
+ {t:'Безопасность и первая помощь',g:[8,11],q:[
+  ['Единый номер экстренных служб в России',['112','01','911','100'],'112 работает с любого телефона.'],
+  ['Номер пожарной охраны с мобильного',['101','102','103','104'],'101 — пожарные, 102 — полиция, 103 — скорая.'],
+  ['Как выходить из задымлённого помещения?',['пригнувшись, закрыв нос и рот тканью','в полный рост бегом','на лифте','спрятаться в шкаф'],'Дым поднимается вверх, у пола воздух чище.'],
+  ['Сильное кровотечение из руки. Что сделать сначала?',['прижать рану и наложить давящую повязку','дать попить воды','залить рану йодом','ждать, само пройдёт'],'Главное — остановить кровь и вызвать помощь.']]}
+]};
+for(const s in ADD2)T[s]=(T[s]||[]).concat(ADD2[s]);
+
+/* дополнительные вопросы по темам */
+const MORE={
+'Сложение и вычитание до 20':[['8 + 6 = ?',['14','13','15','2'],'8 + 2 = 10, и ещё 4: 14.'],['13 − 7 = ?',['6','7','5','20'],'13 − 3 = 10, потом 10 − 4 = 6.']],
+'Таблица умножения':[['3 · 8 = ?',['24','21','27','11'],'3 · 8 = 24.'],['56 : 7 = ?',['8','7','9','6'],'7 · 8 = 56.']],
+'Порядок действий':[['10 − 2 · 3 = ?',['4','24','6','14'],'Сначала 2 · 3 = 6, потом 10 − 6 = 4.'],['(4 + 6) : 2 = ?',['5','7','8','10'],'Сначала скобки: 10 : 2 = 5.']],
+'Площадь и периметр':[['Площадь квадрата со стороной 7 см',['49 см²','28 см²','14 см²','56 см²'],'S = 7 · 7 = 49 см².'],['Сколько сантиметров в 1 метре?',['100','10','1000','60'],'1 м = 100 см.']],
+'Дроби':[['3/4 − 1/4 = ?',['1/2','1/4','3/16','2/0'],'2/4 = 1/2.'],['1/5 в виде десятичной дроби',['0,2','0,5','1,5','0,15'],'1 : 5 = 0,2.']],
+'Проценты':[['50% от 80 = ?',['40','50','16','30'],'50% — это половина.'],['Товар стоил 500 ₽, скидка 20%. Новая цена?',['400 ₽','480 ₽','100 ₽','520 ₽'],'20% от 500 = 100, значит 500 − 100 = 400.']],
+'Отрицательные числа':[['−3 − 5 = ?',['−8','8','2','−2'],'От −3 идём влево на 5: −8.'],['|−9| = ?',['9','−9','0','1/9'],'Модуль — это расстояние до нуля, он не бывает отрицательным.']],
+'Линейные уравнения':[['7 − x = 2. Чему равен x?',['5','9','−5','2'],'x = 7 − 2 = 5.'],['4x − 3 = 2x + 7. Чему равен x?',['5','2','10','4'],'2x = 10, значит x = 5.']],
+'Степени':[['(2³)² = ?',['64','32','12','36'],'2⁶ = 64.']],
+'Квадратные уравнения':[['Корни уравнения x² + 2x − 3 = 0',['1 и −3','−1 и 3','1 и 3','−1 и −3'],'По Виета: сумма −2, произведение −3. Это 1 и −3.']],
+'Логарифмы':[['log₅ 25 = ?',['2','5','1/2','10'],'5² = 25.'],['log₂ (1/2) = ?',['−1','1','0','2'],'2⁻¹ = 1/2.']],
+'Тригонометрия':[['cos 60° = ?',['1/2','√3/2','0','1'],'cos 60° = 1/2.'],['sin 90° = ?',['1','0','1/2','−1'],'sin 90° = 1.']],
+'Производная':[["(x²)′ = ?",['2x','x','2','x²/2'],'(x²)′ = 2x.'],["(eˣ)′ = ?",['eˣ','x · eˣ⁻¹','1','ln x'],'Производная eˣ равна самой eˣ.']],
+'Формулы сокращённого умножения':[['(a − b)² = ?',['a² − 2ab + b²','a² − b²','a² + b²','a² − ab + b²'],'Квадрат разности.'],['(x + 5)² = ?',['x² + 10x + 25','x² + 25','x² + 5x + 25','x² + 10x + 5'],'x² + 2 · 5x + 25.']],
+'Треугольники':[['Углы равностороннего треугольника',['по 60°','по 90°','по 45°','по 30°'],'180 : 3 = 60°.'],['Медиана треугольника делит сторону...',['пополам','в отношении 1 : 3','на три части','под углом 45°'],'Медиана идёт в середину противоположной стороны.']],
+'Четырёхугольники и площади':[['Сумма углов четырёхугольника',['360°','180°','540°','270°'],'Четырёхугольник делится на два треугольника: 2 · 180°.'],['Площадь квадрата со стороной 9',['81','36','18','27'],'9² = 81.']],
+'Теорема Пифагора':[['Катеты 5 и 12. Гипотенуза?',['13','17','15','60'],'√(25 + 144) = √169 = 13.'],['Диагональ квадрата со стороной 1',['√2','2','1','√3'],'√(1 + 1) = √2.']],
+'Окружность':[['Центральный угол, опирающийся на полуокружность',['180°','90°','360°','60°'],'Полуокружность — это 180°.'],['Касательная к окружности перпендикулярна...',['радиусу в точке касания','любой хорде','другой касательной','центру'],'Свойство касательной.']],
+'Стереометрия':[['Площадь поверхности куба с ребром a',['6a²','a³','4a²','12a'],'6 граней по a².'],['Объём шара',['4/3 · πr³','4πr²','πr³','2πr'],'V = 4/3 · πr³.']],
+'Среднее, медиана, мода':[['Среднее чисел 10 и 20',['15','30','10','20'],'(10 + 20) : 2 = 15.'],['Медиана ряда 2, 4, 6, 8',['5','4','6','20'],'Чисел чётное количество: (4 + 6) : 2 = 5.']],
+'Вероятность':[['3 красных и 1 синий шар. Вероятность достать синий',['1/4','1/3','3/4','1'],'1 подходящий из 4.'],['Вероятность достоверного события',['1','0','0,5','100'],'Достоверное событие произойдёт точно.']],
+'Информация':[['Сколько бит в 2 байтах?',['16','8','2','10'],'2 · 8 = 16.'],['1 Мбайт = ?',['1024 Кбайт','1000 байт','8 Кбайт','100 Кбайт'],'1 Мбайт = 1024 Кбайт.']],
+'Системы счисления':[['Двоичное 1000 в десятичной',['8','1000','4','16'],'2³ = 8.'],['Число 5 в двоичной',['101','110','111','100'],'4 + 1 = 5.']],
+'Программирование на Python':[["Что выведет print('a' * 3)?",['aaa','a3','3a','ошибку'],'Строку можно умножить на число.'],['Что выведет print(10 % 3)?',['1','3','0','3.33'],'% — остаток от деления.']],
+'Логика':[['НЕ Ложь = ?',['Истина','Ложь'],'НЕ меняет значение на противоположное.'],['Истина И Истина = ?',['Истина','Ложь'],'Оба истинны, значит Истина.']],
+'ЖИ-ШИ, ЧА-ЩА, ЧУ-ЩУ':[['Как пишется правильно?',['чудо','чюдо'],'ЧУ-ЩУ пиши с буквой У.'],['Как пишется правильно?',['шишка','шышка'],'ЖИ-ШИ пиши с буквой И.']],
+'Безударные гласные':[['В..да',['о','а'],'Проверочное слово: вОды.'],['Р..ка',['е','и'],'Проверочное слово: рЕки.']],
+'Части речи':[['Слово «он» это...',['местоимение','существительное','глагол'],'Употребляется вместо имени.'],['Слово «пять» это...',['числительное','прилагательное','наречие'],'Обозначает количество.']],
+'-ТСЯ и -ТЬСЯ':[['Ему нравится купа..ся',['ть','т'],'Что делать? Купаться — с Ь.'],['Она одевае..ся',['т','ть'],'Что делает? Одевается — без Ь.']],
+'НЕ с глаголами':[['Как пишется правильно?',['не хочу','нехочу'],'НЕ с глаголами пишется раздельно.'],['Как пишется правильно?',['нездоровится','не здоровится'],'Без НЕ не употребляется, поэтому слитно.']],
+'Запятые при однородных членах':[['«Я люблю читать гулять и рисовать». Сколько нужно запятых?',['одна','две','ни одной'],'Читать, гулять и рисовать: перед одиночным И запятой нет.'],['Нужна ли запятая: «Не чай а кофе»?',['Да, перед «а»','Нет'],'Перед противительным союзом А запятая нужна.']],
+'Н и НН в прилагательных':[['Овся..ая каша',['Н','НН'],'Суффикс -ян-: овсяная.'],['Карма..ый фонарик',['НН','Н'],'Корень на Н + суффикс -н-: карманный.']],
+'Приставки ПРЕ- и ПРИ-':[['Пр..шить пуговицу',['и','е'],'ПРИ- со значением присоединения.'],['Пр..одолеть',['е','и'],'ПРЕ- близко к ПЕРЕ-: преодолеть.']],
+'Ударения (ОГЭ и ЕГЭ)':[['Где правильное ударение?',['баловАть','бАловать'],'Правильно: баловАть.'],['Где правильное ударение?',['свЁкла','свеклА'],'Правильно: свЁкла.']],
+'Паронимы (ЕГЭ)':[['___ слово докладчику',['предоставить','представить'],'Предоставить — дать возможность.'],['___ себе картину будущего',['представить','предоставить'],'Представить — вообразить.']],
+'Цвета и числа':[['blue это...',['синий','белый','чёрный','красный'],'Blue = синий.'],['Как будет «три»?',['three','tree','thirty','free'],'Three = три. Tree — это дерево.']],
+'Глагол to be':[['They ___ at school.',['are','is','am'],'С they используется are.'],['You ___ my friend.',['are','is','am'],'С you используется are.']],
+'Present Simple':[['He ___ TV every evening.',['watches','watch','watching','watchs'],'После ch добавляем -es.'],['I ___ English.',['speak','speaks','speaking','am speak'],'С I глагол без -s.']],
+'Past Simple':[['She ___ a letter yesterday.',['wrote','writed','written','writes'],'Write, wrote, written.']],
+'Present Perfect':[['He has just ___ home.',['come','came','comes','coming'],'Come, came, come.'],['I have never ___ sushi.',['eaten','ate','eat','eated'],'Eat, ate, eaten.']],
+'Passive Voice':[['The windows ___ every week.',['are cleaned','clean','cleaned','is cleaned'],'Множественное число, настоящее: are + третья форма.'],['This bridge ___ in 1900.',['was built','built','is built','was build'],'Пассив в прошлом: was + built.']],
+'Условные предложения':[['If I see him, I ___ tell him.',['will','would','had','am'],'Первый тип: will + глагол.'],['If I had wings, I ___ fly.',['would','will','had','did'],'Второй тип, нереальная ситуация: would.']],
+'Future Simple':[['They ___ go to the sea next summer.',['will','did','are','were'],'Next summer — будущее.'],['I think it ___ rain.',['will','is','did','was'],'Предсказание: will.']],
+'Сравнение прилагательных':[['bad → ?',['worse','badder','more bad','worst'],'Исключение: bad, worse, the worst.'],['happy → ?',['happier','happyer','more happy','happiest'],'y меняется на i: happier.']],
+'Природа и календарь':[['Какое время года самое холодное?',['зима','осень','весна','лето'],'Зима.'],['Что нужно растению, чтобы расти?',['свет, вода и тепло','только темнота','только снег','ничего'],'Свет, вода и тепло.']],
+'Планета Земля':[['Естественный спутник Земли',['Луна','Марс','Солнце','Венера'],'Луна.'],['Самая большая планета Солнечной системы',['Юпитер','Сатурн','Земля','Марс'],'Юпитер.']],
+'Тело человека':[['Сколько зубов у взрослого человека обычно?',['32','20','28','40'],'Вместе с зубами мудрости — 32.'],['Где переваривается пища?',['в желудке и кишечнике','в лёгких','в сердце','в мозге'],'Это пищеварительная система.']],
+'Растения':[['Наука о растениях',['ботаника','зоология','анатомия','экология'],'Ботаника.'],['Из чего вырастает новое цветковое растение?',['из семени','из камня','из пыли','из воздуха'],'Из семени.']],
+'Клетка':[['Что делает растительную клетку зелёной?',['хлоропласты','митохондрии','ядро','вакуоль'],'В хлоропластах находится хлорофилл.'],['Оболочка, отделяющая клетку от среды',['мембрана','ядро','рибосома','хромосома'],'Клеточная мембрана.']],
+'Животные':[['Кто из них птица?',['страус','летучая мышь','пчела','белка-летяга'],'Летучая мышь — млекопитающее, а страус — птица.'],['Наука о животных',['зоология','ботаника','микология','география'],'Зоология.']],
+'Человек':[['Сколько костей примерно в скелете взрослого?',['около 206','около 50','около 1000','около 100'],'Около 206 костей.'],['Какой орган фильтрует кровь и образует мочу?',['почки','печень','лёгкие','сердце'],'Почки.']],
+'Генетика':[['Половые хромосомы мужчины',['XY','XX','YY','X'],'У мужчин XY, у женщин XX.'],['Изменение генетического материала',['мутация','митоз','фотосинтез','адаптация'],'Мутация.']],
+'Карта и Земля':[['Линия на карте от полюса до полюса',['меридиан','параллель','экватор','горизонталь'],'Меридиан.'],['Прибор для определения сторон горизонта',['компас','термометр','барометр','линейка'],'Компас.']],
+'Материки и океаны':[['Самая длинная горная система на суше',['Анды','Гималаи','Альпы','Урал'],'Анды, около 9000 км.'],['Самый маленький материк',['Австралия','Антарктида','Африка','Южная Америка'],'Австралия.']],
+'География России':[['Какие горы разделяют Европу и Азию в России?',['Уральские','Кавказ','Алтай','Саяны'],'Урал.'],['Сколько часовых поясов в России?',['11','9','5','7'],'11 часовых поясов.']],
+'Страны мира':[['Столица Японии',['Токио','Пекин','Сеул','Бангкок'],'Токио.'],['Столица Турции',['Анкара','Стамбул','Измир','Анталья'],'Анкара. Стамбул самый большой город, но не столица.']],
+'Древний мир':[['Кто основал Рим по легенде?',['Ромул','Юлий Цезарь','Александр Македонский','Перикл'],'Ромул и Рем.'],['Письменность Древнего Египта',['иероглифы','кириллица','латиница','руны'],'Иероглифы.']],
+'Средние века':[['Ледовое побоище на Чудском озере',['1242','1380','1066','1612'],'Александр Невский, 1242 год.'],['Откуда были викинги?',['из Скандинавии','из Египта','из Индии','из Мексики'],'Из Скандинавии.']],
+'История России':[['Минин и Пожарский освободили Москву от поляков в...',['1612','1380','1812','1709'],'1612 год.']],
+'Новое время':[['Кто открыл закон всемирного тяготения?',['Исаак Ньютон','Галилео Галилей','Николай Коперник','Альберт Эйнштейн'],'Ньютон.'],['Где правил император Наполеон?',['во Франции','в Англии','в Испании','в Пруссии'],'Во Франции.']],
+'XX век':[['Кто первым ступил на Луну в 1969 году?',['Нил Армстронг','Юрий Гагарин','Алексей Леонов','Герман Титов'],'Нил Армстронг.']],
+'Человек и общество':[['Что такое права человека?',['основные свободы, которые есть у каждого','школьные оценки','налоги','только обязанности'],'Права человека.'],['С какого возраста в России обычно наступает полная дееспособность?',['с 18 лет','с 14 лет','с 16 лет','с 21 года'],'С 18 лет.']],
+'Экономика':[['Обмен товара на товар без денег',['бартер','кредит','налог','инфляция'],'Бартер.'],['Соперничество продавцов за покупателя',['конкуренция','монополия','инфляция','налог'],'Конкуренция.']],
+'Право и государство':[['Кто принимает федеральные законы в России?',['Федеральное Собрание','Президент один','Верховный Суд','губернаторы'],'Парламент.'],['Суд, который проверяет законы на соответствие Конституции',['Конституционный Суд','Верховный Суд','прокуратура','Госдума'],'Конституционный Суд РФ.']],
+'Сказки, басни и авторы':[['Кто написал «Дядю Фёдора, пса и кота»?',['Э. Н. Успенский','Н. Н. Носов','К. И. Чуковский','А. Л. Барто'],'Эдуард Успенский.'],['Кто написал «Сказку о царе Салтане»?',['А. С. Пушкин','П. П. Ершов','К. И. Чуковский','И. А. Крылов'],'Пушкин.'],['Кто автор «Конька-Горбунка»?',['П. П. Ершов','А. С. Пушкин','В. Ф. Одоевский','С. Я. Маршак'],'Пётр Ершов.'],['Кто написал «Приключения Буратино»?',['А. Н. Толстой','Л. Н. Толстой','Н. Н. Носов','Э. Н. Успенский'],'Алексей Николаевич Толстой.']],
+'Классика 5–6 класса':[['Кто написал «Каштанку»?',['А. П. Чехов','И. С. Тургенев','Л. Н. Толстой','А. И. Куприн'],'Чехов.'],['Кто автор «Уроков французского»?',['В. Г. Распутин','В. П. Астафьев','М. М. Пришвин','К. Г. Паустовский'],'Распутин.']],
+'Классика 7–8 класса':[['Кто написал «Станционного смотрителя»?',['А. С. Пушкин','Н. В. Гоголь','И. С. Тургенев','А. П. Чехов'],'Пушкин, из «Повестей Белкина».'],['Кто написал «Хамелеона»?',['А. П. Чехов','М. Е. Салтыков-Щедрин','Н. В. Гоголь','М. Горький'],'Чехов.']],
+'Классика 9 класса':[['Кто написал «Недоросля»?',['Д. И. Фонвизин','А. С. Грибоедов','Н. В. Гоголь','Г. Р. Державин'],'Фонвизин.'],['Главный герой «Горя от ума»',['Чацкий','Онегин','Печорин','Хлестаков'],'Александр Чацкий.']],
+'Классика 10–11 класса':[['Кто написал «Грозу»?',['А. Н. Островский','А. П. Чехов','Н. В. Гоголь','М. Горький'],'Островский.'],['Кто написал «Тихий Дон»?',['М. А. Шолохов','М. А. Булгаков','А. Н. Толстой','Б. Л. Пастернак'],'Шолохов.']],
+'Цвета и жанры':[['Красный + жёлтый = ?',['оранжевый','зелёный','фиолетовый','синий'],'Оранжевый.'],['Изображение человека',['портрет','пейзаж','натюрморт','марина'],'Портрет.']],
+'Художники и картины':[['Кто написал «Богатырей»?',['В. Васнецов','И. Репин','В. Суриков','И. Шишкин'],'Виктор Васнецов.'],['Какие цвета называют холодными?',['синий, голубой, фиолетовый','красный и оранжевый','жёлтый и оранжевый','коричневый и красный'],'Они напоминают воду и лёд.']],
+'Ноты и инструменты':[['Сколько струн у классической гитары?',['6','4','7','12'],'6 струн.'],['Песня, которую поют малышам перед сном',['колыбельная','марш','гимн','частушка'],'Колыбельная.']],
+'Композиторы':[['Кто написал балет «Щелкунчик»?',['П. И. Чайковский','С. С. Прокофьев','М. И. Глинка','И. Ф. Стравинский'],'Чайковский.'],['Скрипичные концерты «Времена года» написал...',['А. Вивальди','В. А. Моцарт','И. С. Бах','Л. ван Бетховен'],'Вивальди. У Чайковского тоже есть «Времена года», но для фортепиано.']],
+'Материалы и инструменты':[['Чем склеивают бумагу?',['клеем','водой','пластилином','ниткой'],'Клеем.'],['Японское искусство складывания фигур из бумаги',['оригами','аппликация','икебана','мозаика'],'Оригами.']],
+'Ткани, дерево, безопасность':[['Инструмент для закручивания шурупов',['отвёртка','молоток','пила','рубанок'],'Отвёртка.'],['Льняную ткань делают из...',['растения льна','шерсти','нефти','металла'],'Лён — растение.']],
+'Здоровье и режим':[['Что полезно для здоровья?',['гулять на свежем воздухе','сидеть всю ночь в телефоне','есть только сладкое','не спать'],'Свежий воздух и движение.'],['Что сделать после бега?',['походить и восстановить дыхание','сразу лечь на холодный пол','залпом выпить ледяной воды','сразу снова бежать'],'Это называется заминка.']],
+'Спорт и правила':[['Сколько длится основное время футбольного матча?',['90 минут','60 минут','45 минут','120 минут'],'Два тайма по 45 минут.']],
+'Этика и поступки':[['Помогать другим, не ожидая награды, — это...',['милосердие','жадность','лень','зависть'],'Милосердие.'],['Ты обидел друга. Как лучше поступить?',['извиниться','сделать вид, что ничего не было','обидеть ещё раз','рассказать всем'],'Извиниться.'],['Умение держать своё слово называют...',['честностью и надёжностью','хитростью','упрямством','скромностью'],'Человек слова — надёжный человек.'],['Одноклассник плачет. Что лучше сделать?',['спросить, что случилось, и поддержать','посмеяться','сделать вид, что не заметил','снять на видео'],'Это сочувствие и участие.']],
+'Культура народов России':[['Матрёшка — это...',['деревянная игрушка-кукла','музыкальный инструмент','танец','блюдо'],'Деревянная разъёмная кукла.'],['Государственный язык Российской Федерации',['русский','английский','немецкий','французский'],'Русский. Республики могут устанавливать и свои государственные языки.'],['Палех известен...',['лаковой миниатюрой на чёрном фоне','сине-белой посудой','деревянными ложками','кружевом'],'Палехская миниатюра.'],['Сабантуй — праздник...',['окончания весенних полевых работ у татар и башкир','встречи Нового года у чукчей','урожая винограда','первого снега'],'Праздник плуга.']],
+'Безопасность и первая помощь':[['Номер скорой помощи с мобильного',['103','101','102','104'],'103, или единый номер 112.'],['Землетрясение, ты в здании. Что делать?',['укрыться под прочным столом, подальше от окон','бежать к лифту','стоять у окна','прыгать из окна'],'Укрыться и держаться подальше от стёкол.'],['Номер полиции с мобильного',['102','101','103','104'],'102, или единый номер 112.'],['Что делать, если незнакомец в интернете просит фото или адрес?',['не отвечать и рассказать родителям','отправить, раз просит','назначить встречу','дать номер телефона'],'Никогда не передавай личные данные незнакомцам.']],
+'Основы физики':[['Единица работы и энергии',['джоуль','ватт','ньютон','паскаль'],'Джоуль.'],['Прибор для измерения температуры',['термометр','барометр','динамометр','амперметр'],'Термометр.']],
+'Электричество':[['Прибор для измерения силы тока',['амперметр','вольтметр','омметр','термометр'],'Амперметр.'],['Единица напряжения',['вольт','ампер','ом','ватт'],'Вольт.']],
+'Механика':[['Единица мощности',['ватт','джоуль','ньютон','паскаль'],'Ватт.'],['Потенциальная энергия тела, поднятого на высоту h',['mgh','mv² / 2','ma','mv'],'Eп = mgh.']],
+'Основы химии':[['Формула углекислого газа',['CO₂','CO','O₂','H₂O'],'Один атом углерода и два кислорода.'],['Поваренная соль — это...',['NaCl','KCl','NaOH','HCl'],'Хлорид натрия.']],
+'Органическая химия':[['Формула этилена',['C₂H₄','C₂H₆','CH₄','C₂H₂'],'Этилен — простейший алкен.'],['Из чего состоят белки?',['из аминокислот','из глюкозы','из жирных кислот','из нуклеотидов'],'Из аминокислот.']]
+};
+for(const s in T)for(const tp of T[s])if(MORE[tp.t])tp.q=tp.q.concat(MORE[tp.t]);
+
+/* с 7 класса математика делится на алгебру и геометрию */
+const ALG=['Линейные уравнения','Степени','Квадратные уравнения','Логарифмы','Тригонометрия','Производная'];
+T['Алгебра']=T['Математика'].filter(x=>ALG.includes(x.t)).concat(T['Алгебра']);
+T['Математика']=T['Математика'].filter(x=>!ALG.includes(x.t)).map(x=>x.g[1]>6?{...x,g:[x.g[0],6]}:x);
+
+const ORDER=['Русский язык','Литературное чтение','Литература','Математика','Алгебра','Геометрия','Вероятность и статистика','Информатика','Окружающий мир','Английский язык','История','Обществознание','География','Биология','Физика','Химия','ИЗО','Музыка','Труд (технология)','Физкультура','ОРКСЭ (светская этика)','ОДНКНР','ОБЗР'];
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='unlock-v1',PKEY='unlock-pin';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const REWARD={5:15,6:25,7:40};
+const SPORT=[
+ {n:'Приседания',reps:10,min:5,cv:'squat',tip:'Стой в кадре целиком. Приседай до параллели бёдер с полом, пятки не отрывай.'},
+ {n:'Прыжки на месте',reps:20,min:5,cv:'jump',tip:'Стой в кадре целиком. Приземляйся мягко, на чуть согнутые ноги.'},
+ {n:'Прыжки «звезда»',reps:20,min:5,cv:'star',tip:'Стой в кадре целиком. В прыжке ноги в стороны, руки вверх, потом обратно.'},
+ {n:'Подъёмы корпуса',reps:15,min:6,cv:'situp',tip:'Ляг боком к камере, колени согнуты. Поднимай корпус плавно, не тяни шею руками.'},
+ {n:'Выпады',reps:12,min:7,cv:'lunge',tip:'Встань боком к камере. Шагай вперёд и опускайся, меняй ноги по очереди.'},
+ {n:'Отжимания',reps:10,min:8,cv:'push',tip:'Телефон поставь на пол сбоку от себя. Трудно? Отжимайся с колен.'},
+ {n:'Бёрпи',reps:8,min:10,cv:'burpee',tip:'Встань боком к камере. Присядь, выйди в упор лёжа, вернись и выпрыгни вверх.'},
+ {n:'Планка',sec:45,min:5,cv:'plank',tip:'Встань боком к камере. Опора на локти, спина прямая.'},
+ {n:'Боковая планка',sec:40,min:6,cv:'sideplank',tip:'Опора на один локоть. Когда пройдёт половина времени, поменяй сторону.'},
+ {n:'Стульчик у стены',sec:40,min:5,cv:'chair',tip:'Прижмись спиной к стене и сядь, как на стул, без стула.'},
+ {n:'Бег на месте',sec:60,min:5,tip:'Беги на месте и поднимай колени повыше.'},
+ {n:'Растяжка',sec:60,min:5,tip:'Тянись плавно: наклоны к ногам, в стороны, руки вверх. Больно быть не должно.'}
+];
+const GRADES=[1,2,3,4,5,6,7,8,9,10,11];
+
+/* сложный режим: вопросов и повторений больше, минут больше, очков вдвое больше.
+   Очки: ответ 1 (в сложном 2), упражнение 5 (в сложном 10), пауза 1 */
+const HARD={5:[7,20],6:[8,35],7:[9,50]};
+const plan=l=>S.hard?HARD[l]:[+l,REWARD[l]];
+const exOf=k=>{const x=SPORT[k],u=v=>v&&Math.ceil(v*.3)*5;return S.hard?{...x,reps:u(x.reps),sec:u(x.sec),min:Math.ceil(x.min*1.5),hard:true}:x};
+const addPts=n=>{S.pts+=n;S.total+=n;return n};
+
+/* mode: family — «Семья», self — «Дисциплина». tasks — сделано заданий сегодня, goal — норма, days — дни, когда норма выполнена */
+const fresh=()=>({day:today(),earned:0,correct:0,unlocks:0,pauses:0,reps:0,pts:0,hardOk:0,tasks:0,bySubj:{},open:{}});
+let S={mode:'',goal:1,days:{},promise:'',apps:[],custom:[],hard:false,total:0,grade:8,level:'5',subject:'Математика',topic:'',study:true,simple:true,sport:true,limit:0,user:null,...fresh()};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const hd=window.claude?.hot?.data;if(hd&&hd.S)Object.assign(S,hd.S);
+if(!REWARD[S.level])S.level='5';
+if(S.sport===undefined)S.sport=true;
+if(!S.bySubj)S.bySubj={};
+if(S.day!==today())Object.assign(S,fresh());
+let PIN='';try{PIN=localStorage.getItem(PKEY)||''}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>({S}));
+/* приложения, которые человек дописал сам: вместо значка первая буква */
+const ownApp=n=>({n,c:['#5b8f8a','#b9825a','#7a8fb0','#a87f97'][APPS.length%4],t:`<b>${esc([...n][0].toUpperCase())}</b>`});
+S.custom.forEach(n=>APPS.push(ownApp(n)));
+S.apps=S.apps.filter(i=>APPS[i]);
+
+/* дисциплина: серия дней, норма и звания */
+const plural=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c;
+const daysW=n=>plural(n,'день','дня','дней');
+const dkey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+function streak(){
+ const d=new Date();let n=0;
+ if(!S.days[dkey(d)])d.setDate(d.getDate()-1);
+ while(S.days[dkey(d)]){n++;d.setDate(d.getDate()-1)}
+ return n;
+}
+function bestStreak(){
+ let best=0,n=0,prev=0;
+ Object.keys(S.days).map(k=>{const [y,m,d]=k.split('-');return Date.UTC(+y,m-1,+d)/864e5}).sort((a,b)=>a-b).forEach(t=>{n=t===prev+1?n+1:1;prev=t;best=Math.max(best,n)});
+ return best;
+}
+const RANKS=[[0,'Новичок'],[3,'Разгон'],[7,'Первая неделя'],[21,'Привычка'],[50,'Характер'],[100,'Сталь']];
+function rank(){
+ const t=Object.keys(S.days).length;let k=0;RANKS.forEach((r,i)=>{if(t>=r[0])k=i});
+ const next=RANKS[k+1],part=next?(t-RANKS[k][0])/(next[0]-RANKS[k][0]):0;
+ return {t,k,name:RANKS[k][1],next,part,way:(k+part)/(RANKS.length-1)};
+}
+/* задание сделано. Возвращает строку для экрана награды, если этим закрыта норма дня */
+function doTask(){
+ S.tasks++;
+ if(S.tasks<S.goal||S.days[today()]){save();return ''}
+ const was=rank().k;S.days[today()]=1;save();const n=streak(),r=rank();
+ return `<p class="c"><b>Норма дня сделана. ${n} ${daysW(n)} подряд.</b>${r.k>was?`<br>Новое звание: ${r.name}`:''}</p>`;
+}
+
+/* настройки ученика */
+$('grade').innerHTML=GRADES.map(g=>`<option value="${g}">${g} класс</option>`).join('');
+function fillSubjects(){
+ const g=+S.grade,list=ORDER.filter(s=>T[s]&&T[s].some(x=>g>=x.g[0]&&g<=x.g[1]));
+ if(!list.includes(S.subject))S.subject=list[0];
+ $('subject').innerHTML=list.map(s=>`<option${s===S.subject?' selected':''}>${esc(s)}</option>`).join('');
+}
+function topics(){
+ const all=(T[S.subject]||[]).slice().sort((a,b)=>a.g[0]-b.g[0]);const g=+S.grade;
+ const exact=all.filter(x=>g>=x.g[0]&&g<=x.g[1]);
+ return exact.length?exact:all;
+}
+function fillTopics(){
+ const list=topics();
+ if(!list.some(x=>x.t===S.topic))S.topic=list[0].t;
+ $('topic').innerHTML=list.map(x=>`<option${x.t===S.topic?' selected':''}>${esc(x.t)}</option>`).join('');
+}
+function syncForm(){$('grade').value=S.grade;$('level').value=S.level;fillSubjects();fillTopics()}
+$('grade').onchange=e=>{S.grade=+e.target.value;fillSubjects();fillTopics();save()};
+$('level').onchange=e=>{S.level=e.target.value;save()};
+$('subject').onchange=e=>{S.subject=e.target.value;S.topic='';fillTopics();save()};
+$('topic').onchange=e=>{S.topic=e.target.value;save()};
+
+/* аккаунты: ученик и родитель (демо: всё на этом устройстве) */
+const genCode=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let k=0;k<6;k++)c+=a[Math.floor(Math.random()*a.length)];return c};
+if(S.user&&!S.child){S.child={name:S.user.name,code:genCode()};if(PIN)S.parent={name:'Родитель'};S.role='child'}
+delete S.user;
+if(S.child&&!S.mode)S.mode='family';
+const self=()=>S.mode==='self';
+const MODES=[['study','Учёба','От 15 до 50 минут за правильные ответы'],['sport','Спорт','От 5 до 15 минут за упражнение'],['simple','Простой','+2 минуты за паузу и честный ответ себе']];
+let R={};
+
+/* вход: если аккаунтов нет — регистрация, если есть — выбор, кто сейчас пользуется */
+function welcome(){
+ if(!S.child&&!S.parent)return chooseMode();
+ R={mode:'family'};$('screen').dataset.mode=S.mode;
+ show(`<h3>Кто сейчас пользуется?</h3>
+ ${S.child?`<button class="btn" data-a="asChild">${self()?'Это я':'Ученик'}: ${esc(S.child.name)}</button>`:''}
+ ${S.parent?`<button class="btn ghost" data-a="asParent">Родитель: ${esc(S.parent.name)}</button>`:self()?'':`<button class="btn ghost" data-a="regStart">Зарегистрировать родителя</button>`}
+ ${S.parent?'':'<button class="btn ghost" data-a="reset">Удалить аккаунт</button>'}
+ ${S.role?'<button class="btn ghost" data-a="back">Отмена</button>':''}`);
+}
+/* первый экран: какая версия нужна */
+function chooseMode(){
+ R={};$('screen').dataset.mode='family';
+ show(`${LOCK}<h3 class="c" style="font-size:46px;letter-spacing:-.03em">Горизонт</h3><p class="c">Сначала уроки, потом телефон.</p>
+ <button class="btn ver" data-a="vFamily"><b>Начать</b>Ребёнок учится и открывает приложения. Родитель видит успехи.</button>${SITE&&!INSTALLED?'<button class="btn ghost" data-a="inst">Установить на телефон</button>':''}`,true);
+}
+/* смена версии из профиля */
+function switchMode(){
+ const to=self()?'family':'self';
+ show(`<h3>Перейти в версию «${to==='self'?'Акме':'Семья'}»?</h3>
+ <p>${to==='self'?'Останутся только упражнения перед камерой. Не выполнил, значит, приложение закрыто. Учёбы и паузы не будет.':'Появятся учёба, пауза и вход для родителя.'}</p>
+ <p>Серия дней, очки и список приложений сохранятся.</p>
+ <button class="btn" data-a="modeGo">Перейти</button><button class="btn ghost" data-a="close">Отмена</button>`);
+}
+function modeGo(){
+ S.mode=self()?'family':'self';save();setMode();
+ if(self()&&!S.promise)return selfGoal();
+ hide();
+}
+/* регистрация по шагам: возраст → способ входа → юзернейм → ученик или родитель. У ученика ещё класс и приложения для лимита */
+const steps=n=>`<div class="stp" aria-label="Шаг ${n} из 4">${[1,2,3,4].map(k=>`<i class="${k<n?'done':k===n?'on':''}"></i>`).join('')}</div><p class="note">Шаг ${n} из 4</p>`;
+const LOCK=`<div class="sol big">${solid('lock','#12323c','#3f6f7a')}</div>`;
+const codeHTML=c=>`<div class="code" aria-label="Код ${esc(c)}">${[...c].map((x,k)=>`<span style="animation-delay:${200+k*90}ms">${esc(x)}</span>`).join('')}</div>`;
+function regStart(mode){
+ R={mode:mode||R.mode||'family',link:R.link};$('screen').dataset.mode=R.mode;
+ show(`${R.link?'<h3>Аккаунт родителя</h3><p>Это займёт около минуты.</p>':'<h3>Привет! Давай познакомимся</h3><p>Приложение для ученика и родителя.</p>'}${steps(1)}
+ <label class="f">${R.link?'Сколько вам лет?':'Сколько тебе лет?'}<input id="rAge" type="number" inputmode="numeric" min="5" max="99" autocomplete="off"></label>
+ <div class="err" id="rErr" role="status"></div>
+ <button class="btn" data-a="rAgeOk">Дальше</button>
+ <button class="btn ghost" data-a="${R.link?'askPar':'hi'}">Назад</button>`);
+}
+function rAgeOk(){
+ const age=+$('rAge').value;
+ if(R.link&&!(age>=18&&age<100))return $('rErr').textContent='Родителю должно быть 18 лет или больше.';
+ if(!age||age<5||age>99)return $('rErr').textContent='Напиши свой возраст цифрами.';
+ R.age=age;regMethod();
+}
+function regMethod(){
+ show(`<h3>${R.link?'Какая у вас почта?':'Как будешь входить?'}</h3>${steps(2)}
+ <button class="btn" data-a="mGoogle">Google-почта</button>
+ <button class="btn ghost" data-a="mApple">Почта Apple (iPhone)</button>
+ <button class="btn ghost" data-a="mMail">Другая почта</button>
+ ${R.age<13?'<p class="note">Тебе меньше 13 лет, поэтому попроси родителя помочь с почтой.</p>':''}
+ <button class="btn ghost" data-a="regStart">Назад</button>`);
+}
+const MAIL={
+ google:{h:'Вход через Google-почту',l:'Адрес Gmail',ph:'name@gmail.com',re:/^[a-z0-9](\.?[a-z0-9]){4,29}(\+[^\s@]*)?@(gmail|googlemail)\.com$/i,e:'Это не похоже на Google-почту. Адрес должен заканчиваться на @gmail.com'},
+ apple:{h:'Вход через почту Apple',l:'Почта твоего Apple ID',ph:'name@icloud.com',e:'Похоже, в адресе ошибка. Пример: name@icloud.com'},
+ mail:{h:'Твоя почта',l:'Электронная почта',ph:'name@mail.ru',e:'Похоже, в адресе ошибка. Пример: name@mail.ru'}
+};
+/* Вход и письма включаются в config.js. Пока там пусто, приложение никуда не отправляет ни адреса, ни письма. */
+const MAIL_AGE=14;
+const mails=()=>Account.on;
+const canMail=p=>!!p&&!!p.email&&p.age>=MAIL_AGE;
+const NEWS='Новости и советы, не чаще раза в неделю.';
+const newsBox=()=>R.age>=MAIL_AGE?`<label class="tg"><input type="checkbox" id="rNews"${R.news?' checked':''}><div><b>Хочу получать письма</b><span>${NEWS} Отключить можно в любой момент.</span></div></label>`:'';
+const mailNote=()=>(R.link?'Пароль от почты здесь не нужен, никому его не вводите. ':'Пароль от почты здесь не нужен, никому его не вводи. ')+(mails()&&R.age>=MAIL_AGE?'На этот адрес придёт письмо с кодом.':'Адрес хранится только на этом устройстве и пока не проверяется.'+(R.age>=MAIL_AGE?' Письма начнут приходить, когда у приложения появится свой сайт.':''));
+const readNews=()=>{const n=$('rNews');if(n)R.news=n.checked};
+function newsText(p){
+ const v=p===S.parent;
+ if(!p.news)return p.mail==='link'?`Чтобы отписаться, нажми${v?'те':''} ссылку внизу любого письма.`:NEWS;
+ if(!mails())return 'Включены. Начнут приходить, когда у приложения появится свой сайт.';
+ if(p.sent!=='n1')return 'Включены. Письмо с подтверждением скоро придёт.';
+ if(p.mail==='bad')return 'На этот адрес письмо не ушло. Похоже, в нём опечатка.';
+ return p.mail==='on'?'Включены и подтверждены.':v?'Откройте письмо и нажмите «Подтвердить», без этого рассылка не начнётся.':'Открой письмо и нажми «Подтвердить», без этого рассылка не начнётся.';
+}
+const newsRow=who=>canMail(S[who])?`<label class="tg"><input type="checkbox" data-news="${who}"${S[who].news?' checked':''}><div><b>Письма на почту</b><span data-nt="${who}">${newsText(S[who])}</span></div></label>`:'';
+const newsDraw=()=>document.querySelectorAll('[data-nt]').forEach(x=>{const p=S[x.dataset.nt];if(p)x.textContent=newsText(p)});
+function newsSet(c){const p=S[c.dataset.news];if(!p)return;p.news=c.checked;save();newsDraw();syncMail()}
+const mailPost=d=>Account.post('time',d);
+/* отправляет регистрацию и выбор галочки. Не вышло (нет интернета) — повторит при следующем входе */
+let mailing=false;
+async function syncMail(){
+ if(!mails()||mailing)return;mailing=true;
+ try{
+  for(const who of ['child','parent'])for(let n=0;n<4;n++){
+   const p=S[who],want='n'+(p&&p.news?1:0);if(!canMail(p)||p.sent===want)break;
+   if(!p.key){p.key=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');save()}
+   const r=await mailPost({role:who,name:p.name,email:p.email,news:want==='n1',key:p.key,pass:p.pass});
+   if(!r.ok)break;delete p.pass;p.sent=want;p.mail=r.state;save();newsDraw();
+  }
+ }catch(e){}
+ mailing=false;
+}
+/* аккаунт удалили: просим почту забыть адрес */
+const mailForget=()=>{if(mails())for(const p of [S.child,S.parent])if(p&&p.sent)mailPost({del:true,email:p.email,key:p.key}).catch(()=>{})};
+addEventListener('online',()=>syncMail());
+function regMail(k){
+ R.method=k;const m=MAIL[k];
+ if(k==='google'&&Account.google&&R.age>=MAIL_AGE)return regGoogle();
+ show(`<h3>${m.h}</h3>${steps(2)}
+ <label class="f">${m.l}<input id="rMail" type="email" inputmode="email" maxlength="80" autocomplete="off" autocapitalize="none" placeholder="${m.ph}" value="${esc(R.email||'')}"></label>
+ ${newsBox()}
+ <p class="note">${mailNote()}</p>
+ <div class="err" id="rErr" role="status"></div>
+ <button class="btn" data-a="rMailOk">Дальше</button><button class="btn ghost" data-a="regMethod">Назад</button>`);
+}
+const mailBusy=m=>[S.child,S.parent].some(x=>x&&x.email&&x.email.toLowerCase()===m.toLowerCase());
+function rMailOk(){
+ const m=$('rMail').value.trim(),k=MAIL[R.method];readNews();
+ if(!(k.re||/^[^\s@]+@[^\s@]+\.[^\s@]+$/).test(m))return $('rErr').textContent=k.e;
+ if(mailBusy(m))return $('rErr').textContent='С этой почтой уже есть аккаунт на этом устройстве.';
+ R.email=m;delete R.pass;mails()&&R.age>=MAIL_AGE?sendCode():regUser();
+}
+/* код из письма: так мы знаем, что почта настоящая, а пароль не нужен */
+async function sendCode(){
+ const b=ov.querySelector('[data-a=rMailOk],[data-a=sendCode]');if(b.disabled)return;b.disabled=true;$('rErr').textContent='Отправляю код…';
+ const e=await Account.code('time',R.email);if(!b.isConnected)return;b.disabled=false;
+ if(e&&!$('rCodeM')&&!/уже отправлен/.test(e))return $('rErr').textContent=e;
+ if($('rCodeM'))return $('rErr').textContent=e||'Новый код отправлен.';
+ show(`<h3>${R.link?'Введите':'Введи'} код из письма</h3>${steps(2)}<p>Он ушёл на ${esc(R.email)}. Если письма нет, посмотри${R.link?'те':''} в «Спаме».</p>
+ <label class="f">6 цифр<input id="rCodeM" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
+ <div class="err" id="rErr" role="status"></div>
+ <button class="btn" data-a="codeOk">Дальше</button><button class="btn ghost" data-a="sendCode">Отправить ещё раз</button><button class="btn ghost" data-a="regMethod">Другая почта</button>`);
+}
+async function codeOk(){
+ const c=$('rCodeM').value.trim(),b=ov.querySelector('[data-a=codeOk]');if(b.disabled)return;
+ if(!/^\d{6}$/.test(c))return $('rErr').textContent='В коде 6 цифр.';
+ b.disabled=true;$('rErr').textContent='Проверяю…';
+ const r=await Account.check('time',R.email,c);if(!b.isConnected)return;b.disabled=false;
+ if(r.error)return $('rErr').textContent=r.error;
+ entered(r);
+}
+/* почта подтверждена. Если аккаунт уже был, подставляем прежний юзернейм */
+function entered(r){R.pass=r.pass;if(r.name)R.name=r.name;regUser()}
+/* настоящее окно Google: включается, когда в config.js заполнен GOOGLE_ID */
+function regGoogle(){
+ show(`<h3>${MAIL.google.h}</h3>${steps(2)}${newsBox()}<div id="gbtn" style="min-height:44px"></div>
+ <div class="err" id="rErr" role="status"></div><button class="btn ghost" data-a="regMethod">Назад</button>`);
+ const box=$('gbtn'),say=t=>{if(box.isConnected)$('rErr').textContent=t};
+ Account.google('time',box,r=>{
+  if(!box.isConnected)return;if(!r.email)return say('Google не передал почту. Попробуй ещё раз.');
+  if(mailBusy(r.email))return say('С этой почтой уже есть аккаунт на этом устройстве.');
+  readNews();R.email=r.email;entered(r);
+ },say);
+}
+function regUser(){
+ const hint=R.name?R.name.replace(/^@/,''):(R.email||'').split('@')[0].toLowerCase().replace(/\+.*/,'').replace(/[^a-z0-9_.]/g,'').slice(0,20);
+ show(`<h3>${R.link?'Придумайте':'Придумай'} юзернейм</h3>${steps(3)}
+ <label class="f">Юзернейм<input id="rUser" maxlength="20" autocomplete="off" autocapitalize="none" placeholder="например, sasha_2012" value="${esc(hint)}"></label>
+ <p class="note">От 3 до 20 символов: латинские буквы, цифры, точка и нижнее подчёркивание.</p>
+ <div class="err" id="rErr" role="status"></div>
+ <button class="btn" data-a="rUserOk">Дальше</button><button class="btn ghost" data-a="regMethod">Назад</button>`);
+}
+function rUserOk(){
+ const u=$('rUser').value.trim().replace(/^@/,'').toLowerCase();
+ if(!/^[a-z0-9_.]{3,20}$/.test(u))return $('rErr').textContent='Только латинские буквы, цифры, точка и _, от 3 до 20 символов.';
+ if((S.child&&S.child.name==='@'+u)||(S.parent&&S.parent.name==='@'+u))return $('rErr').textContent='Этот юзернейм уже занят.';
+ R.name='@'+u;R.mode==='self'?pickApps('reg'):regRole();
+}
+/* «Дисциплина»: норма на день и обещание себе. Оно встречает на главном экране */
+function selfGoal(){
+ const w=R.mode==='self'||self()?['упражнение','упражнения','упражнений']:['задание','задания','заданий'];
+ show(`<h3>Договор с собой</h3>${S.child?'':steps(4)}<p>Норма засчитывается каждый день. Пропустил день, серия начинается с нуля.</p>
+ <label class="f">Сколько ${w[2]} в день<select id="sGoal">${[1,2,3,5].map(n=>`<option value="${n}"${n===(+S.goal||1)?' selected':''}>${n} ${plural(n,...w)}</option>`).join('')}</select></label>
+ <label class="f">Зачем тебе это? Одно предложение себе<input id="sWhy" maxlength="80" autocomplete="off" placeholder="например, хочу высыпаться" value="${esc(S.promise)}"></label>
+ <p class="note">Эти слова будут встречать тебя на главном экране.</p>
+ <button class="btn" data-a="selfOk">Обещаю</button>
+ ${R.name&&!S.child?'<button class="btn ghost" data-a="regAppsBack">Назад</button>':''}`);
+}
+function selfOk(){
+ S.goal=+$('sGoal').value;S.promise=$('sWhy').value.trim();
+ if(S.child){if(S.tasks>=S.goal)S.days[today()]=1;save();return hide()}
+ Object.assign(S,{mode:'self',study:true,sport:true,simple:true,limit:0,role:'child',child:{name:R.name,age:R.age,method:R.method,email:R.email||'',news:!!R.news,pass:R.pass,code:genCode()}});
+ save();setMode();syncMail();
+ show(`${LOCK}<h3 class="c">Готово, ${esc(R.name)}</h3><p class="c">Приложений под замком: ${S.apps.length}. Каждое открывается только после упражнения, которое увидела камера.</p>
+ <button class="btn" data-a="close">Начать первый день</button>`);
+}
+function regRole(){
+ if(S.child)return regAsParent();
+ show(`<h3>${esc(R.name)}, кто ты?</h3>${steps(4)}
+ <button class="btn" data-a="regAsChild">Я ученик</button>
+ <button class="btn ghost" data-a="regAsParent">Я родитель</button>
+ <button class="btn ghost" data-a="regUser">Назад</button>`);
+}
+function regAsChild(){
+ const g=R.grade||Math.min(11,Math.max(1,R.age-6));
+ show(`<h3>${esc(R.name)}, в каком ты классе?</h3>
+ <label class="f">Класс<select id="rGrade">${GRADES.map(x=>`<option value="${x}"${x===g?' selected':''}>${x} класс</option>`).join('')}</select></label>
+ <button class="btn" data-a="regApps">Дальше</button>
+ <button class="btn ghost" data-a="regRole">Назад</button>`);
+}
+/* какие приложения ограничить. mode: reg — при регистрации, first — старый аккаунт без выбора, edit — потом из профиля или от родителя.
+   Если есть родитель, ребёнок может добавить приложение, а убрать может только родитель */
+let P={mode:'',set:new Set(),fixed:[]};
+const icon=(a,mark)=>`<span class="ic" style="--c:${a.c};color:#fff">${a.t}<span class="lock" aria-hidden="true">${mark}</span></span>`;
+const pickBtn=i=>`<button class="pk" type="button" data-a="pk" data-i="${i}" aria-pressed="${P.set.has(i)}"${P.fixed.includes(i)?' disabled':''}>${icon(APPS[i],OK)}${esc(APPS[i].n)}</button>`;
+function pickApps(mode){
+ const child=mode==='edit'&&S.role==='child'&&S.parent;
+ P={mode,set:new Set(mode==='reg'?R.apps||[]:S.apps),fixed:child?S.apps.slice():[]};
+ show(`<h3>Какие приложения ограничить?</h3>
+ <p>${child?'Можно добавить новые. Убрать приложение из лимита может только родитель.':'Отметь те, на которые уходит слишком много времени. '+((mode==='reg'?R.mode:S.mode)==='self'?'Открыть их можно будет только упражнением.':'Их нужно будет открывать за учёбу, спорт или паузу.')}</p>
+ <div class="picks" id="picks">${APPS.map((_,i)=>pickBtn(i)).join('')}</div>
+ <div class="add"><label class="f">Нет в списке? Напиши название<input id="pNew" maxlength="18" autocomplete="off"></label><button class="btn ghost" data-a="pkAdd">Добавить</button></div>
+ <div class="err" id="rErr" role="status"></div>
+ <button class="btn" data-a="pkOk"><span id="pkB"></span></button>
+ ${mode==='first'?'':`<button class="btn ghost" data-a="${mode!=='reg'?'close':R.mode==='self'?'regUser':'regAsChild'}">Назад</button>`}`);
+ pkCount();
+}
+function pkToggle(b){
+ const i=+b.dataset.i,on=!P.set.has(i);
+ on?P.set.add(i):P.set.delete(i);b.setAttribute('aria-pressed',on);$('rErr').textContent='';
+ if(P.mode==='reg')R.apps=[...P.set];
+ if(on&&!calm())b.querySelector('.ic').animate([{transform:'none'},{transform:'perspective(300px) rotateY(180deg) scale(1.15)'},{transform:'perspective(300px) rotateY(360deg)'}],{duration:400,easing:'ease-out'});
+ pkCount();
+}
+const pkCount=()=>{$('pkB').textContent=P.set.size?'Готово, выбрано: '+P.set.size:'Выбери хотя бы одно'};
+function pkAdd(){
+ const n=$('pNew').value.trim();
+ if(!n)return $('rErr').textContent='Сначала напиши название приложения.';
+ let i=APPS.findIndex(a=>a.n.toLowerCase()===n.toLowerCase());
+ if(i<0){
+  if(S.custom.length>=12)return $('rErr').textContent='Своих приложений может быть не больше 12.';
+  i=APPS.length;APPS.push(ownApp(n));S.custom.push(n);save();$('picks').insertAdjacentHTML('beforeend',pickBtn(i));
+ }
+ if(!P.set.has(i))pkToggle($('picks').querySelector(`[data-i="${i}"]`));
+ $('pNew').value='';$('rErr').textContent='';
+}
+function pkOk(){
+ /* название вписали и сразу нажали «Готово»: добавляем его сами */
+ if($('pNew').value.trim()){pkAdd();if($('pNew').value)return}
+ if(!P.set.size)return $('rErr').textContent='Нажми на приложение, чтобы отметить его.';
+ S.apps=[...P.set].sort((a,b)=>a-b);
+ if(P.mode==='reg')return R.mode==='self'?selfGoal():regChild();
+ save();hide();
+}
+function regChild(){
+ S.child={name:R.name,age:R.age,method:R.method,email:R.email||'',news:!!R.news,pass:R.pass,code:genCode()};S.grade=R.grade;S.role='child';S.mode='family';save();setMode();syncForm();syncMail();
+ askParent();
+}
+/* родитель по желанию: спрашиваем один раз, потом кнопка есть в «Профиле» */
+const needAsk=()=>S.role==='child'&&S.child&&!S.parent&&!self()&&!S.asked;
+function askParent(){
+ R={};
+ show(`<h3>${esc(S.child.name)}, хочешь добавить родителя?</h3>
+ <p>Родитель увидит твои ответы, спорт и серию дней. Ещё он сможет поставить лимит минут, а убирать приложения из-под замка сможет только он.</p>
+ <button class="btn" data-a="parYes">Да, добавить</button>
+ <button class="btn ghost" data-a="parNo">Нет, буду один</button>
+ <p class="note">Передумать можно в любой момент: кнопка «Добавить родителя» есть в «Профиле».</p>`);
+}
+function parYes(){
+ S.asked=1;save();R={mode:'family',link:true};
+ show(`<h3>Передай телефон родителю</h3><p>Он укажет возраст и почту, придумает юзернейм и PIN. Не подсматривай PIN: он нужен, чтобы менять настройки.</p>
+ <button class="btn" data-a="regStart">Я родитель, начать</button><button class="btn ghost" data-a="askPar">Назад</button>`);
+}
+function regAsParent(){
+ if(!S.child)return show(`<h3>Сначала нужен ученик</h3><p>Пусть ребёнок зарегистрируется как ученик и получит код. Потом вы введёте этот код и увидите его статистику.</p><button class="btn" data-a="regRole">Назад</button>`);
+ show(`<h3>${esc(R.name)}, ${R.link?'придумайте PIN':'привяжите ребёнка'}</h3>${R.link?steps(4):'<label class="f">Код ребёнка (6 символов)<input id="rCode" maxlength="6" autocomplete="off" style="text-transform:uppercase"></label>'}
+ <label class="f">Придумайте PIN из 4 цифр<input id="rPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+ <p class="note">${R.link?`С PIN вы будете открывать статистику ребёнка (${esc(S.child.name)}). Не говорите его ребёнку.`:'Код есть на обороте карточки ребёнка во вкладке «Профиль».'}</p>
+ <div class="err" id="rErr" role="status"></div>
+ <button class="btn" data-a="regParent">Готово</button><button class="btn ghost" data-a="regUser">Назад</button>`);
+}
+function regParent(){
+ const link=R.link,p=$('rPin').value.trim();
+ if(!link&&$('rCode').value.trim().toUpperCase()!==S.child.code)return $('rErr').textContent='Такого кода нет. Проверьте код у ребёнка.';
+ if(!/^\d{4}$/.test(p))return $('rErr').textContent='PIN должен состоять из 4 цифр.';
+ S.parent={name:R.name,age:R.age,method:R.method,email:R.email||'',news:!!R.news,pass:R.pass};PIN=p;S.role=link?'child':'parent';S.asked=1;R={};
+ try{localStorage.setItem(PKEY,p)}catch(e){}
+ save();syncMail();if(!link)return parentView();
+ show(`<h3>Родитель добавлен</h3><p>${esc(S.parent.name)}, чтобы открыть статистику позже, зайдите в «Профиль», нажмите «Сменить пользователя» и введите PIN.</p>
+ <button class="btn" data-a="asChild">Вернуть телефон ученику</button>
+ <button class="btn ghost" data-a="pstat">Открыть статистику</button>`);
+}
+function asChild(){S.role='child';save();hide()}
+function asParent(){
+ show(`<h3>Вход для родителя</h3>
+ <label class="f">PIN<input id="pPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+ <div class="err" id="rErr" role="status"></div>
+ <button class="btn" data-a="pinOk">Войти</button><button class="btn ghost" data-a="hi">Назад</button>`);
+}
+function pinOk(){
+ if($('pPin').value!==PIN)return $('rErr').textContent='Неверный PIN.';
+ S.role='parent';save();parentView();
+}
+const VIA={google:'Google-почта',apple:'Почта Apple',mail:'Почта'};
+const bars=()=>{const s=Object.entries(S.bySubj).sort((a,b)=>b[1]-a[1]);return s.map(([k,v])=>`<div class="br"><span>${esc(k)}</span><i style="width:${v/s[0][1]*100}%"></i><b>${v}</b></div>`).join('')};
+/* профиль: карточка переворачивается, на обороте код для родителя */
+function drawProfile(){
+ const c=S.child;if(!c)return;
+ const me=self(),mail=c.email?`${VIA[c.method]||'Почта'}: ${esc(c.email)}<br>`:'';
+ $('prof').innerHTML=`<h2>Профиль</h2>
+ <button class="flip" id="flip" type="button" aria-pressed="false" aria-label="${me?`Карточка ${esc(c.name)}. На обороте обещание себе`:`Карточка ${esc(c.name)}. Код для родителя: ${esc(c.code)}`}"><span>
+ <span><b>${esc(c.name)}</b>${me?'Версия «Акме»':S.grade+' класс'}<br>${mail}Нажми, чтобы увидеть ${me?'своё обещание':'код для родителя'}</span>
+ <span class="bk">${me?`Обещание себе<b style="font-size:20px;letter-spacing:0">${esc(S.promise)||'Пока не написано'}</b>Норма: ${S.goal} ${plural(S.goal,'упражнение','упражнения','упражнений')} в день`:`Код для родителя<b>${esc(c.code)}</b>Родитель вводит его при регистрации`}</span></span></button>
+ <div class="kpis"><div><b>${S.pts}</b>очков сегодня</div><div><b>${S.total}</b>очков всего</div></div>
+ ${me?'':`<div><h3 style="margin:0 0 10px;font-size:18px">Верные ответы сегодня</h3>${bars()||'<p>Пока нет. Начни во вкладке «Учёба», и здесь появятся предметы.</p>'}</div>`}
+ ${newsRow('child')}
+ <button class="btn ghost" type="button" id="dealBtn">Норма на день и обещание</button>
+ <button class="btn ghost" type="button" id="appsBtn">Приложения в лимите: ${S.apps.length}</button>
+ <button class="btn ghost" type="button" id="howBtn">Как это работает</button>
+ ${me?'<button class="btn ghost" type="button" id="modeBtn">Перейти в «Семью»</button>':S.parent?'':'<button class="btn ghost" type="button" id="addPar">Добавить родителя</button>'}
+ ${SITE&&!INSTALLED?'<button class="btn ghost" type="button" id="inst">Установить на телефон</button>':''}
+ <button class="btn ghost" type="button" id="swap">Сменить пользователя</button>`;
+}
+$('prof').onchange=e=>{if(e.target.dataset.news)newsSet(e.target)};
+$('prof').onclick=e=>{
+ const f=e.target.closest('#flip');if(f)f.setAttribute('aria-pressed',f.getAttribute('aria-pressed')!=='true');
+ if(e.target.closest('#swap'))welcome();else if(e.target.closest('#addPar'))askParent();else if(e.target.closest('#appsBtn'))pickApps('edit');else if(e.target.closest('#howBtn'))how();else if(e.target.closest('#dealBtn'))selfGoal();else if(e.target.closest('#modeBtn'))switchMode();else if(e.target.closest('#inst'))install();
+};
+function parentView(){
+ const c=S.child;
+ show(`<h3>${esc(S.parent.name)}, здравствуйте!</h3><p>Ребёнок: ${esc(c.name)}, ${S.grade} класс. Статистика за сегодня.</p>
+ <div class="kpis"><div><b>${S.pts}</b>очков сегодня</div><div><b>${S.total}</b>очков всего</div><div><b>${S.earned}</b>минут заработано</div><div><b>${S.correct}</b>верных ответов, из них в сложном режиме: ${S.hardOk}</div><div><b>${S.reps}</b>повторений спорта</div><div><b>${S.pauses}</b>пауз</div><div><b>${streak()}</b>${daysW(streak())} подряд с нормой</div><div><b>${bestStreak()}</b>лучшая серия</div></div>
+ <h4>Верные ответы по предметам</h4>
+ ${bars()||'<p class="note">Сегодня ещё не было ответов.</p>'}
+ <h4>Как ребёнок может открыть приложения</h4>
+ ${MODES.map(([k,n,d])=>`<label class="tg"><input type="checkbox" data-m="${k}"${S[k]?' checked':''}><div><b>${n}</b><span>${d}</span></div></label>`).join('')}
+ <div class="err" id="err" role="status"></div>
+ <label class="f">Максимум минут в день
+ <select id="limit">${[[0,'Без лимита'],[30,'30 минут'],[60,'1 час'],[90,'1,5 часа'],[120,'2 часа']].map(([v,t])=>`<option value="${v}"${+S.limit===v?' selected':''}>${t}</option>`).join('')}</select></label>
+ ${newsRow('parent')}
+ <button class="btn" data-a="pkEdit">Приложения в лимите: ${S.apps.length}</button>
+ <button class="btn ghost" data-a="hi">Сменить пользователя</button>
+ <button class="btn ghost" data-a="reset">Удалить все аккаунты</button>`);
+}
+function resetAll(b){
+ if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Точно удалить? Нажмите ещё раз';return}
+ mailForget();
+ S={...S,mode:'',goal:1,days:{},promise:'',child:null,parent:null,role:null,asked:0,study:true,simple:true,sport:true,limit:0,hard:false,total:0,apps:[],custom:[],...fresh()};PIN='';APPS.length=BASE;
+ try{localStorage.removeItem(PKEY)}catch(e){}
+ save();setMode();welcome();
+}
+
+/* телефон */
+function left(i){const t=S.open[i];return t?Math.max(0,t-Date.now()):0}
+function fmt(ms){const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+/* иконки строятся один раз, дальше только обновляются: так анимации не перезапускаются каждую секунду */
+let built=null,shown=null;
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countUp(el,from,to,ms){
+ if(calm()||from===to){el.textContent=to;return}
+ const t0=performance.now(),step=t=>{const k=Math.min(1,(t-t0)/ms);el.textContent=Math.round(from+(to-from)*(1-(1-k)**3));if(k<1)requestAnimationFrame(step)};
+ requestAnimationFrame(step);
+}
+function drawApps(){
+ if(built!==S.apps.join()){
+  $('apps').innerHTML=S.apps.map((i,k)=>`<button class="app intro" style="animation-delay:${k*70}ms" data-i="${i}">
+  ${icon(APPS[i],LK)}
+  ${esc(APPS[i].n)}<small></small></button>`).join('');
+  built=S.apps.join();
+ }
+ [...$('apps').children].forEach(b=>{
+  const i=+b.dataset.i,l=left(i),open=!!l;
+  if(b.classList.contains('open')!==open){b.classList.toggle('open',open);b.classList.remove('just','intro');b.querySelector('.lock').innerHTML=open?OK:LK;if(open){void b.offsetWidth;b.classList.add('just');setTimeout(()=>b.classList.remove('just'),900)}}
+  b.querySelector('small').textContent=open?fmt(l):'';
+  b.setAttribute('aria-label',APPS[i].n+(open?', открыто':', заблокировано'));
+ });
+ const n=streak(),done=!!S.days[today()],key=[n,done,S.tasks,S.goal,S.earned,S.promise,S.mode,Object.keys(S.days).length].join('|');
+ if(shown!==key){
+  shown=key;const o=+$('streak').textContent;countUp($('streak'),o<n?o:n,n,700);
+  $('streakL').textContent=daysW(n)+' подряд';
+  $('say').textContent=S.promise||(done?'Норма на сегодня сделана. До завтра.':n?'Сделай норму сегодня, чтобы не прервать серию.':'Первый день начинается с одного задания.');
+  $('normT').textContent=done?'Норма дня сделана':`Норма дня: ${Math.min(S.tasks,S.goal)} из ${S.goal}`;
+  $('earnedT').textContent=S.earned+' мин';
+  $('bits').innerHTML=Array.from({length:S.goal},(_,k)=>`<i${done||k<S.tasks?' class="on"':''}></i>`).join('');
+  $('hero').setAttribute('aria-label',`${n} ${daysW(n)} подряд. Открыть путь`);
+  const t=$('trail'),p=t.getPointAtLength(t.getTotalLength()*rank().way);$('spot').style.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;
+ }
+ $('sReps').textContent=S.reps;
+ $('hello').textContent=S.role==='parent'&&S.parent?'Родитель: '+S.parent.name:S.child?'Привет, '+S.child.name:'';
+}
+
+/* вкладки: четыре грани куба, старая уходит за ребро, новая выходит из-за него */
+/* путь: в «Дисциплине» это вкладка, в «Семье» открывается нажатием на серию дней */
+function pathHTML(h){
+ const r=rank(),n=streak(),b=bestStreak(),d=new Date();
+ d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7-28);
+ const now=today(),end=Date.now();let cells='';
+ for(let k=0;k<35;k++){const q=dkey(d);cells+=`<i class="${S.days[q]?'on ':''}${q===now?'now':d>end?'far':''}">${d.getDate()}</i>`;d.setDate(d.getDate()+1)}
+ const w=r.next?r.next[0]-r.t:0;
+ return `<${h}>Путь</${h}><div><div class="rank">${r.name}</div><p style="margin-top:8px">${r.next?`Ещё ${w} ${daysW(w)} с нормой до звания «${r.next[1]}»`:'Это высшее звание. Держи его.'}</p></div>
+ <div class="prog" style="flex:none"><i style="width:${r.next?r.part*100:100}%"></i></div>
+ <div class="cal">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>`<span>${x}</span>`).join('')}${cells}</div>
+ <div class="kpis"><div><b>${n}</b>${daysW(n)} подряд</div><div><b>${b}</b>лучшая серия</div><div><b>${r.t}</b>${daysW(r.t)} с нормой всего</div><div><b>${S.total}</b>очков всего</div></div>`;
+}
+$('hero').onclick=()=>self()?goTab(2):show(pathHTML('h3')+'<button class="btn" data-a="close">Понятно</button>');
+/* блик на стекле идёт за пальцем */
+const GL='.btn,.o,.ex,.pk';
+const flat=()=>document.querySelectorAll('[style*="--rx"]').forEach(b=>{b.style.removeProperty('--rx');b.style.removeProperty('--ry')});
+const shine=e=>{const b=e.target.closest?.(GL);if(!b)return;const r=b.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;b.style.setProperty('--mx',x+'px');b.style.setProperty('--my',y+'px');if(!calm()){b.style.setProperty('--ry',((x/r.width-.5)*13).toFixed(1)+'deg');b.style.setProperty('--rx',((.5-y/r.height)*13).toFixed(1)+'deg')}return [b,x,y]};
+/* кнопка наклоняется к пальцу, от касания по стеклу идёт волна */
+addEventListener('pointerdown',e=>{
+ const s=shine(e);if(!s||calm()||s[0].disabled)return;const r=document.createElement('i');r.className='ripple';r.style.left=s[1]+'px';r.style.top=s[2]+'px';s[0].append(r);
+ const a=r.animate([{transform:'scale(1)',opacity:.75},{transform:`scale(${s[0].offsetWidth/9})`,opacity:0}],{duration:750,easing:'cubic-bezier(.15,.7,.3,1)'});a.onfinish=a.oncancel=()=>r.remove();
+},{passive:true});
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){flat();shine(e)}},{passive:true});
+addEventListener('pointerup',flat,{passive:true});addEventListener('pointercancel',flat,{passive:true});
+/* части главного экрана выезжают друг за другом, когда закрывается экран поверх неё */
+const pop=els=>{if(!calm())[...els].slice(0,6).forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:280,delay:i*50,easing:'cubic-bezier(.25,.75,.35,1)',fill:'backwards'}))};
+/* в «Дисциплине» только то, что проверяет камера */
+const avail=()=>SPORT.map((_,k)=>k).filter(k=>!self()||SPORT[k].cv);
+const amount=x=>x.reps?`${x.reps} раз, считает камера`:`${x.sec} секунд, ${x.cv?'следит камера':'по таймеру'}`;
+const exHTML=()=>avail().map(k=>{const x=exOf(k);return `<button class="ex" type="button" data-a="ex" data-k="${k}"><span><b>${x.n}</b>${amount(x)}</span><span>+${x.min} мин</span></button>`}).join('');
+/* «Обычный» или «Сложный»: один выбор на учёбу и спорт */
+const segHTML=()=>[[0,'Обычный','очки ×1'],[1,'Сложный','очки ×2']].map(([v,n,d])=>`<button type="button" data-h="${v}" aria-pressed="${!!v===!!S.hard}">${n}<span>${d}</span></button>`).join('');
+function drawMode(){
+ document.querySelectorAll('.seg').forEach(s=>s.innerHTML=segHTML());
+ [...$('level').options].forEach(o=>{const [n,m]=plan(o.value);o.textContent=`${n} вопросов, +${m} минут`});
+ $('exs').innerHTML=exHTML();const eo=$('exo');if(eo)eo.innerHTML=exHTML();
+ /* экран выбора способа: обновляем подписи кнопок на месте */
+ if(ov.querySelector('.seg'))modes().forEach(([a,t])=>{const b=ov.querySelector(`[data-a=${a}]`);if(b)b.textContent=t});
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-h]');if(!b)return;
+ const box=b.parentElement,v=b.dataset.h;S.hard=v==='1';save();drawMode();
+ box.querySelector(`[data-h="${v}"]`).focus({preventScroll:true});
+});
+let faces=[],TAB=0,turnT,turns=[];
+function settle(){clearTimeout(turnT);turns.forEach(a=>a.cancel());turns=[];$('stage').classList.remove('turn');document.querySelectorAll('.face').forEach(f=>{f.hidden=f.inert=f!==faces[TAB];f.style.transformOrigin=''})}
+/* включить версию: свои вкладки, цвета и список упражнений */
+function setMode(){
+ const v=VIEWS[S.mode||'family'];
+ $('screen').dataset.mode=S.mode||'family';$('screen').dataset.view='home';
+ document.querySelector('meta[name=theme-color]').content=self()?'#a5c6d5':'#8ccbea';
+ faces=v.map(x=>$(x[0]));TAB=0;
+ gleam($('stage'));
+ $('tabs').innerHTML='<span id="drop" aria-hidden="true"></span>'+v.map(([,t],k)=>`<button type="button" data-t="${k}"${k?'':' aria-current="page"'}>${TABS[t][1]}${TABS[t][0]}</button>`).join('');
+ settle();drawMode();drawApps();
+}
+function goTab(n,fast){
+ if(n===TAB||n<0||n>3)return;
+ settle();
+ const a=faces[TAB],b=faces[n],d=n>TAB?1:-1,was=TAB,D=$('drop');TAB=n;D.style.transform=`translateX(${n*100}%)`;
+ if(b.id==='prof')drawProfile();else if(b.id==='path')b.innerHTML=pathHTML('h2');
+ $('screen').dataset.view=b.id;
+ $('tabs').querySelectorAll('button').forEach((t,k)=>k===n?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current'));
+ b.hidden=false;b.scrollTop=0;
+ if(fast||calm())return settle();
+ a.inert=true;b.inert=false;$('stage').classList.add('turn');
+ turns=[
+  a.animate([{transform:'none',opacity:1},{transform:`translateX(${-d*22}%) rotateY(${-d*24}deg)`,opacity:0}],{duration:100,fill:'both'}),
+  b.animate([{transform:`translateX(${d*46}%) rotateY(${d*38}deg)`,opacity:0},{opacity:1,offset:.45},{transform:'none',opacity:1}],{duration:260,delay:80,easing:'cubic-bezier(.25,.75,.35,1)',fill:'both'})
+ ];
+ turns[0].onfinish=()=>{a.hidden=true};turns[1].onfinish=settle;
+ /* капля стекла перетекает к выбранной вкладке */
+ D.animate([{transform:`translateX(${was*100}%)`},{transform:`translateX(${(was+n)/2*100}%) scale(${1+Math.abs(n-was)*.28},.78)`,offset:.45},{transform:`translateX(${n*100}%)`}],{duration:320,easing:'cubic-bezier(.25,.75,.35,1)'});
+ turnT=setTimeout(settle,420);
+}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)goTab(+b.dataset.t)};
+/* смахивание пальцем тоже переключает вкладки */
+let tx=0,ty=0,tin=false;
+$('stage').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;const a=e.target.closest('.apps');tin=!!a&&a.scrollWidth>a.clientWidth+2},{passive:true});
+$('stage').addEventListener('touchend',e=>{if(tin)return;const x=e.changedTouches[0].clientX-tx,y=e.changedTouches[0].clientY-ty;if(Math.abs(x)>60&&Math.abs(x)>Math.abs(y)*1.5)goTab(TAB+(x<0?1:-1))},{passive:true});
+/* установка на телефон: работает, когда приложение открыто со своего сайта (https), а не внутри claude.ai.
+   Рядом лежит «Акме», поэтому «Горизонт» занимает только адрес index.html, иначе телефон принял бы их за одно приложение */
+const SITE=(location.protocol==='https:'||location.hostname==='localhost')&&!window.claude;
+let ASK=null;
+/* window.Native есть только внутри APK: там всё уже лежит в телефоне */
+if(SITE&&!window.Native){
+ try{if(location.pathname.endsWith('/')&&!sessionStorage.getItem('to-index')){sessionStorage.setItem('to-index',1);location.replace('index.html')}}catch(e){}
+ document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">');
+ /* iPhone не берёт иконку из svg, поэтому рисуем ему png */
+ const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas'),l=document.createElement('link');c.width=c.height=180;c.getContext('2d').drawImage(im,0,0,180,180);l.rel='apple-touch-icon';l.href=c.toDataURL('image/png');document.head.append(l)}catch(e){}};im.src='icon.svg';
+ if(navigator.serviceWorker){
+  /* шрифты загрузились раньше, чем включилась память: просим их ещё раз, чтобы остались и без интернета */
+  navigator.serviceWorker.addEventListener('controllerchange',()=>performance.getEntriesByType('resource').filter(r=>/^https:\/\/fonts\./.test(r.name)).forEach(r=>fetch(r.name,{mode:r.name.includes('gstatic')?'cors':'no-cors'}).catch(()=>{})),{once:true});
+  navigator.serviceWorker.register('sw.js',{scope:'./index.html'}).catch(()=>{});
+ }
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ASK=e});
+}
+const INSTALLED=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||!!window.Native;
+function install(){
+ if(ASK){ASK.prompt();ASK=null;return}
+ show(`<h3>Установить на телефон</h3>
+ <p><b>iPhone.</b> Открой сайт в Safari, нажми «Поделиться» (бывает под тремя точками), потом «На экран Домой». Регистрируйся уже в приложении с экрана: у него своя память.</p>
+ <p><b>Android.</b> Открой сайт в Chrome, нажми три точки, потом «Установить приложение».</p>
+ <button class="btn" data-a="close">Понятно</button>`);
+}
+function how(){
+ if(self())return show(`<h3>Как работает «Акме»</h3>
+ <p><b>Правило одно.</b> Приложение открывается только после упражнения. Не доделал или сделал не до конца, оно остаётся закрытым.</p>
+ <p><b>Камера.</b> Она находит точки на теле: плечи, локти, таз, колени, стопы. По ним приложение меряет углы. Отжимание засчитано, если локти согнулись до прямого угла, а тело осталось прямым. Приседание, если бёдра дошли до параллели с полом. Потом нужно полностью выпрямиться. В планке время идёт, только пока ты держишь позу. Видео никуда не отправляется и не сохраняется.</p>
+ <p><b>Чего камера не видит.</b> Точек на самой спине нет, поэтому круглую спину она не заметит. Колени внутрь тоже. За этим следи сам. Она может ошибаться, если темно или одежда очень широкая.</p>
+ <p><b>Норма и серия.</b> Сделал норму, день засчитан. Пропустил, серия начинается с нуля, а звание остаётся.</p>
+ <p><b>Сложный режим.</b> Повторений и минут больше примерно в полтора раза, очков вдвое больше.</p>
+ <p class="note">Это прототип: другие приложения на телефоне он пока не блокирует. Если что-то болит, остановись.</p>
+ <button class="btn" data-a="close">Понятно</button>`);
+ show(`<h3>Как заработать время</h3>
+ <p><b>Учёба.</b> 5, 6 или 7 верных ответов дают 15, 25 или 40 минут.</p>
+ <p><b>Спорт.</b> От 5 до 10 минут за упражнение. Камера считает повторения и следит за позой, видео никуда не отправляется. Бег на месте и растяжка идут по таймеру.</p>
+ <p><b>Сложный режим.</b> 7, 8 или 9 верных ответов дают 20, 35 или 50 минут. В спорте повторений и минут больше примерно в полтора раза.</p>
+ <p><b>Очки.</b> Верный ответ 1, упражнение 5, пауза 1. В сложном режиме ответ даёт 2, упражнение 10.</p>
+ <p><b>Пауза.</b> 15 секунд дыхания и честный ответ, зачем открываешь приложение. 2 минуты.</p>
+ <p><b>Норма и серия.</b> Урок или упражнение закрывает задание дня. Сделал норму, день засчитан и точка на горе поднимается выше. Нажми на число дней, чтобы увидеть календарь.</p>
+ <p><b>Приложения.</b> Список приложений в лимите можно изменить в «Профиле».</p>
+ <h4>Для родителя</h4>
+ <p>Родителя добавляют по желанию, кнопкой в «Профиле». Родитель видит статистику, включает способы и ставит лимит минут. Когда родитель подключён, убрать приложение из лимита может только он.</p>
+ <p class="note">Это прототип: другие приложения на телефоне он пока не блокирует, а оба аккаунта живут на одном устройстве.</p>
+ <button class="btn" data-a="close">Понятно</button>`);
+}
+/* старт из вкладок «Учёба» и «Спорт»: сначала выбираем, какое приложение открыть */
+function pickApp(mode,k){
+ if(mode!=='any'&&!S[mode])return show(`<h3>Этот способ выключен</h3><p>Родитель выключил ${mode==='study'?'учёбу':'спорт'} в своих настройках. Выбери другой способ.</p><button class="btn" data-a="close">Понятно</button>`);
+ if(limited())return;
+ show(`<h3>Какое приложение открыть?</h3><p>Заработанные минуты пойдут на него.</p>
+ <div class="picks">${S.apps.map(i=>`<button class="pk" type="button" data-a="${mode==='study'?'study':mode==='any'?'choose':'exGo'}" data-i="${i}" data-k="${k||0}">${icon(APPS[i],'')}${esc(APPS[i].n)}</button>`).join('')}</div>
+ <button class="btn ghost" data-a="close">Отмена</button>`);
+}
+$('go').onclick=()=>S.apps.length===1?choose(S.apps[0]):pickApp('any');
+$('goStudy').onclick=()=>pickApp('study');
+$('exs').onclick=e=>{const b=e.target.closest('.ex');if(b)pickApp('sport',+b.dataset.k)};
+
+$('apps').onclick=e=>{const b=e.target.closest('.app');if(!b)return;const i=+b.dataset.i;
+ if(!S.role||!S.child)return welcome();
+ if(S.role==='parent')return parentView();
+ if(left(i))return show(`<h3>${esc(APPS[i].n)}: открыто</h3><p>Осталось ${fmt(left(i))}. Когда время закончится, приложение снова заблокируется.</p><button class="btn ghost" data-a="close">На главный экран</button>`);
+ choose(i)};
+
+const ov=$('ov');
+let bt;
+/* экраны: поворот куба вправо, «Назад» — влево, первый встаёт снизу. Старый экран уходит копией в #gh */
+let DIR='fwd',closeT,ghT;
+const gh=$('gh');
+function show(h,first){
+ $('screen').classList.toggle('first',!!first);
+ clearTimeout(closeT);clearTimeout(ghT);ov.classList.remove('closing','opening');gh.hidden=true;gh.textContent='';
+ const dir=ov.hidden?'up':DIR,old=ov.firstElementChild;DIR='fwd';
+ if(dir==='up'){void ov.offsetWidth;ov.classList.add('opening')}
+ else if(old&&!calm()){
+  const c=old.cloneNode(true);c.className='pg '+dir;c.style.top=parseFloat(getComputedStyle(ov).paddingTop)-ov.scrollTop+'px';
+  c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
+  const out=()=>{if(c.isConnected){gh.hidden=true;gh.textContent=''}};c.onanimationend=out;gh.append(c);gh.hidden=false;ghT=setTimeout(out,200);
+ }
+ ov.innerHTML=`<div class="pg ${dir}">${h}</div>`;ov.hidden=false;ov.scrollTop=0;
+ $('hello').textContent=S.role==='parent'&&S.parent?'Родитель: '+S.parent.name:S.child?'Привет, '+S.child.name:'';
+ if(ov.querySelector('.win'))celebrate();
+ /* фокус на поле ввода, а если его нет, на заголовок: первая кнопка в рамке выглядела бы уже выбранной */
+ const f=ov.querySelector('input:not([type=checkbox]):not(#pNew)')||ov.querySelector('h3');if(f){if(f.tagName==='H3')f.tabIndex=-1;f.focus({preventScroll:true})}
+ gleam(ov);
+}
+/* по главным кнопкам пробегает свет */
+const gleam=box=>box.querySelectorAll('.btn:not(.ghost)').forEach(b=>{if(!b.querySelector('.gl'))b.insertAdjacentHTML('afterbegin','<span class="gl" aria-hidden="true"></span>')});
+function hide(){
+ stopCam();clearTimeout(bt);
+ if(S.role==='parent'&&S.parent){drawApps();return parentView()}
+ if(!S.role||!S.child){drawApps();return welcome()}
+ if(!S.apps.length)return pickApps('first');
+ if(faces[TAB].id==='prof')drawProfile();else if(faces[TAB].id==='path')faces[TAB].innerHTML=pathHTML('h2');
+ if(ov.hidden)return drawApps();
+ ov.classList.remove('opening');ov.classList.add('closing');
+ if(faces[TAB].id==='home')pop([$('hero'),...document.querySelector('.panel').children]);
+ closeT=setTimeout(()=>{ov.hidden=true;ov.classList.remove('closing');drawApps()},calm()?0:190);
+}
+/* награда: число растёт и разлетается салют */
+const win=m=>`<div class="win" data-to="${m}">+${m}</div><h3 class="c">мин заработано!</h3>`;
+const ptsLine=(n,hard)=>`<p class="c"><b>Очки: +${n}</b>${hard?', сложный режим':''}</p>`;
+/* «на 1 минуту», «на 2 минуты», «на 5 минут» */
+const forMin=m=>`${m} ${m%10===1&&m%100!==11?'минуту':m%10>1&&m%10<5&&(m%100<12||m%100>14)?'минуты':'минут'}`;
+function celebrate(){
+ const w=ov.querySelector('.win');
+ if(calm())return;
+ countUp(w,0,+w.dataset.to,800);
+ const cols=['#e24a22','#ffc63a','#6db58c','#ffffff','#357f60'];
+ ov.insertAdjacentHTML('beforeend',Array.from({length:34},(_,k)=>`<i class="cf" style="--x:${Math.round((Math.random()*2-1)*170)}px;--y:${Math.round(-60-Math.random()*200)}px;--r:${Math.round(Math.random()*720)}deg;background:${cols[k%5]};animation-delay:${(Math.random()*.15).toFixed(2)}s"></i>`).join(''));
+ setTimeout(()=>ov.querySelectorAll('.cf').forEach(x=>x.remove()),1600);
+}
+ov.onchange=e=>{
+ const c=e.target;
+ if(c.dataset.news)return newsSet(c);
+ if(c.id==='limit'){S.limit=+c.value;save();return}
+ const k=c.dataset&&c.dataset.m;if(!k)return;
+ const others=MODES.map(m=>m[0]).filter(x=>x!==k&&S[x]);
+ if(!c.checked&&!others.length){c.checked=true;$('err').textContent='Хотя бы один режим должен остаться включённым.';return}
+ $('err').textContent='';S[k]=c.checked;save();
+};
+/* Enter в поле нажимает главную кнопку экрана */
+ov.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input:not([type=checkbox])')){e.preventDefault();const b=ov.querySelector(e.target.id==='pNew'?'[data-a=pkAdd]':'.btn:not(.ghost)');if(b)b.click()}};
+ov.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i;
+ DIR=/^(Назад|Отмена)/.test(b.textContent.trim())?'back':'fwd';
+ if(a==='close')hide();else if(a==='study')study(i);else if(a==='simple')simple(i);else if(a==='sport')sport(i);
+ else if(a==='ans')answer(+b.dataset.k);else if(a==='next')nextQ();else if(a==='why')why(b.textContent);
+ else if(a==='hi')welcome();else if(a==='regStart')regStart();else if(a==='rAgeOk')rAgeOk();else if(a==='regMethod')regMethod();
+ else if(a==='mGoogle')regMail('google');else if(a==='mApple')regMail('apple');else if(a==='mMail')regMail('mail');
+ else if(a==='exGo'){SP={i};exercise(+b.dataset.k)}
+ else if(a==='rMailOk')rMailOk();else if(a==='sendCode')sendCode();else if(a==='codeOk')codeOk();else if(a==='regUser')regUser();else if(a==='rUserOk')rUserOk();else if(a==='regRole')regRole();else if(a==='regAsChild')regAsChild();else if(a==='regAsParent')regAsParent();
+ else if(a==='regApps'){R.grade=+$('rGrade').value;pickApps('reg')}
+ else if(a==='pk')pkToggle(b);else if(a==='pkAdd')pkAdd();else if(a==='pkOk')pkOk();else if(a==='pkEdit')pickApps('edit');
+ else if(a==='regParent')regParent();else if(a==='asChild')asChild();else if(a==='asParent')asParent();
+ else if(a==='pinOk')pinOk();else if(a==='reset')resetAll(b);else if(a==='back'){ov.hidden=true;S.role==='parent'?parentView():hide()}
+ else if(a==='parYes')parYes();else if(a==='askPar')askParent();else if(a==='parNo'){S.asked=1;save();hide()}else if(a==='pstat'){S.role='parent';save();parentView()}
+ else if(a==='inst')install();else if(a==='vFamily')regStart('family');else if(a==='vSelf')regStart('self');else if(a==='selfOk')selfOk();else if(a==='regAppsBack')pickApps('reg');else if(a==='modeGo')modeGo();
+ else if(a==='choose')choose(i);else if(a==='giveup')fail('Ты остановился раньше.');
+ else if(a==='ex')exercise(+b.dataset.k);else if(a==='cam')camOn();else if(a==='plgo')plankGo(b)};
+
+/* выбор способа */
+function modes(){return [['study',`Учёба: ${plan(S.level)[0]} вопросов → +${plan(S.level)[1]} мин`],['sport',`Спорт: упражнение → +${S.hard?'8–15':'5–10'} мин`],['simple','Простой: пауза → +2 мин']].filter(m=>S[m[0]])}
+function limited(){
+ if(!S.limit||S.earned<S.limit)return false;
+ show(`<h3>Лимит на сегодня</h3><p>Родитель разрешил ${S.limit} минут в день, и все они уже заработаны. Завтра будет новый день!</p><button class="btn ghost" data-a="close">Понятно</button>`);return true;
+}
+function choose(i){
+ if(self())return sport(i);
+ if(limited())return;
+ const m=modes();
+ if(m.length===1)return m[0][0]==='study'?study(i):m[0][0]==='sport'?sport(i):simple(i);
+ show(`<h3>${esc(APPS[i].n)}: заблокировано</h3><p>Как хочешь заработать время?</p>
+ ${S.study||S.sport?`<div class="seg" role="group" aria-label="Режим">${segHTML()}</div>`:''}
+ ${m.map((x,k)=>`<button class="btn${k?' ghost':''}" data-a="${x[0]}" data-i="${i}">${x[1]}</button>`).join('')}
+ <button class="btn ghost" data-a="close">Не сейчас</button>`);
+}
+function unlock(i,min){
+ if(S.limit)min=Math.max(0,Math.min(min,S.limit-S.earned));
+ S.open[i]=Math.max(Date.now(),S.open[i]||0)+min*60000;S.earned+=min;S.unlocks++;save();return min;
+}
+const capNote=m=>S.limit&&S.earned>=S.limit?`<p>Это последние ${m} мин на сегодня: родитель поставил лимит ${S.limit} минут.</p>`:'';
+
+/* учёба */
+let Q=null;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function study(i){
+ const all=T[S.subject]||[],g=+S.grade;
+ const tp=all.find(x=>x.t===S.topic)||topics()[0];
+ /* сначала выбранная тема, потом другие темы предмета для этого класса, потом соседних классов; каждый вопрос один раз */
+ const same=all.filter(x=>x!==tp&&g>=x.g[0]&&g<=x.g[1]);
+ const near=all.filter(x=>x!==tp&&!same.includes(x)&&g>=x.g[0]-1&&g<=x.g[1]+1);
+ const pack=(ts,s=S.subject)=>shuffle(ts.flatMap(x=>x.q.map(q=>[...q,x.t,s])));
+ const rest=all.filter(x=>x!==tp&&!same.includes(x)&&!near.includes(x));
+ /* в маленьких предметах вопросов может не хватить: тогда идут вопросы этого же класса из других предметов */
+ const other=shuffle(ORDER.filter(s=>s!==S.subject).flatMap(s=>pack((T[s]||[]).filter(x=>g>=x.g[0]&&g<=x.g[1]),s)));
+ const [need,mins]=plan(S.level);
+ Q={i,need,mins,hard:S.hard,done:0,list:[...pack([tp]),...pack(same),...pack(near),...pack(rest),...other],pos:0,topic:tp.t};
+ ask();
+}
+function ask(){
+ if(Q.pos>=Q.list.length)return show(`<h3>Вопросы закончились</h3><p>Ты ответил верно на ${Q.done} из ${Q.need}. Новых вопросов по этому предмету для твоего класса больше нет, а повторять их мы не будем.</p><p>Выбери меньше вопросов или другой предмет, а эту тему повтори по учебнику.</p><button class="btn ghost" data-a="close">Понятно</button>`);
+ const [q,opts,ex,from,subj]=Q.list[Q.pos];
+ Q.cur={right:opts[0],ex,subj,opts:shuffle(opts)};
+ show(`<p>${esc(subj)} · ${esc(from)}${from!==Q.topic?' (дополнительно)':''} · верно ${Q.done} из ${Q.need}</p>
+ <div class="prog"><i style="width:${Q.done/Q.need*100}%"></i></div>
+ <div class="q">${esc(q)}</div>
+ <div class="opts">${Q.cur.opts.map((o,k)=>`<button class="o" data-a="ans" data-k="${k}">${esc(o)}</button>`).join('')}</div>
+ <button class="btn ghost" data-a="close">Сдаться, не открывать</button>`);
+}
+function answer(k){
+ const bs=[...ov.querySelectorAll('button.o')];if(!bs.length||bs[0].disabled)return;
+ const ok=Q.cur.opts[k]===Q.cur.right;
+ bs.forEach((b,j)=>{b.disabled=true;if(Q.cur.opts[j]===Q.cur.right)b.classList.add('ok');else if(j===k)b.classList.add('bad')});
+ if(ok){Q.done++;S.correct++;addPts(Q.hard?2:1);if(Q.hard)S.hardOk++;S.bySubj[Q.cur.subj]=(S.bySubj[Q.cur.subj]||0)+1;save()}
+ Q.pos++;
+ const end=Q.done>=Q.need;
+ ov.querySelector('.prog i').style.width=(Q.done/Q.need*100)+'%';
+ ov.firstElementChild.insertAdjacentHTML('beforeend',`<p class="why">${ok?'Верно! ':'Не совсем. '}${esc(Q.cur.ex)}</p><button class="btn" data-a="next">${end?'Открыть приложение':'Дальше'}</button>`);
+ ov.querySelector('[data-a=next]').focus();
+}
+function nextQ(){
+ if(Q.done>=Q.need){const m=unlock(Q.i,Q.mins),day=doTask();show(`${win(m)}${ptsLine(Q.need*(Q.hard?2:1),Q.hard)}${day}<p>${esc(APPS[Q.i].n)}: открыто на ${forMin(m)}. Верных ответов: ${Q.need}, тема «${esc(Q.topic)}».</p>${capNote(m)}<button class="btn" data-a="close">Отлично</button>`);return}
+ ask();
+}
+
+/* спорт */
+let cam=null,SP=null,TK=0,WL=null,AC=null;
+function sport(i){
+ SP={i};
+ if(self())return show(`<h3>${esc(APPS[i].n)}${left(i)?': открыто':': закрыто'}</h3>
+ <p>${S.promise?`Ты обещал себе: «${esc(S.promise)}». `:''}Выбери упражнение. ${left(i)?'Оно добавит время.':'Сделаешь его правильно, и приложение откроется.'}</p>
+ <div class="seg" role="group" aria-label="Режим">${segHTML()}</div>
+ <div class="opts" id="exo">${exHTML()}</div>
+ <button class="btn ghost" data-a="close">Не открывать</button>`);
+ show(`<h3>Спорт-режим</h3><p>Выбери упражнение. Камера посчитает повторения и проверит технику.</p>
+ <div class="opts" id="exo">${exHTML()}</div>
+ <button class="btn ghost" data-a="close">Не сейчас</button>`);
+}
+function exercise(k){
+ const x=exOf(k);SP={i:SP.i,x,n:0,left:x.sec||0};
+ /* бег и растяжку камера не проверяет: они по таймеру */
+ if(!x.cv)return show(`<h3>${x.n}</h3><p>${x.tip}</p><div class="count"><b id="pl">${x.sec}</b> сек</div>
+  <button class="btn" data-a="plgo">Старт</button><button class="btn ghost" data-a="close">Отмена</button>`);
+ show(`<h3 class="pre">${x.n}</h3><p class="pre">${x.tip}</p>
+ <div class="cam"><video id="vid" playsinline muted></video><canvas id="sil"></canvas><div class="live" id="live">камера выключена</div><div class="num" id="num">${x.reps?`0<small> / ${x.reps}</small>`:x.sec+'<small> сек</small>'}</div></div>
+ <div class="cue" id="cue" role="status">Поставь телефон ${Trainer.lies(x.cv)?'на пол сбоку':'у стены'}, в двух-трёх шагах от себя</div>
+ <button class="btn" data-a="cam">Включить камеру</button>
+ <div class="err pre" id="camErr" role="status"></div>
+ <p class="note pre">Встань в кадр целиком. Камера отметит точки на теле: плечи, локти, таз, колени, стопы. Видео остаётся на телефоне и не сохраняется.</p>
+ <button class="btn ghost" data-a="${self()?'choose':'sport'}" data-i="${SP.i}" id="quit">Назад</button>`);
+}
+/* звук: телефон стоит далеко, подсказки должно быть слышно */
+function beep(f,ms){try{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+ms/1000);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+ms/1000)}catch(e){}}
+async function camOn(){
+ const btn=ov.querySelector('[data-a=cam]'),tk=++TK;let st;
+ btn.disabled=true;$('camErr').textContent='';
+ try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();Trainer.voiceOn(AC)}catch(e){}
+ try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false})}
+ catch(e){
+  if(tk!==TK)return;btn.disabled=false;
+  $('camErr').textContent=(e&&e.name==='NotAllowedError'?'Камера не разрешена. ':'Камера не включилась. ')+(self()?'Без камеры упражнение не засчитать, приложение остаётся закрытым. Открой ссылку в Safari или Chrome и разреши камеру.':(window.Native?'Разреши её в настройках телефона: Приложения, Горизонт, Разрешения.':'Открой ссылку в Safari или Chrome и разреши камеру.')+' Или открой приложение по-другому: ответь на вопросы либо сделай паузу.');return;
+ }
+ if(tk!==TK)return st.getTracks().forEach(t=>t.stop());
+ cam=st;const v=$('vid');v.srcObject=cam;try{await v.play()}catch(e){}
+ if(tk!==TK)return;
+ cam.getVideoTracks()[0].onended=()=>{if(tk===TK)fail('Камера отключилась.')};
+ awake(true);try{navigator.wakeLock.request('screen').then(w=>{if(tk===TK)WL=w;else w.release()},()=>{})}catch(e){}
+ btn.remove();ov.firstElementChild.classList.add('on');ov.scrollTop=0;
+ $('live').textContent='● камера включена';const q=$('quit');q.dataset.a='giveup';q.textContent='Сдаться';
+ watch(v,tk);
+}
+/* Движения проверяет trainer.js: точки на теле и углы в суставах */
+async function watch(v,tk){
+ const x=SP.x,num=()=>{const q=$('num'),h=x.reps?`${SP.n}<small> / ${x.reps}</small>`:`${Math.ceil(SP.left)}<small> сек</small>`;if(q.dataset.h!==h){q.dataset.h=h;q.innerHTML=h}};
+ const cue=(t,cls)=>{const q=$('cue');if(q.textContent!==t)q.textContent=t;q.className='cue'+(cls?' '+cls:'')};
+ cue('Загружаю тренера. В первый раз это может занять минуту');
+ try{await Trainer.run(v,$('sil'),x.cv,{reps:x.reps,sec:x.sec},()=>tk===TK,r=>{
+  if(r.fail)return fail(r.fail);
+  SP.n=r.n;SP.left=r.left;num();if(r.cue)cue(r.cue,r.cls);
+  if(r.done){beep(990,400);doneSport(r.n);return Trainer.say('Подход закончен')}
+  if(r.start)beep(880,250);if(r.miss)beep(190,220);
+  if(r.rep){beep(880,120);const u=$('num');u.classList.remove('hit');void u.offsetWidth;u.classList.add('hit')}
+ },['#ffffff','#46d58c','#ff6b4a'])}catch(e){if(tk===TK)noTrainer()}
+}
+function noTrainer(){
+ stopCam();show(`<h3>Тренер не загрузился</h3><p>${window.claude?'На странице Claude камера с точками не работает. Она работает в приложении на телефоне и на своём сайте.':'Для первого запуска камеры нужен интернет. Проверь его и попробуй ещё раз.'}</p>
+ <button class="btn" data-a="ex" data-k="${SPORT.findIndex(q=>q.n===SP.x.n)}">Ещё раз</button><button class="btn ghost" data-a="close">На главный экран</button>`);
+}
+/* в APK экран держит включённым сам Android */
+const awake=on=>{try{window.Native.awake(on)}catch(e){}};
+function stopCam(){
+ TK++;awake(false);if(cam)cam.getTracks().forEach(t=>t.stop());cam=null;Trainer.hush();
+ try{WL&&WL.release()}catch(e){}WL=null;
+}
+/* не выполнил — приложение остаётся закрытым */
+function fail(why){
+ stopCam();const x=SP.x,k=SPORT.findIndex(q=>q.n===x.n);beep(160,500);
+ show(`<h3>Не засчитано</h3><p>${why} Сделано ${x.reps?`${SP.n} из ${x.reps}`:`${x.sec-Math.ceil(SP.left)} из ${x.sec} секунд`}.</p>
+ <p><b>${esc(APPS[SP.i].n)}: ${left(SP.i)?'время не добавлено.':'приложение остаётся закрытым.'}</b></p>
+ <button class="btn" data-a="ex" data-k="${k}">Ещё раз</button>
+ <button class="btn ghost" data-a="${self()?'choose':'sport'}" data-i="${SP.i}">Другое упражнение</button>
+ <button class="btn ghost" data-a="close">На главный экран</button>`);
+}
+function doneSport(n){
+ stopCam();S.reps+=n;const p=addPts(SP.x.hard?10:5),m=unlock(SP.i,SP.x.min),day=doTask();
+ show(`${win(m)}${ptsLine(p,SP.x.hard)}${day}<p>${esc(SP.x.n)}: сделано. ${esc(APPS[SP.i].n)}: открыто на ${forMin(m)}.</p>${capNote(m)}<button class="btn" data-a="close">Отлично</button>`);
+}
+function plankGo(b){
+ b.remove();let s=SP.x.sec;
+ const tick=()=>{if(ov.hidden)return;s--;const el=$('pl');if(el)el.textContent=s;if(s<=0)return doneSport(0);bt=setTimeout(tick,1000)};
+ bt=setTimeout(tick,1000);
+}
+
+/* простой режим */
+function simple(i){
+ let s=15,inh=true;
+ show(`<h3>Пауза 15 секунд</h3><p>Дыши вместе с кругом. Телефон никуда не денется.</p><div class="breath" id="br">Вдох</div><p id="cnt" style="text-align:center">15</p><button class="btn ghost" data-a="close">Не открывать</button>`);
+ const br=$('br');requestAnimationFrame(()=>br.classList.add('in'));
+ const tick=()=>{s--;if(ov.hidden)return;$('cnt').textContent=s;
+  if(s%4===0){inh=!inh;br.classList.toggle('in',inh);br.textContent=inh?'Вдох':'Выдох'}
+  if(s<=0){S.pauses++;save();Q={i};
+   show(`<h3>Честно: зачем ты открываешь «${esc(APPS[i].n)}»?</h3><div class="opts">${['Скучно','Привычка, рука сама потянулась','Нужно по делу','Хочу отдохнуть'].map(x=>`<button class="o" data-a="why">${x}</button>`).join('')}</div>`);return}
+  bt=setTimeout(tick,1000)};
+ bt=setTimeout(tick,1000);
+}
+function why(t){
+ const tip={'Скучно':'Может, 5 минут прогулки или музыки вместо ленты?','Привычка, рука сама потянулась':'Хорошо, что ты это заметил. Это первый шаг, чтобы управлять привычкой.','Нужно по делу':'Тогда сделай дело и закрой приложение.','Хочу отдохнуть':'Отдых — это нормально. Только поставь себе границу.'}[t]||'';
+ const p=addPts(1),m=unlock(Q.i,2);
+ show(`${win(m)}${ptsLine(p)}<p>${esc(tip)}</p><p>${esc(APPS[Q.i].n)}: открыто на ${forMin(m)}.</p>${capNote(m)}<button class="btn" data-a="close">Понятно</button>`);
+}
+
+/* кнопка «Назад» телефона: закрывает открытый экран или возвращает на первую вкладку. false значит, что закрывать нечего */
+window.goBack=()=>{
+ if(ov.hidden){if(!TAB)return false;goTab(0);return true}
+ const b=[...ov.querySelectorAll('[data-a]')].reverse().find(x=>['close','back','giveup'].includes(x.dataset.a)||/^(Назад|Отмена|Другое упражнение|Другая почта)/.test(x.textContent.trim()));
+ if(!b)return false;b.click();return true;
+};
+
+/* часы и таймеры */
+/* приложение может быть открыто сутками: в полночь счёт начинается заново */
+setInterval(()=>{if(S.day!==today()){Object.assign(S,fresh());save()}if(ov.hidden)drawApps()},1000);
+syncForm();setMode();syncMail();
+if(!S.role||!S.child)welcome();else if(S.role==='parent'&&S.parent)parentView();else if(!S.apps.length)pickApps('first');else if(needAsk())askParent();
+}
+</script>
+</body>
+
+</html>

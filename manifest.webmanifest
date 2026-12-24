@@ -1,0 +1,17 @@
+{
+  "name": "Горизонт",
+  "short_name": "Горизонт",
+  "description": "Время в телефоне за учёбу, спорт и паузы.",
+  "lang": "ru",
+  "id": "./index.html",
+  "start_url": "./index.html",
+  "scope": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f0f9f5",
+  "theme_color": "#8ccbea",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
