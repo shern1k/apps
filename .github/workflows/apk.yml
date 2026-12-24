@@ -55,7 +55,11 @@ jobs:
           done
           grep '^cut' android/cuts.txt | while read -r _ n name from to; do
             d=$(awk "BEGIN{print $to-$from}"); f=$(awk "BEGIN{print $d-0.05}")
-            ffmpeg -nostdin -loglevel error -y -i /tmp/n$n.wav -ss $from -t $d -af "asetpts=PTS-STARTPTS,afade=t=in:d=0.02,afade=t=out:st=$f:d=0.05" -b:a 80k -map_metadata -1 voice/$name.mp3
+            ffmpeg -nostdin -loglevel error -y -ss $from -t $d -i /tmp/n$n.wav -af "afade=t=in:d=0.02,afade=t=out:st=$f:d=0.05" -b:a 80k -map_metadata -1 voice/$name.mp3
+            # громкость каждой фразы: тихий или пустой файл останавливает сборку
+            m=$(ffmpeg -nostdin -hide_banner -i voice/$name.mp3 -af volumedetect -f null - 2>&1 | sed -n 's/.*max_volume: \(-*[0-9]*\).*/\1/p')
+            echo "$name: ${d} с, пик ${m:-нет} дБ"
+            [ -n "$m" ] && [ "$m" -ge -15 ] || { echo "::error::Фраза $name тихая или пустая"; exit 1; }
           done
           git config user.name github-actions
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
