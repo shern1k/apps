@@ -242,6 +242,14 @@ option{background:#fff;color:#10131a}
 .cue{font-size:22px;line-height:1.25;font-weight:700;min-height:2.5em;display:grid;place-items:center;text-align:center}
 .cue.good{color:#1d6b4e}
 .cue.bad{color:#b2361f}
+/* телефон лежит горизонтально: камера на весь экран, подсказка и кнопка поверх */
+@media(orientation:landscape) and (max-height:560px){
+ .screen:has(.on .cam){max-width:none;border-radius:0}
+ .on .cam{position:fixed;inset:0;height:auto;border-radius:0;z-index:5}
+ .on .cue{position:fixed;left:0;right:0;top:0;z-index:6;min-height:0;padding:12px 150px 20px;color:#fff;font-size:26px;background:linear-gradient(#000a,#0000)}
+ .on .cue.good{color:#7ff0b8}.on .cue.bad{color:#ffb3a1}
+ .on #quit{position:fixed;left:16px;bottom:14px;z-index:6;width:auto;padding:0 22px}
+}
 
 /* выбор приложений для лимита */
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
@@ -1051,7 +1059,7 @@ const SPORT=[
  {n:'Прыжки «звезда»',reps:20,min:5,cv:'star',tip:'Стой в кадре целиком. В прыжке ноги в стороны, руки вверх, потом обратно.'},
  {n:'Подъёмы корпуса',reps:15,min:6,cv:'situp',tip:'Ляг боком к камере, колени согнуты. Поднимай корпус плавно, не тяни шею руками.'},
  {n:'Выпады',reps:12,min:7,cv:'lunge',tip:'Встань боком к камере. Шагай вперёд и опускайся, меняй ноги по очереди.'},
- {n:'Отжимания',reps:10,min:8,cv:'push',tip:'Телефон поставь на пол сбоку от себя. Трудно? Отжимайся с колен.'},
+ {n:'Отжимания',reps:10,min:8,cv:'push',tip:'Опускайся, пока локти не согнутся до прямого угла. Трудно? Отжимайся с колен.'},
  {n:'Бёрпи',reps:8,min:10,cv:'burpee',tip:'Встань боком к камере. Присядь, выйди в упор лёжа, вернись и выпрыгни вверх.'},
  {n:'Планка',sec:45,min:5,cv:'plank',tip:'Встань боком к камере. Опора на локти, спина прямая.'},
  {n:'Боковая планка',sec:40,min:6,cv:'sideplank',tip:'Опора на один локоть. Когда пройдёт половина времени, поменяй сторону.'},
@@ -1826,10 +1834,10 @@ function exercise(k){
   <button class="btn" data-a="plgo">Старт</button><button class="btn ghost" data-a="close">Отмена</button>`);
  show(`<h3 class="pre">${x.n}</h3><p class="pre">${x.tip}</p>
  <div class="cam"><video id="vid" playsinline muted></video><canvas id="sil"></canvas><div class="live" id="live">камера выключена</div><div class="num" id="num">${x.reps?`0<small> / ${x.reps}</small>`:x.sec+'<small> сек</small>'}</div></div>
- <div class="cue" id="cue" role="status">Поставь телефон ${Trainer.lies(x.cv)?'на пол сбоку':'у стены'}, в двух-трёх шагах от себя</div>
+ <div class="cue" id="cue" role="status" style="font-size:18px">${Trainer.place(x.cv)}</div>
  <button class="btn" data-a="cam">Включить камеру</button>
  <div class="err pre" id="camErr" role="status"></div>
- <p class="note pre">Встань в кадр целиком. Камера отметит точки на теле: плечи, локти, таз, колени, стопы. Видео остаётся на телефоне и не сохраняется.</p>
+ <p class="note pre">Если не помещаешься в кадр, поставь телефон горизонтально. Камера отметит точки на теле: плечи, локти, таз, колени, стопы. Видео остаётся на телефоне и не сохраняется.</p>
  <button class="btn ghost" data-a="${self()?'choose':'sport'}" data-i="${SP.i}" id="quit">Назад</button>`);
 }
 /* звук: телефон стоит далеко, подсказки должно быть слышно */
@@ -1856,7 +1864,7 @@ async function camOn(){
 async function watch(v,tk){
  const x=SP.x,num=()=>{const q=$('num'),h=x.reps?`${SP.n}<small> / ${x.reps}</small>`:`${Math.ceil(SP.left)}<small> сек</small>`;if(q.dataset.h!==h){q.dataset.h=h;q.innerHTML=h}};
  const cue=(t,cls)=>{const q=$('cue');if(q.textContent!==t)q.textContent=t;q.className='cue'+(cls?' '+cls:'')};
- cue('Загружаю тренера. В первый раз это может занять минуту');
+ $('cue').style.fontSize='';cue('Загружаю тренера. В первый раз это может занять минуту');
  try{await Trainer.run(v,$('sil'),x.cv,{reps:x.reps,sec:x.sec},()=>tk===TK,r=>{
   if(r.fail)return fail(r.fail);
   SP.n=r.n;SP.left=r.left;num();if(r.cue)cue(r.cue,r.cls);
@@ -1869,8 +1877,7 @@ function noTrainer(){
  stopCam();show(`<h3>Тренер не загрузился</h3><p>${window.claude?'На странице Claude камера с точками не работает. Она работает в приложении на телефоне и на своём сайте.':'Для первого запуска камеры нужен интернет. Проверь его и попробуй ещё раз.'}</p>
  <button class="btn" data-a="ex" data-k="${SPORT.findIndex(q=>q.n===SP.x.n)}">Ещё раз</button><button class="btn ghost" data-a="close">На главный экран</button>`);
 }
-/* в APK экран держит включённым сам Android */
-const awake=on=>{try{window.Native.awake(on)}catch(e){}};
+const awake=Trainer.screenOn;
 function stopCam(){
  TK++;awake(false);if(cam)cam.getTracks().forEach(t=>t.stop());cam=null;Trainer.hush();
  try{WL&&WL.release()}catch(e){}WL=null;

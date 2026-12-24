@@ -14,7 +14,7 @@ window.Trainer = (() => {
     const files = await m.FilesetResolver.forVisionTasks(base + 'wasm');
     const make = delegate => m.PoseLandmarker.createFromOptions(files, {
       baseOptions: { modelAssetPath: model, delegate }, runningMode: 'VIDEO', numPoses: 1,
-      minPoseDetectionConfidence: .5, minPosePresenceConfidence: .5, minTrackingConfidence: .5
+      minPoseDetectionConfidence: .35, minPosePresenceConfidence: .35, minTrackingConfidence: .35 // лежащего вблизи модель узнаёт неуверенно
     });
     try { return await make('GPU'); } catch (e) { return make('CPU'); }
   })().catch(e => { ready = null; throw e; }));
@@ -32,19 +32,25 @@ window.Trainer = (() => {
 
   /* всё, что нужно знать о позе. lm — точки в кадре, w — точки в метрах, k — ширина кадра к высоте */
   function measure(lm, w, k) {
-    const P = lm.map(p => ({ x: p.x * k, y: p.y, v: p.visibility ?? 1, in: p.x > -.03 && p.x < 1.03 && p.y > -.03 && p.y < 1.03 }));
+    /* in: точка в кадре или чуть за краем, там модель ещё угадывает верно */
+    const P = lm.map(p => ({ x: p.x * k, y: p.y, v: p.visibility ?? 1, in: p.x > -.12 && p.x < 1.12 && p.y > -.12 && p.y < 1.12 }));
     const vis = s => [SH, EL, WR, HP, KN, AN].reduce((a, i) => a + P[i + s].v, 0), s = vis(1) > vis(0) ? 1 : 0;
     const sh = mid(P[SH], P[SH + 1]), hp = mid(P[HP], P[HP + 1]), T = Math.max(.02, dist(sh, hp));
     const S = i => P[i + s], a = S(SH), h = S(HP), n = S(KN);
     const at = Math.abs(n.x - a.x) > 1e-3 ? a.y + (n.y - a.y) * (h.x - a.x) / (n.x - a.x) : h.y;
+    const ok = i => S(i).v > .4 && S(i).in, front = Math.abs(P[SH].x - P[SH + 1].x) > .5 * T; // front: человек лицом к камере или наискосок
+    const e3 = [0, 1].map(q => ang(w[SH + q], w[EL + q], w[WR + q])), wt = mid(w[SH], w[SH + 1]), wh = mid(w[HP], w[HP + 1]);
     const leg = q => {
       const W = (w[KN + q].y - w[HP + q].y) / Math.max(.05, dist(w[KN + q], w[HP + q]));
+      if (P[AN + q].v < .3 || !P[AN + q].in) return W; // стопы не видно: хватает бедра
       const I = (P[KN + q].y - P[HP + q].y) / Math.max(.02, dist(P[KN + q], P[AN + q]));
       return (W + Math.max(-.5, Math.min(1.1, I))) / 2;
     };
     return {
-      P, s, T, sh, hp,
-      elbow: ang(S(SH), S(EL), S(WR)),
+      P, s, T, sh, hp, ok, front,
+      elbow: front ? (e3[0] + e3[1]) / 2 : (ang(S(SH), S(EL), S(WR)) + e3[s]) / 2,
+      high: front ? (P[WR].y + P[WR + 1].y) / 2 - sh.y : S(WR).y - a.y, // плечи над кистями: в отжимании уменьшается с любой стороны
+      tilt3: Math.atan2(Math.abs(wt.y - wh.y), Math.hypot(wt.x - wh.x, wt.z - wh.z)) * 180 / Math.PI, // наклон корпуса в объёме: работает и лицом к камере
       line: ang(a, h, n),                                   // плечо — таз — колено: 180 значит прямое тело
       sag: (h.y - at) / T,                                  // больше нуля: таз провис, меньше: задран
       tilt: Math.atan2(Math.abs(sh.y - hp.y), Math.abs(sh.x - hp.x)) * 180 / Math.PI, // корпус: 0 лежит, 90 стоит
@@ -67,26 +73,29 @@ window.Trainer = (() => {
   const sideways = b => Math.abs(b.P[SH].x - b.P[SH + 1].x) > .5 * b.T ? 'Повернись боком к камере' : '';
   const flat = (b, min) => b.line >= min ? '' : b.sag > 0 ? 'Не прогибай поясницу' : 'Опусти таз';
   const EX = {
-    push: { side: 1, need: [SH, EL, WR, HP, KN], key: EL, val: b => b.elbow, pos: lying, start: 'Прими упор лёжа, руки прямые',
-      v: b => part(b.elbow, 147, 95), min: .5, bad: b => flat(b, 152), low: 'Ниже, локти до прямого угла', top: 'Выпрямляй руки полностью' },
-    squat: { need: [SH, HP, KN, AN], key: KN, val: b => b.knee3, pos: b => b.tilt < 45 ? 'Встань прямо' : '', start: 'Встань прямо',
-      v: b => part(b.thigh, .82, .2), min: .6, bad: (b, z) => b.tilt < 38 ? 'Не заваливай спину вперёд' : z && b.heel - z.heel > .2 ? 'Не отрывай пятки' : '', low: 'Ниже, бёдра до параллели', top: 'Выпрямляйся полностью' },
+    /* отжимание можно снимать сбоку или спереди. Глубину меряем двумя способами сразу: угол в локте и насколько опустились плечи */
+    push: { side: 1, need: [SH, EL, WR], key: EL, val: b => b.elbow, start: 'Прими упор лёжа, руки прямые',
+      pos: b => (b.front ? b.tilt3 < 58 : b.tilt < 42) && b.high > .4 * Math.max(b.front ? Math.abs(b.P[SH].x - b.P[SH + 1].x) : 0, .5 * b.T) ? '' : 'Прими упор лёжа',
+      v: (b, z) => { const e = Math.min(1.4, b.front ? part(b.elbow, 137, 103) : part(b.elbow, 148, 102)); return z ? (e + Math.min(1.4, part(b.high / z.high, .95, .66))) / 2 : e; }, back: (b, z) => EX.push.v(b, z) - .1,
+      min: .35, bad: b => (b.front ? b.tilt3 > 66 : b.tilt > 50) ? 'Прими упор лёжа' : !b.front && b.ok(HP) && b.ok(KN) ? flat(b, 146) : '', low: 'Ниже, локти до прямого угла', top: 'Выпрямляй руки полностью' },
+    squat: { need: [SH, HP, KN], key: KN, val: b => b.knee3, pos: b => b.tilt < 45 ? 'Встань прямо' : '', start: 'Встань прямо',
+      v: b => part(b.thigh, .82, .2), min: .6, bad: (b, z) => b.tilt < 38 ? 'Не заваливай спину вперёд' : z && b.ok(HE) && b.ok(TO) && b.heel - z.heel > .2 ? 'Не отрывай пятки' : '', low: 'Ниже, бёдра до параллели', top: 'Выпрямляйся полностью' },
     lunge: { need: [SH, HP, KN, AN], key: KN, val: b => Math.min(...b.knees), pos: b => b.tilt < 50 ? 'Встань прямо' : sideways(b), start: 'Встань прямо, боком к камере',
       v: b => Math.min(part(Math.min(...b.knees), 155, 105), part(Math.max(...b.knees), 155, 125), part(b.feet / b.T, .35, .75)), back: b => part(Math.min(...b.knees), 150, 105),
       min: .6, bad: b => b.tilt < 55 ? 'Держи спину ровно' : '', low: 'Ниже, оба колена до прямого угла', top: 'Выпрямляйся полностью' },
-    situp: { side: 1, need: [SH, HP, KN, AN], key: HP, val: b => b.line, pos: b => b.tilt > 35 ? 'Ляг на спину, боком к камере' : b.kneeS > 130 ? 'Согни колени' : '', start: 'Ляг на спину, согни колени',
-      v: b => part(b.tilt, 24, 66), min: .6, bad: b => b.kneeS > 135 ? 'Согни колени' : '', low: 'Поднимись до коленей', top: 'Опускайся до лопаток' },
+    situp: { side: 1, need: [SH, HP, KN], key: HP, val: b => b.line, pos: b => b.tilt > 35 ? 'Ляг на спину, боком к камере' : b.ok(AN) && b.kneeS > 130 ? 'Согни колени' : '', start: 'Ляг на спину, согни колени',
+      v: b => part(b.tilt, 24, 66), min: .6, bad: b => b.ok(AN) && b.kneeS > 135 ? 'Согни колени' : '', low: 'Поднимись до коленей', top: 'Опускайся до лопаток' },
     star: { need: [SH, WR, HP, AN], both: .4, key: SH, start: 'Встань прямо, руки вниз', pos: b => b.tilt < 60 ? 'Встань прямо' : '',
       v: b => Math.min(part(b.hands, .3, 1.15), part(b.feet / b.wide, 1.1, 1.6)), back: b => Math.max(part(b.hands, .35, 1.15), part(b.feet / b.wide, 1.2, 1.7)),
       min: .2, low: 'Шире ноги, руки над головой', top: 'Сводись полностью' },
     jump: { need: [SH, HP, KN, AN], key: KN, start: 'Встань прямо', pos: b => b.tilt < 60 ? 'Встань прямо' : '', jump: 1, low: 'Прыгай выше' },
     burpee: { side: 1, need: [SH, HP, KN], key: HP, start: 'Встань прямо, боком к камере', pos: b => b.tilt < 60 ? 'Встань прямо' : sideways(b), burpee: 1, low: 'Выйди в упор лёжа' },
-    plank: { side: 1, need: [SH, HP, KN], key: HP, val: b => b.line, start: 'Встань в планку боком к камере', hold: b => lying(b) || (b.prop < .22 ? 'Подними корпус' : '') || flat(b, 160) || (b.kneeS < 145 ? 'Выпрями ноги' : '') },
-    sideplank: { side: 1, need: [SH, HP, KN], key: HP, val: b => b.line, start: 'Встань в боковую планку', hold: b => b.tilt > 50 ? 'Встань в боковую планку' : b.prop < .22 ? 'Подними корпус' : b.line < 155 ? (b.sag > 0 ? 'Подними таз' : 'Опусти таз') : b.kneeS < 145 ? 'Выпрями ноги' : '' },
-    chair: { need: [SH, HP, KN, AN], key: KN, val: b => b.knee3, start: 'Сядь к стене, спина прижата', hold: b => b.tilt < 65 ? 'Прижми спину к стене' : b.thigh > .34 ? 'Сядь ниже' : b.thigh < -.3 ? 'Поднимись чуть выше' : '' }
+    plank: { side: 1, need: [SH, HP, KN], key: HP, val: b => b.line, start: 'Встань в планку боком к камере', hold: b => lying(b) || (b.prop < .22 ? 'Подними корпус' : '') || flat(b, 157) || (b.ok(AN) && b.kneeS < 145 ? 'Выпрями ноги' : '') },
+    sideplank: { side: 1, need: [SH, HP, KN], key: HP, val: b => b.line, start: 'Встань в боковую планку', hold: b => b.tilt > 50 ? 'Встань в боковую планку' : b.prop < .22 ? 'Подними корпус' : b.line < 155 ? (b.sag > 0 ? 'Подними таз' : 'Опусти таз') : b.ok(AN) && b.kneeS < 145 ? 'Выпрями ноги' : '' },
+    chair: { need: [SH, HP, KN], key: KN, val: b => b.knee3, start: 'Сядь к стене, спина прижата', hold: b => b.tilt < 65 ? 'Прижми спину к стене' : b.thigh > .34 ? 'Сядь ниже' : b.thigh < -.3 ? 'Поднимись чуть выше' : '' }
   };
   const COMMON = ['Встань в кадр целиком', 'Начинай', 'Держи', 'Медленнее, без рывков', 'Выпрыгни, руки вверх', 'Подход закончен', 'Ещё 1', 'Ещё 2', 'Ещё 3'];
-  const PHRASES = [...new Set([...COMMON, ...Object.values(PART).map(p => 'Не вижу ' + p + ', отойди дальше'), ...Object.values(EX).flatMap(x => [x.start, x.low, x.top]),
+  const PHRASES = [...new Set([...COMMON, ...Object.values(PART).map(p => 'Не вижу ' + p), 'Отойди на шаг назад', ...Object.values(EX).flatMap(x => [x.start, x.low, x.top]),
     'Прими упор лёжа', 'Повернись боком к камере', 'Не прогибай поясницу', 'Опусти таз', 'Подними таз', 'Подними корпус', 'Не заваливай спину вперёд', 'Не отрывай пятки', 'Держи спину ровно',
     'Ляг на спину, боком к камере', 'Согни колени', 'Встань в боковую планку', 'Выпрями ноги', 'Прижми спину к стене', 'Сядь ниже', 'Поднимись чуть выше'].filter(Boolean))];
 
@@ -109,11 +118,16 @@ window.Trainer = (() => {
       if (lm && w) {
         b = measure(lm, w, k); lost = '';
         /* если человек стоит боком, дальние рука и нога закрыты: модель их угадывает, поэтому к ним требования мягче */
-        for (const i of x.need) { const q = x.side ? [b.P[i + b.s]] : [b.P[i], b.P[i + 1]]; if (Math.max(...q.map(p => p.v)) < .5 || q.some(p => p.v < (x.both || .1) || !p.in)) { lost = 'Не вижу ' + PART[i] + ', отойди дальше'; break; } }
+        for (const i of x.need) {
+          const q = x.side && !(b.front && kind === 'push') ? [b.P[i + b.s]] : [b.P[i], b.P[i + 1]];
+          if (i === WR && !x.side && q.some(p => p.y < .04)) continue; // поднятые руки вышли за верхний край: это не ошибка
+          if (q.some(p => !p.in)) { lost = 'Отойди на шаг назад'; break; }
+          if (Math.max(...q.map(p => p.v)) < .35 || q.some(p => p.v < (x.both || .08))) { lost = 'Не вижу ' + PART[i]; break; }
+        }
       }
       const idle = (now - act) / 1000 > (goal.reps ? 45 : go ? 8 : 40);
       if (idle) return out('', '', { fail: goal.reps ? 'Слишком долго не было верных повторов.' : 'Поза прервалась.' });
-      if (lost) { if (seen && now - seen < 600) return out(null); since = 0; if (x.hold) go = go && now - seen < 8000; else mv = null; return out(lost, go ? 'bad' : '', { talk: true }); }
+      if (lost) { if (seen && now - seen < 1200) return out(null); since = 0; if (x.hold) go = go && now - seen < 8000; else mv = null; return out(lost, go ? 'bad' : '', { talk: true }); }
       seen = now;
       if (x.val) { const q = x.val(b); sm = sm == null ? q : sm + (q - sm) * .6; val = Math.round(sm); }
 
@@ -127,10 +141,10 @@ window.Trainer = (() => {
       }
 
       /* старт: занял верхнюю точку по стандарту и постоял полсекунды */
-      const no = x.pos(b), v = x.v ? x.v(b) : 0, back = x.back ? x.back(b) : v;
+      const no = x.pos(b), v = x.v ? x.v(b, z) : 0, back = x.back ? x.back(b, z) : v;
       if (!go) {
         if (no || back > .12) { since = 0; return out(no || x.start, '', { talk: true }); }
-        since = since || now; if (now - since < 500) return out(x.start);
+        since = since || now; if (now - since < 350) return out(x.start);
         go = true; act = now; z = b; floor = b.ankle; hipY = b.hp.y; return out('Начинай', 'good', { start: true, talk: true });
       }
 
@@ -242,5 +256,16 @@ window.Trainer = (() => {
     };
     requestAnimationFrame(step);
   }
-  return { load, judge, measure, draw, run, say, hush, voiceOn, EX, PHRASES, lies: k => ['push', 'situp', 'plank', 'sideplank'].includes(k) };
+  /* куда поставить телефон */
+  const place = k => k === 'push' ? 'Поставь телефон на пол перед собой или сбоку, в одном-двух шагах. Должны быть видны плечи и руки.'
+    : ['situp', 'plank', 'sideplank'].includes(k) ? 'Поставь телефон на пол сбоку, в двух шагах, лучше горизонтально. Должно быть видно тело от плеч до колен.'
+    : k === 'squat' || k === 'chair' ? 'Поставь телефон у стены, в двух шагах. Должно быть видно тело от головы до колен.'
+    : 'Поставь телефон у стены, в двух-трёх шагах. Должно быть видно всё тело.';
+  /* пока идёт упражнение: экран не гаснет и поворачивается вместе с телефоном (в APK это делает Android) */
+  const screenOn = on => {
+    try { window.Native.awake(on); } catch (e) {}
+    try { window.Native.turn(on); } catch (e) {}
+    if (!window.Native) try { if (on) screen.orientation.lock('any').catch(() => {}); else screen.orientation.unlock(); } catch (e) {}
+  };
+  return { load, judge, measure, draw, run, say, hush, voiceOn, EX, PHRASES, place, screenOn };
 })();
