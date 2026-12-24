@@ -1,0 +1,97 @@
+# Собирает на серверах GitHub два APK и сайт. Запускается сам, когда в репозитории меняются файлы.
+# Готовые файлы: страница репозитория → Releases → «Установка на телефон».
+name: APK
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'keys/**']
+  workflow_dispatch:
+concurrency: { group: apk, cancel-in-progress: false }
+permissions: { contents: write }
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      KEY_PASS: ${{ secrets.KEY_PASS }}
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.12' }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v6
+        with: { gradle-version: '8.14.9' }
+
+      - name: Страницы приложений
+        run: |
+          mkdir -p site
+          cp index.html sw.js manifest.webmanifest icon.svg config.js account.js trainer.js site/
+          cp -r disciplina site/
+
+      - name: Модель, которая находит точки на теле
+        run: |
+          P=site/pose; mkdir -p $P/wasm
+          get() { curl -fsSL --retry 5 --retry-all-errors -o "$1" "$2"; }
+          N=https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14
+          get $P/vision_bundle.mjs $N/vision_bundle.mjs
+          for f in vision_wasm_internal.js vision_wasm_internal.wasm vision_wasm_nosimd_internal.js vision_wasm_nosimd_internal.wasm; do get $P/wasm/$f $N/wasm/$f; done
+          get $P/model.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task
+          test $(stat -c %s $P/model.task) -gt 5000000
+
+      - name: Мужской голос
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q piper-tts==1.9.2
+          V=https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/ru_RU/dmitri/medium/ru_RU-dmitri-medium.onnx
+          curl -fsSL --retry 5 --retry-all-errors -o /tmp/v.onnx $V
+          curl -fsSL --retry 5 --retry-all-errors -o /tmp/v.onnx.json $V.json
+          node android/phrases.mjs > /tmp/phrases.json
+          python android/voice.py /tmp/v.onnx /tmp/phrases.json site/voice
+
+      # Ключ подписи создаётся один раз и хранится в репозитории зашифрованным паролем KEY_PASS.
+      # Потеряешь пароль или файл keys/app.enc — обновления не встанут поверх старой версии.
+      - name: Ключ подписи
+        if: env.KEY_PASS != ''
+        run: |
+          K=$RUNNER_TEMP/app.p12; mkdir -p keys
+          test ${#KEY_PASS} -ge 16 || { echo '::error::Пароль KEY_PASS слишком короткий: нужно хотя бы 16 символов'; exit 1; }
+          if [ -f keys/app.enc ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in keys/app.enc -out $K -pass env:KEY_PASS || { echo '::error::Пароль KEY_PASS не подходит к ключу keys/app.enc'; exit 1; }
+          else
+            keytool -genkeypair -storetype PKCS12 -keystore $K -alias app -keyalg RSA -keysize 3072 -validity 12000 -dname CN=apps -storepass:env KEY_PASS -keypass:env KEY_PASS
+            openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -in $K -out keys/app.enc -pass env:KEY_PASS
+            git config user.name github-actions
+            git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+            git add keys/app.enc && git commit -qm 'Ключ подписи (зашифрован)' && git push -q origin HEAD:${{ github.ref_name }}
+          fi
+          echo "KEY_FILE=$K" >> $GITHUB_ENV
+          { echo '### SHA-1 для входа через Google'; echo '```'; keytool -list -v -keystore $K -storepass:env KEY_PASS | grep SHA1; echo '```'; } >> $GITHUB_STEP_SUMMARY
+
+      - name: Сборка
+        run: gradle -p android assembleRelease --no-daemon --stacktrace
+
+      - name: Готовые файлы
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/gorizont/release/*.apk out/gorizont.apk
+          cp android/app/build/outputs/apk/akme/release/*.apk out/akme.apk
+          ls -lh out
+          gh release view apk >/dev/null 2>&1 || gh release create apk --title 'Установка на телефон' --notes 'Открой эту страницу на телефоне с Android и нажми на gorizont.apk или akme.apk.'
+          gh release upload apk out/*.apk --clobber
+          [ -n "$KEY_PASS" ] || echo '::warning::Нет секрета KEY_PASS: подпись одноразовая. Перед обновлением старую версию придётся удалить.'
+
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: site }
+
+  # Сайт для iPhone и компьютера. Включается один раз: Settings → Pages → Source → GitHub Actions
+  site:
+    needs: apk
+    runs-on: ubuntu-24.04
+    continue-on-error: true
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages }
+    steps:
+      - uses: actions/deploy-pages@v5
