@@ -1,0 +1,51 @@
+plugins { id 'com.android.application' version '8.13.0' }
+
+// постоянный ключ кладёт сборка на GitHub. Без него подпись одноразовая, и обновление поверх старой версии не встанет
+def key = System.getenv('KEY_FILE')
+
+android {
+    namespace 'app.phone'
+    compileSdk 36
+
+    defaultConfig {
+        minSdk 26
+        targetSdk 35
+        versionCode((System.getenv('BUILD_NUMBER') ?: '1') as Integer)
+        versionName '1.' + (System.getenv('BUILD_NUMBER') ?: '0')
+    }
+
+    // applicationId менять нельзя: по нему телефон узнаёт приложение при обновлении
+    flavorDimensions 'app'
+    productFlavors {
+        gorizont { dimension 'app'; applicationId 'app.gorizont.phone' }
+        akme { dimension 'app'; applicationId 'app.akme.phone' }
+    }
+
+    signingConfigs {
+        if (key) {
+            release {
+                storeFile file(key)
+                storePassword System.getenv('KEY_PASS')
+                keyAlias 'app'
+                keyPassword System.getenv('KEY_PASS')
+            }
+        }
+    }
+    buildTypes {
+        release { signingConfig key ? signingConfigs.release : signingConfigs.debug }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    // страницы, модель камеры и голос: их собирает .github/workflows/apk.yml
+    sourceSets { main { assets.srcDirs = [new File(rootDir, '../site')] } }
+    lint { checkReleaseBuilds false }
+}
+
+dependencies {
+    implementation 'androidx.credentials:credentials:1.5.0'
+    implementation 'androidx.credentials:credentials-play-services-auth:1.5.0'
+    implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
+}
