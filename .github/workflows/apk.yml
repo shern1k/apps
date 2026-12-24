@@ -12,6 +12,7 @@ permissions: { contents: write }
 jobs:
   apk:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     env:
       GH_TOKEN: ${{ github.token }}
       KEY_PASS: ${{ secrets.KEY_PASS }}
@@ -46,7 +47,8 @@ jobs:
       - name: Нарезка голоса
         if: hashFiles('android/cuts.txt') != ''
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q imageio-ffmpeg
+          mkdir -p /tmp/bin && ln -sf "$(python -c 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())')" /tmp/bin/ffmpeg && export PATH=/tmp/bin:$PATH
           grep '^part' android/cuts.txt | while read -r _ n url; do
             curl -fsSL --retry 3 -o /tmp/p$n.wav "$url"
             ffmpeg -nostdin -loglevel error -y -i /tmp/p$n.wav -af loudnorm=I=-15:TP=-1.5:LRA=7 -ar 44100 -ac 1 /tmp/n$n.wav
