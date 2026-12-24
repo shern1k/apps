@@ -171,6 +171,12 @@ button.pk{display:flex;flex-direction:column;align-items:center;gap:8px;padding:
 .cue{font:900 31px/1 var(--fat);text-transform:uppercase;min-height:2em;display:grid;place-items:center;text-align:center;color:var(--ink)}
 .cue.good{color:var(--ok)}
 .cue.bad{color:#ff8a76}
+/* телефон лежит горизонтально: камера на весь экран, подсказка и кнопка поверх */
+@media(orientation:landscape) and (max-height:560px){
+ .cam{position:fixed;inset:0;height:auto;border-radius:0;z-index:5}
+ .cam~.cue{position:fixed;left:0;right:0;top:0;z-index:6;min-height:0;padding:14px 160px 22px;background:linear-gradient(#000c,#0000)}
+ .cam~[data-a=quit]{position:fixed;left:16px;bottom:14px;z-index:6;width:auto;padding:0 24px}
+}
 
 /* награда */
 .rise{align-self:center;width:210px;height:210px;margin:2vh 0 -6px;position:relative;display:grid;place-items:center}
@@ -262,7 +268,7 @@ const EX=[
  {n:'Звезда',w:['звезда','звезды','звёзд'],reps:20,min:5,cv:'star',t:'В прыжке ноги в стороны, руки вверх, потом обратно.',f:[ST,'50,11 50,22 50,50 38,69 27,88 62,69 73,88 36,16 26,3 64,16 74,3']},
  {n:'Подъёмы корпуса',w:['подъём','подъёма','подъёмов'],reps:15,min:6,cv:'situp',t:'Ляг боком к камере, колени согнуты. Шею руками не тяни.',f:['13,84 24,86 52,88 67,68 80,90 69,69 83,90 22,74 13,78 24,75 15,79','47,46 45,58 52,88 67,68 80,90 69,69 83,90 57,56 48,47 58,58 50,49']},
  {n:'Выпады',w:['выпад','выпада','выпадов'],reps:12,min:7,cv:'lunge',t:'Встань боком к камере и меняй ноги по очереди.',f:[ST,'48,29 48,40 48,67 68,70 67,92 38,88 20,90 41,52 48,63 55,52 50,63']},
- {n:'Отжимания',w:['отжимание','отжимания','отжиманий'],reps:10,min:8,cv:'push',t:'Телефон на полу сбоку от тебя. Трудно? Отжимайся с колен.',f:[PU,'17,77 28,79 57,83 74,87 90,90 75,88 92,90 41,72 27,90 43,73 30,90']},
+ {n:'Отжимания',w:['отжимание','отжимания','отжиманий'],reps:10,min:8,cv:'push',t:'Опускайся, пока локти не согнутся до прямого угла. Трудно? Отжимайся с колен.',f:[PU,'17,77 28,79 57,83 74,87 90,90 75,88 92,90 41,72 27,90 43,73 30,90']},
  {n:'Бёрпи',w:['бёрпи','бёрпи','бёрпи'],reps:8,min:10,cv:'burpee',t:'Встань боком к камере. Присядь, выйди в упор лёжа, вернись и выпрыгни вверх.',f:[ST,PU]},
  {n:'Планка',sec:45,min:5,cv:'plank',t:'Боком к камере, опора на локти, спина прямая.',f:['17,61 28,66 56,73 74,81 90,89 75,82 92,89 28,88 13,89 30,89 15,90','17,60 28,65 56,71 74,80 90,89 75,81 92,89 28,88 13,89 30,89 15,90']},
  {n:'Боковая планка',sec:40,min:6,cv:'sideplank',t:'Опора на один локоть. На половине времени поменяй сторону.',f:['19,49 30,55 56,70 73,79 90,88 75,81 92,89 30,88 16,89 34,40 36,24','19,48 30,54 56,68 73,78 90,88 75,80 92,89 30,88 16,89 35,39 38,23']},
@@ -536,14 +542,14 @@ $('stage').addEventListener('touchend',e=>{if(skip)return;const x=e.changedTouch
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.closest('.out'))return;A[b.dataset.a](b.dataset.v,b)});
 ov.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();const b=e.target.id==='pNew'?ov.querySelector('[data-a=pkAdd]'):ov.querySelector('.pg:not(.out) .p');if(b)b.click()}});
 A.age=(f=>(v,b)=>f(v,v==='back'))(A.age);A.how=(f=>(v,b)=>f(v,v==='back'))(A.how);A.deal=(f=>()=>f(0,false))(A.deal);
-function how(){show(`<h2>Как это работает</h2><p><b>Замок.</b> Приложение открывается только после упражнения. Не доделал, значит, оно остаётся закрытым.</p><p><b>Камера.</b> Находит точки на теле: плечи, локти, таз, колени, стопы. По ним меряет углы. Отжимание засчитано, если локти согнулись до прямого угла, а тело осталось прямым. Приседание, если бёдра дошли до параллели с полом. Потом нужно полностью выпрямиться. В планке время идёт, только пока держишь позу. Видео никуда не отправляется.</p><p><b>Чего она не видит.</b> Круглую спину и колени внутрь. За этим следи сам. Может ошибаться, если темно или одежда очень широкая.</p><p><b>Вес.</b> Чугунный блин поднимается с каждым упражнением. Норма сделана, и он наверху.</p><p><b>Звания.</b> Их дают за дни с нормой, и они не сгорают. Серия дней подряд сгорает, если пропустить день.</p><p class="note">Это прототип: другие приложения на телефоне он пока не блокирует. Если что-то болит, остановись.</p>${btn('Понятно','close',null,'p')}`)}
+function how(){show(`<h2>Как это работает</h2><p><b>Замок.</b> Приложение открывается только после упражнения. Не доделал, значит, оно остаётся закрытым.</p><p><b>Камера.</b> Находит точки на теле: плечи, локти, таз, колени, стопы. По ним меряет углы. Отжимание засчитано, если локти согнулись до прямого угла, а тело осталось прямым. Приседание, если бёдра дошли до параллели с полом. Потом нужно полностью выпрямиться. В планке время идёт, только пока держишь позу. Видео никуда не отправляется.</p><p><b>Чего она не видит.</b> Круглую спину и колени внутрь, а если отжимаешься лицом к телефону, то и поясницу. За этим следи сам. Может ошибаться, если темно или одежда очень широкая.</p><p><b>Вес.</b> Чугунный блин поднимается с каждым упражнением. Норма сделана, и он наверху.</p><p><b>Звания.</b> Их дают за дни с нормой, и они не сгорают. Серия дней подряд сгорает, если пропустить день.</p><p class="note">Это прототип: другие приложения на телефоне он пока не блокирует. Если что-то болит, остановись.</p>${btn('Понятно','close',null,'p')}`)}
 
 /* упражнение */
 let SP={},cam=null,TK=0,WL=null,AC=null;
 const ring=x=>`<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><circle class="ar" id="arc" cx="60" cy="60" r="52" stroke-dasharray="327" stroke-dashoffset="327"/></svg><b id="num">${x.reps?0:x.sec}</b>`;
 function start(k){
  const x=plan(k);SP={i:SP.i,x,n:0,left:x.sec||0};
- show(`<h2>${x.n}</h2><p>${x.t}</p><div id="coach">${figSVG(x,0,1)}</div><p><b>${amount(x)}, +${x.min} мин для ${esc(APPS[SP.i].n)}.</b> Поставь телефон ${Trainer.lies(x.cv)?'на пол сбоку':'у стены'} в двух-трёх шагах и включи камеру. Встань в кадр целиком: она отметит точки на теле.</p><div class="err" id="err" role="status"></div>${btn('Включить камеру','cam',null,'p')}${btn('Другое упражнение','list')}`);
+ show(`<h2>${x.n}</h2><p>${x.t}</p><div id="coach">${figSVG(x,0,1)}</div><p><b>${amount(x)}, +${x.min} мин для ${esc(APPS[SP.i].n)}.</b> ${Trainer.place(x.cv)} Не помещаешься? Поставь телефон горизонтально.</p><div class="err" id="err" role="status"></div>${btn('Включить камеру','cam',null,'p')}${btn('Другое упражнение','list')}`);
  coach(x);
 }
 function beep(f,ms){try{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+ms/1000);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+ms/1000)}catch(e){}}
@@ -574,8 +580,7 @@ async function watch(v,tk){
  },['#ece7dc','#7fd08a','#ff5a45'])}catch(e){if(tk===TK)noTrainer()}
 }
 function noTrainer(){stopCam();show(`<h2>Тренер не загрузился</h2><p>${window.claude?'На странице Claude камера с точками не работает. Она работает в приложении на телефоне и на своём сайте.':'Для первого запуска камеры нужен интернет. Проверь его и попробуй ещё раз.'}</p>${btn('Ещё раз','again',SP.x.k,'p')}${btn('На главный экран','close')}`)}
-/* в APK экран держит включённым сам Android */
-const awake=on=>{try{window.Native.awake(on)}catch(e){}};
+const awake=Trainer.screenOn;
 function stopCam(){TK++;awake(false);if(cam)cam.getTracks().forEach(t=>t.stop());cam=null;Trainer.hush();try{WL&&WL.release()}catch(e){}WL=null}
 function fail(why){
  stopCam();const x=SP.x;beep(160,500);
