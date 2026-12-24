@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- тот же замок с горой, что в icon.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="768" android:viewportHeight="768">
+    <group android:translateX="208" android:translateY="200" android:scaleX="5.5" android:scaleY="5.5">
+        <path android:pathData="M19,30V20a13,13 0,0 1,26 0v10" android:strokeColor="#12323c" android:strokeWidth="6.5" android:strokeLineCap="round" />
+        <path android:pathData="M26.5,20a5.5,5.5 0,1 1,11 0a5.5,5.5 0,1 1,-11 0z" android:fillColor="#f0552b" />
+        <path android:pathData="M19,27h26a10,10 0,0 1,10 10v13a10,10 0,0 1,-10 10h-26a10,10 0,0 1,-10 -10v-13a10,10 0,0 1,10 -10z" android:fillColor="#12323c" />
+        <path android:pathData="M14,55L27,37l5,6.5l5,-5.5l13,17z" android:fillColor="#ffffff" />
+        <path android:pathData="M27,37l5,6.5l1.5,11.5H29c2,-5 -3,-9 -2,-18z" android:fillColor="#a9c3c9" />
+    </group>
+</vector>
