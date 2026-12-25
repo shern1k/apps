@@ -1,9 +1,8 @@
-/* ВХОД: общий для «Горизонта» и «Акме». Паролей нет: либо окно Google, либо код из письма.
+/* ВХОД: общий для «Горизонта» и «Акме». Паролей нет: либо окно Google, Яндекса или VK, либо код из письма.
    Сервером служит скрипт pochta/Code.gs, адреса берутся из config.js */
 window.Account = (() => {
   const C = window.CONFIG || {}, SITE = (location.protocol === 'https:' || location.hostname === 'localhost') && !window.claude;
   const on = SITE && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(C.MAIL_URL || '');
-  const gid = SITE && /^[\w-]+\.apps\.googleusercontent\.com$/.test(C.GOOGLE_ID || '') ? C.GOOGLE_ID : '';
   const NET = 'Нет связи. Проверь интернет и попробуй ещё раз.';
   const rnd = () => [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
 
@@ -20,34 +19,70 @@ window.Account = (() => {
     return r.ok ? r : { error: r.state === 'old' ? 'Код устарел. Попроси новый.' : 'Код не подходит. Проверь цифры.' };
   }
 
-  const lib = () => new Promise((ok, no) => { if (window.google && window.google.accounts) return ok(); const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = ok; s.onerror = no; document.head.append(s); });
-  const read = t => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+  /* СПОСОБЫ ВХОДА. Своё окно есть у Google, Яндекса и VK, и только когда в config.js вписан их номер. У остальных код на почту */
+  const svg = h => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="flex:none">${h}</svg>`;
+  const dot = (c, t) => svg(`<circle cx="12" cy="12" r="12" fill="${c}"/><text x="12" y="17" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="14" fill="#fff">${t}</text>`);
+  const BACK = C.SITE_URL + 'auth.html';
+  const WAYS = {
+    google: {
+      n: 'Google', id: /^[\w-]+\.apps\.googleusercontent\.com$/.test(C.GOOGLE_ID || '') && C.GOOGLE_ID,
+      i: svg('<circle cx="12" cy="12" r="12" fill="#fff"/><g transform="translate(4.500 4.500) scale(.625)"><path fill="#4285f4" d="M22.560 12.250c0-.780-.070-1.530-.200-2.250H12v4.260h5.920a5.060 5.060 0 0 1-2.200 3.320v2.770h3.570c2.080-1.920 3.270-4.740 3.270-8.100z"/><path fill="#34a853" d="M12 23c2.970 0 5.460-.980 7.280-2.660l-3.570-2.770c-.980.660-2.230 1.060-3.710 1.060-2.860 0-5.290-1.930-6.160-4.530H2.180v2.840A11 11 0 0 0 12 23z"/><path fill="#fbbc05" d="M5.840 14.090a6.600 6.600 0 0 1 0-4.180V7.070H2.180a11 11 0 0 0 0 9.860z"/><path fill="#ea4335" d="M12 5.380c1.620 0 3.060.560 4.210 1.640l3.150-3.150A11 11 0 0 0 2.180 7.070l3.660 2.840C6.710 7.310 9.140 5.380 12 5.380z"/></g>'),
+      url: g => ['https://accounts.google.com/o/oauth2/v2/auth', { response_type: 'id_token', scope: 'openid email', prompt: 'select_account', nonce: g.nonce }]
+    },
+    apple: {
+      n: 'Apple',
+      i: svg('<circle cx="12" cy="12" r="12" fill="#000"/><path fill="#fff" transform="translate(5.400 4.600) scale(.550)" d="M12.152 6.896c-.948 0-2.415-1.078-3.960-1.040-2.040.027-3.910 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.090 1.013 1.454 2.208 3.090 3.792 3.039 1.520-.065 2.090-.987 3.935-.987 1.831 0 2.350.987 3.960.948 1.637-.026 2.676-1.480 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.220-4.857-.026-3.040 2.480-4.494 2.597-4.559-1.429-2.090-3.623-2.324-4.390-2.376-2-.156-3.675 1.090-4.610 1.090zM15.530 3.830c.843-1.012 1.400-2.427 1.245-3.830-1.207.052-2.662.805-3.532 1.818-.780.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/>')
+    },
+    yandex: {
+      n: 'Яндекс', i: dot('#fc3f1d', 'Я'), id: /^[0-9a-f]{32}$/.test(C.YANDEX_ID || '') && C.YANDEX_ID,
+      url: () => ['https://oauth.yandex.ru/authorize', { response_type: 'token', scope: 'login:email', force_confirm: 'yes' }]
+    },
+    vk: {
+      n: 'VK', i: dot('#0077ff', 'VK').replace('font-size="14"', 'font-size="11"').replace('y="17"', 'y="16"'), id: /^\d{5,12}$/.test(C.VK_ID || '') && C.VK_ID, only: true,
+      url: g => ['https://id.vk.ru/authorize', { response_type: 'code', scope: 'email', code_challenge: g.sum, code_challenge_method: 'S256' }]
+    },
+    mailru: { n: 'Mail.ru', i: dot('#005ff9', '@') },
+    mail: { n: 'другую почту', i: dot('#5b6d75', '@') }
+  };
+  const own = k => on && !!WAYS[k].id;
+  /* готовые кнопки: [ключ, html]. VK показываем только со своим окном (по почте его не узнать) и только с 14 лет */
+  const ways = grown => Object.keys(WAYS).filter(k => !WAYS[k].only || (grown && own(k))).map(k => [k, `<span style="display:inline-flex;align-items:center;gap:12px;width:12.5em;text-align:left">${WAYS[k].i}<span>Через ${WAYS[k].n}</span></span>`]);
 
-  /* рисует в box кнопку Google. ok({email, pass, name, known, data}), no(текст) */
-  async function google(app, box, ok, no) {
-    const FAIL = 'Google сейчас не открывается. Проверь интернет или войди по коду из письма.';
-    let nonce = rnd();
-    const got = async token => {
-      try {
-        if (!on) return ok({ email: read(token).email });
-        const r = await post(app, { act: 'google', token, nonce }); r.ok ? ok(r) : no('Google не подтвердил вход. Попробуй ещё раз.');
-      } catch (e) { no(NET); }
+  /* рисует в box кнопку «Продолжить через …». ok({email, pass, name, known, data}), no(текст).
+     Ответ приходит через страницу auth.html: в APK приложение открывает браузер телефона, на сайте всплывает окно */
+  let stop = () => {};
+  function enter(app, k, box, ok, no) {
+    stop();
+    const w = WAYS[k], b = document.createElement('button'); let g = null;
+    const fresh = async () => {
+      const nonce = rnd(), key = rnd() + rnd(), h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)));
+      g = { nonce, key, state: `${app}-${window.Native ? 'n' : 'w'}-${nonce}`, sum: btoa(String.fromCharCode(...h)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '') };
+      b.disabled = false;
     };
-    /* внутри APK вход открывается в браузере телефона, а страница google.html возвращает ответ в приложение */
-    if (window.Native) {
-      window.nativeGoogle = t => t ? got(t) : no('Аккаунт не выбран. Попробуй ещё раз или вернись назад и войди по коду из письма.');
-      const b = document.createElement('button'); b.type = 'button'; b.className = box.dataset.c || 'btn'; b.textContent = 'Выбрать аккаунт Google';
-      b.onclick = () => {
-        nonce = rnd();
-        window.Native.google('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: gid, redirect_uri: C.SITE_URL + 'google.html', response_type: 'id_token', scope: 'openid email', prompt: 'select_account', state: app, nonce }));
-      };
-      return box.append(b);
-    }
-    try {
-      await lib(); if (!box.isConnected) return;
-      window.google.accounts.id.initialize({ client_id: gid, nonce, callback: r => got(r.credential) });
-      window.google.accounts.id.renderButton(box, { theme: 'filled_blue', size: 'large', shape: 'pill', locale: 'ru', width: 300 });
-    } catch (e) { no(FAIL); }
+    const got = async q => {
+      const p = new URLSearchParams(String(q || '')), my = g;
+      if (!box.isConnected || !my || p.get('state') !== my.state) return; /* ответ не на наш вопрос */
+      g = null; b.disabled = true;
+      const token = p.get('id_token') || p.get('access_token') || p.get('code');
+      if (!token) { no('Вход отменён. Попробуй ещё раз или выбери код на почту.'); return fresh(); }
+      try {
+        const r = await post(app, { act: k, token, nonce: my.nonce, key: my.key, state: my.state, device: p.get('device_id') || '' });
+        if (r.ok) return ok(r);
+        no({ code: 'С этой почтой уже есть аккаунт. Войди в него по коду из письма.', nomail: w.n + ' не передал почту. Войди по коду из письма.' }[r.state] || w.n + ' не подтвердил вход. Попробуй ещё раз.');
+      } catch (e) { no(NET); }
+      fresh();
+    };
+    b.type = 'button'; b.className = box.dataset.c || 'btn'; b.disabled = true; b.textContent = 'Продолжить через ' + w.n;
+    b.onclick = () => {
+      const [u, q] = w.url(g), url = u + '?' + new URLSearchParams({ client_id: w.id, redirect_uri: BACK, state: g.state, ...q });
+      if (window.Native) return window.Native.enter(url);
+      if (!window.open(url, 'enter', 'popup,width=480,height=680')) no('Браузер не дал открыть окно. Разреши всплывающие окна или выбери код на почту.');
+    };
+    box.append(b); fresh();
+    if (window.Native) { window.nativeEnter = got; stop = () => { window.nativeEnter = null; }; return; }
+    const ch = new BroadcastChannel('enter'), msg = e => { if (e.origin === location.origin && typeof e.data === 'string') got(e.data); };
+    ch.onmessage = e => got(e.data); addEventListener('message', msg);
+    stop = () => { ch.close(); removeEventListener('message', msg); };
   }
 
   /* прогресс в аккаунте. get() даёт {email, key, data} или null, out() вызывается, если в аккаунт вошли на другом телефоне.
@@ -72,5 +107,5 @@ window.Account = (() => {
     document.addEventListener('visibilitychange', () => { if (document.hidden && t) push(); });
     return { push, touch: () => { if (on && !t) t = setTimeout(push, 15000); } };
   }
-  return { on, google: gid ? google : null, post, code, check, keeper, rnd };
+  return { on, own, ways, enter, post, code, check, keeper, rnd };
 })();

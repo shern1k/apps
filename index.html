@@ -1170,7 +1170,7 @@ function welcome(){
 function chooseMode(){
  R={};$('screen').dataset.mode='family';
  show(`${LOCK}<h3 class="c" style="font-size:46px;letter-spacing:-.03em">Горизонт</h3><p class="c">Сначала уроки, потом телефон.</p>
- <button class="btn ver" data-a="vFamily"><b>Начать</b>Ребёнок учится и открывает приложения. Родитель видит успехи.</button>${mails()?'<button class="btn ghost" data-a="login">Войти в аккаунт</button>':''}${SITE&&!INSTALLED?'<button class="btn ghost" data-a="inst">Установить на телефон</button>':''}`,true);
+ <button class="btn ver" data-a="vFamily"><b>Регистрация</b>Ребёнок учится и открывает приложения. Родитель видит успехи.</button>${mails()?'<button class="btn ghost" data-a="login">Войти</button>':''}${SITE&&!INSTALLED?'<button class="btn ghost" data-a="inst">Установить на телефон</button>':''}`,true);
 }
 /* смена версии из профиля */
 function switchMode(){
@@ -1207,26 +1207,22 @@ function rAgeOk(){
  regMethod();
 }
 /* вход в аккаунт, который уже есть */
-function login(){
- R={mode:'family',login:true,email:R.email};if(!Account.google)return regMail('mail');
- show(`<h3>Вход в аккаунт</h3><p>Прогресс вернётся на этот телефон.</p>
- <button class="btn" data-a="mGoogle">Войти через Google</button>
- <button class="btn ghost" data-a="mMail">Код на почту</button>
- <button class="btn ghost" data-a="hi">Назад</button>`);
-}
+function login(){R={mode:'family',login:true};regMethod()}
+/* один список способов и для регистрации, и для входа */
 function regMethod(){
- if(R.login)return Account.google?login():welcome();
- show(`<h3>${R.link?'Какая у вас почта?':'Как будешь входить?'}</h3>${steps(2)}
- <button class="btn" data-a="mGoogle">Google-почта</button>
- <button class="btn ghost" data-a="mApple">Почта Apple (iPhone)</button>
- <button class="btn ghost" data-a="mMail">Другая почта</button>
+ show(`<h3>${R.login?'Вход в аккаунт':'Регистрация'}</h3>${steps(2)}
+ <p>${R.login?'Выбери то, через что регистрировался твой аккаунт. Прогресс вернётся на этот телефон.':R.link?'Выберите, как будете входить.':'Выбери, как будешь входить.'}</p>
+ ${Account.ways(grown()).map(([k,h])=>`<button class="btn ghost" data-a="way" data-w="${k}">${h}</button>`).join('')}
  ${R.age<13?'<p class="note">Тебе меньше 13 лет, поэтому попроси родителя помочь с почтой.</p>':''}
- <button class="btn ghost" data-a="regStart">Назад</button>`);
+ <button class="btn ghost" data-a="${R.login?'hi':'regStart'}">Назад</button>`);
 }
 const MAIL={
- google:{h:'Вход через Google-почту',l:'Адрес Gmail',ph:'name@gmail.com',re:/^[a-z0-9](\.?[a-z0-9]){4,29}(\+[^\s@]*)?@(gmail|googlemail)\.com$/i,e:'Это не похоже на Google-почту. Адрес должен заканчиваться на @gmail.com'},
- apple:{h:'Вход через почту Apple',l:'Почта твоего Apple ID',ph:'name@icloud.com',e:'Похоже, в адресе ошибка. Пример: name@icloud.com'},
- mail:{h:'Твоя почта',l:'Электронная почта',ph:'name@mail.ru',e:'Похоже, в адресе ошибка. Пример: name@mail.ru'}
+ vk:{h:'через VK'},
+ yandex:{h:'через Яндекс',l:'Адрес на Яндексе',ph:'name@yandex.ru',re:/^[^\s@]+@(ya\.ru|narod\.ru|yandex\.[a-z.]{2,6})$/i,e:'Адрес должен заканчиваться на @yandex.ru или @ya.ru. Проверь, нет ли опечатки.'},
+ mailru:{h:'через Mail.ru',l:'Адрес на Mail.ru',ph:'name@mail.ru',re:/^[^\s@]+@(mail|inbox|list|bk|internet)\.ru$/i,e:'Адрес должен заканчиваться на @mail.ru, @bk.ru, @inbox.ru или @list.ru. Проверь, нет ли опечатки.'},
+ google:{h:'через Google',l:'Адрес Gmail',ph:'name@gmail.com',re:/^[a-z0-9](\.?[a-z0-9]){4,29}(\+[^\s@]*)?@(gmail|googlemail)\.com$/i,e:'Это не похоже на Google-почту. Адрес должен заканчиваться на @gmail.com'},
+ apple:{h:'через Apple',l:'Почта Apple ID',ph:'name@icloud.com',e:'Похоже, в адресе ошибка. Пример: name@icloud.com'},
+ mail:{h:'по почте',l:'Электронная почта',ph:'name@mail.ru',e:'Похоже, в адресе ошибка. Пример: name@mail.ru'}
 };
 /* Вход и письма включаются в config.js. Пока там пусто, приложение никуда не отправляет ни адреса, ни письма. */
 const MAIL_AGE=14;
@@ -1289,8 +1285,8 @@ async function exit(b){
 }
 function regMail(k){
  R.method=k;const m=MAIL[k];
- if(k==='google'&&Account.google&&grown())return regGoogle();
- show(`<h3>${R.login?'Вход по почте':m.h}</h3>${steps(2)}
+ if(Account.own(k)&&grown())return regGoogle();
+ show(`<h3>${R.login?'Вход':'Регистрация'} ${m.h}</h3>${steps(2)}
  <label class="f">${m.l}<input id="rMail" type="email" inputmode="email" maxlength="80" autocomplete="off" autocapitalize="none" placeholder="${m.ph}" value="${esc(R.email||'')}"></label>
  ${newsBox()}
  <p class="note">${mailNote()}</p>
@@ -1341,13 +1337,13 @@ function ret(){
  restore(R.got);R={};if(!S.apps.length)return pickApps('first');const n=streak();
  show(`${LOCK}<h3 class="c">С возвращением, ${esc(S.child.name)}</h3><p class="c">${n?`Серия на месте: ${n} ${daysW(n)} подряд.`:'Прогресс на месте. Серию можно начать сегодня.'}</p><button class="btn" data-a="close">Продолжить</button>`);
 }
-/* настоящее окно Google: включается, когда в config.js заполнен GOOGLE_ID */
+/* окно Google, Яндекса или VK: включается, когда в config.js вписан номер */
 function regGoogle(){
- show(`<h3>${MAIL.google.h}</h3>${steps(2)}${newsBox()}<div id="gbtn" style="min-height:44px"></div>
+ show(`<h3>${R.login?'Вход':'Регистрация'} ${MAIL[R.method].h}</h3>${steps(2)}${newsBox()}<div id="gbtn" style="min-height:44px"></div>
  <div class="err" id="rErr" role="status"></div><button class="btn ghost" data-a="regMethod">Назад</button>`);
  const box=$('gbtn'),say=t=>{if(box.isConnected)$('rErr').textContent=t};
- Account.google('time',box,r=>{
-  if(!box.isConnected)return;if(!r.email)return say('Google не передал почту. Попробуй ещё раз.');
+ Account.enter('time',R.method,box,r=>{
+  if(!box.isConnected)return;
   if(mailBusy(r.email))return say('С этой почтой уже есть аккаунт на этом устройстве.');
   readNews();R.email=r.email;entered(r);
  },say);
@@ -1492,7 +1488,7 @@ function pinOk(){
  if($('pPin').value!==PIN)return $('rErr').textContent='Неверный PIN.';
  S.role='parent';save();parentView();
 }
-const VIA={google:'Google-почта',apple:'Почта Apple',mail:'Почта'};
+const VIA={yandex:'Яндекс',vk:'VK',mailru:'Mail.ru',google:'Google',apple:'Apple',mail:'Почта'};
 const bars=()=>{const s=Object.entries(S.bySubj).sort((a,b)=>b[1]-a[1]);return s.map(([k,v])=>`<div class="br"><span>${esc(k)}</span><i style="width:${v/s[0][1]*100}%"></i><b>${v}</b></div>`).join('')};
 /* профиль: карточка переворачивается, на обороте код для родителя */
 function drawProfile(){
@@ -1793,7 +1789,7 @@ ov.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.datas
  if(a==='close')hide();else if(a==='study')study(i);else if(a==='simple')simple(i);else if(a==='sport')sport(i);
  else if(a==='ans')answer(+b.dataset.k);else if(a==='next')nextQ();else if(a==='why')why(b.textContent);
  else if(a==='hi')welcome();else if(a==='regStart')regStart();else if(a==='rAgeOk')rAgeOk();else if(a==='regMethod')regMethod();
- else if(a==='mGoogle')regMail('google');else if(a==='mApple')regMail('apple');else if(a==='mMail')regMail('mail');
+ else if(a==='way')regMail(b.dataset.w);
  else if(a==='exGo'){SP={i};exercise(+b.dataset.k)}
  else if(a==='rMailOk')rMailOk();else if(a==='sendCode')sendCode();else if(a==='codeOk')codeOk();else if(a==='regUser')regUser();else if(a==='rUserOk')rUserOk();else if(a==='regRole')regRole();else if(a==='regAsChild')regAsChild();else if(a==='regAsParent')regAsParent();
  else if(a==='regApps'){R.grade=+$('rGrade').value;pickApps('reg')}

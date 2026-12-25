@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Вход в приложение</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#e6f1ee;color:#14232b;font:18px/1.5 system-ui,sans-serif}
+main{max-width:360px;padding:24px;text-align:center}
+h1{font-size:26px;line-height:1.2;margin:0 0 12px}
+p{margin:0 0 24px}
+a{display:block;padding:16px 24px;border-radius:28px;background:#1f5c4a;color:#fff;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<main><h1 id="h">Вход в приложение</h1><p id="p">Эта страница нужна только для входа через Google, Яндекс и VK.</p><a id="a" hidden>Вернуться в приложение</a></main>
+<script>
+/* Сюда Google, Яндекс и VK возвращают человека после входа. Страница передаёт ответ в приложение и ничего не хранит */
+(() => {
+  const $ = i => document.getElementById(i), all = new URLSearchParams(location.search.slice(1) + '&' + location.hash.slice(1));
+  history.replaceState(null, '', location.pathname);
+  const s = /^(time|disc)-(n|w)-[0-9a-f]{32}$/.exec(all.get('state') || ''); if (!s) return;
+  const out = new URLSearchParams(); for (const k of ['state', 'id_token', 'access_token', 'code', 'device_id']) if (all.get(k)) out.set(k, all.get(k));
+  const ok = out.has('id_token') || out.has('access_token') || out.has('code');
+  $('h').textContent = ok ? 'Почти готово' : 'Вход отменён';
+  if (s[2] === 'w') {
+    $('p').textContent = 'Можно закрыть это окно и вернуться в приложение.';
+    new BroadcastChannel('enter').postMessage(out.toString());
+    try { if (window.opener) window.opener.postMessage(out.toString(), location.origin); } catch (e) {}
+    setTimeout(() => window.close(), 300);
+    return;
+  }
+  const app = s[1] === 'time' ? 'app.gorizont.phone' : 'app.akme.phone', to = 'intent://enter?' + out + '#Intent;scheme=' + app + ';package=' + app + ';end';
+  $('p').textContent = ok ? 'Нажми кнопку, если приложение не открылось само.' : 'Вернись в приложение и попробуй ещё раз.';
+  $('a').href = to; $('a').hidden = false;
+  if (ok) location.href = to;
+})();
+</script>
+</body>
+</html>
