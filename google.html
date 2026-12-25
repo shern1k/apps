@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Вход через Google</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#e6f1ee;color:#14232b;font:18px/1.5 system-ui,sans-serif}
+main{max-width:360px;padding:24px;text-align:center}
+h1{font-size:26px;line-height:1.2;margin:0 0 12px}
+p{margin:0 0 24px}
+a{display:block;padding:16px 24px;border-radius:28px;background:#1f5c4a;color:#fff;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<main><h1 id="h">Вход через Google</h1><p id="p">Эта страница нужна только для входа в приложение.</p><a id="a" hidden>Вернуться в приложение</a></main>
+<script>
+/* Сюда Google возвращает человека после выбора аккаунта. Страница передаёт ответ в приложение на телефоне и ничего не хранит */
+(() => {
+  const $ = i => document.getElementById(i), q = new URLSearchParams(location.hash.slice(1)), s = q.get('state');
+  history.replaceState(null, '', location.pathname);
+  const app = s === 'time' ? 'app.gorizont.phone' : s === 'disc' ? 'app.akme.phone' : '';
+  if (!app) return;
+  const t = /^[\w-]+\.[\w-]+\.[\w-]+$/.test(q.get('id_token') || '') ? q.get('id_token') : '';
+  const to = 'intent://google?t=' + t + '#Intent;scheme=' + app + ';package=' + app + ';end';
+  $('h').textContent = t ? 'Почти готово' : 'Аккаунт не выбран';
+  $('p').textContent = t ? 'Нажми кнопку, если приложение не открылось само.' : 'Вернись в приложение и попробуй ещё раз.';
+  $('a').href = to; $('a').hidden = false;
+  if (t) location.href = to;
+})();
+</script>
+</body>
+</html>

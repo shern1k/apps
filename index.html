@@ -1086,7 +1086,8 @@ if(S.sport===undefined)S.sport=true;
 if(!S.bySubj)S.bySubj={};
 if(S.day!==today())Object.assign(S,fresh());
 let PIN='';try{PIN=localStorage.getItem(PKEY)||''}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let keep=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(keep)keep.touch()};
 window.claude?.hot?.snapshot?.(()=>({S}));
 /* приложения, которые человек дописал сам: вместо значка первая буква */
 const ownApp=n=>({n,c:['#5b8f8a','#b9825a','#7a8fb0','#a87f97'][APPS.length%4],t:`<b>${esc([...n][0].toUpperCase())}</b>`});
@@ -1161,6 +1162,7 @@ function welcome(){
  show(`<h3>Кто сейчас пользуется?</h3>
  ${S.child?`<button class="btn" data-a="asChild">${self()?'Это я':'Ученик'}: ${esc(S.child.name)}</button>`:''}
  ${S.parent?`<button class="btn ghost" data-a="asParent">Родитель: ${esc(S.parent.name)}</button>`:self()?'':`<button class="btn ghost" data-a="regStart">Зарегистрировать родителя</button>`}
+ ${!S.parent&&mails()&&canMail(S.child)&&S.child.sent?'<button class="btn ghost" data-a="exit">Выйти из аккаунта</button>':''}
  ${S.parent?'':'<button class="btn ghost" data-a="reset">Удалить аккаунт</button>'}
  ${S.role?'<button class="btn ghost" data-a="back">Отмена</button>':''}`);
 }
@@ -1168,7 +1170,7 @@ function welcome(){
 function chooseMode(){
  R={};$('screen').dataset.mode='family';
  show(`${LOCK}<h3 class="c" style="font-size:46px;letter-spacing:-.03em">Горизонт</h3><p class="c">Сначала уроки, потом телефон.</p>
- <button class="btn ver" data-a="vFamily"><b>Начать</b>Ребёнок учится и открывает приложения. Родитель видит успехи.</button>${SITE&&!INSTALLED?'<button class="btn ghost" data-a="inst">Установить на телефон</button>':''}`,true);
+ <button class="btn ver" data-a="vFamily"><b>Начать</b>Ребёнок учится и открывает приложения. Родитель видит успехи.</button>${mails()?'<button class="btn ghost" data-a="login">Войти в аккаунт</button>':''}${SITE&&!INSTALLED?'<button class="btn ghost" data-a="inst">Установить на телефон</button>':''}`,true);
 }
 /* смена версии из профиля */
 function switchMode(){
@@ -1184,7 +1186,7 @@ function modeGo(){
  hide();
 }
 /* регистрация по шагам: возраст → способ входа → юзернейм → ученик или родитель. У ученика ещё класс и приложения для лимита */
-const steps=n=>`<div class="stp" aria-label="Шаг ${n} из 4">${[1,2,3,4].map(k=>`<i class="${k<n?'done':k===n?'on':''}"></i>`).join('')}</div><p class="note">Шаг ${n} из 4</p>`;
+const steps=n=>R.login?'':`<div class="stp" aria-label="Шаг ${n} из 4">${[1,2,3,4].map(k=>`<i class="${k<n?'done':k===n?'on':''}"></i>`).join('')}</div><p class="note">Шаг ${n} из 4</p>`;
 const LOCK=`<div class="sol big">${solid('lock','#12323c','#3f6f7a')}</div>`;
 const codeHTML=c=>`<div class="code" aria-label="Код ${esc(c)}">${[...c].map((x,k)=>`<span style="animation-delay:${200+k*90}ms">${esc(x)}</span>`).join('')}</div>`;
 function regStart(mode){
@@ -1199,9 +1201,21 @@ function rAgeOk(){
  const age=+$('rAge').value;
  if(R.link&&!(age>=18&&age<100))return $('rErr').textContent='Родителю должно быть 18 лет или больше.';
  if(!age||age<5||age>99)return $('rErr').textContent='Напиши свой возраст цифрами.';
- R.age=age;regMethod();
+ R.age=age;
+ /* почту уже подтвердили при входе, а аккаунта не нашлось: второй раз не спрашиваем */
+ if(R.pass&&R.skip){if(grown())return regUser();delete R.pass;delete R.email;delete R.skip}
+ regMethod();
+}
+/* вход в аккаунт, который уже есть */
+function login(){
+ R={mode:'family',login:true,email:R.email};if(!Account.google)return regMail('mail');
+ show(`<h3>Вход в аккаунт</h3><p>Прогресс вернётся на этот телефон.</p>
+ <button class="btn" data-a="mGoogle">Войти через Google</button>
+ <button class="btn ghost" data-a="mMail">Код на почту</button>
+ <button class="btn ghost" data-a="hi">Назад</button>`);
 }
 function regMethod(){
+ if(R.login)return Account.google?login():welcome();
  show(`<h3>${R.link?'Какая у вас почта?':'Как будешь входить?'}</h3>${steps(2)}
  <button class="btn" data-a="mGoogle">Google-почта</button>
  <button class="btn ghost" data-a="mApple">Почта Apple (iPhone)</button>
@@ -1219,8 +1233,10 @@ const MAIL_AGE=14;
 const mails=()=>Account.on;
 const canMail=p=>!!p&&!!p.email&&p.age>=MAIL_AGE;
 const NEWS='Новости и советы, не чаще раза в неделю.';
-const newsBox=()=>R.age>=MAIL_AGE?`<label class="tg"><input type="checkbox" id="rNews"${R.news?' checked':''}><div><b>Хочу получать письма</b><span>${NEWS} Отключить можно в любой момент.</span></div></label>`:'';
-const mailNote=()=>(R.link?'Пароль от почты здесь не нужен, никому его не вводите. ':'Пароль от почты здесь не нужен, никому его не вводи. ')+(mails()&&R.age>=MAIL_AGE?'На этот адрес придёт письмо с кодом.':'Адрес хранится только на этом устройстве и пока не проверяется.'+(R.age>=MAIL_AGE?' Письма начнут приходить, когда у приложения появится свой сайт.':''));
+/* письмо с кодом уходит с 14 лет. При входе возраст не спрашиваем: аккаунт с почтой есть только у тех, кто его уже указал */
+const grown=()=>!!R.login||R.age>=MAIL_AGE;
+const newsBox=()=>!R.login&&R.age>=MAIL_AGE?`<label class="tg"><input type="checkbox" id="rNews"${R.news?' checked':''}><div><b>Хочу получать письма</b><span>${NEWS} Отключить можно в любой момент.</span></div></label>`:'';
+const mailNote=()=>(R.link?'Пароль от почты здесь не нужен, никому его не вводите. ':'Пароль от почты здесь не нужен, никому его не вводи. ')+(R.login?'На этот адрес придёт письмо с кодом. Вход по почте работает с 14 лет.':mails()&&R.age>=MAIL_AGE?'На этот адрес придёт письмо с кодом. В аккаунте хранятся почта, юзернейм и прогресс.':'Адрес хранится только на этом устройстве и пока не проверяется.'+(R.age>=MAIL_AGE?' Письма начнут приходить, когда у приложения появится свой сайт.':''));
 const readNews=()=>{const n=$('rNews');if(n)R.news=n.checked};
 function newsText(p){
  const v=p===S.parent;
@@ -1241,7 +1257,7 @@ async function syncMail(){
  try{
   for(const who of ['child','parent'])for(let n=0;n<4;n++){
    const p=S[who],want='n'+(p&&p.news?1:0);if(!canMail(p)||p.sent===want)break;
-   if(!p.key){p.key=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');save()}
+   if(!p.key){p.key=Account.rnd();save()}
    const r=await mailPost({role:who,name:p.name,email:p.email,news:want==='n1',key:p.key,pass:p.pass});
    if(!r.ok)break;delete p.pass;p.sent=want;p.mail=r.state;save();newsDraw();
   }
@@ -1251,10 +1267,30 @@ async function syncMail(){
 /* аккаунт удалили: просим почту забыть адрес */
 const mailForget=()=>{if(mails())for(const p of [S.child,S.parent])if(p&&p.sent)mailPost({del:true,email:p.email,key:p.key}).catch(()=>{})};
 addEventListener('online',()=>syncMail());
+/* прогресс ученика в аккаунте: что сохраняем и как возвращаем при входе. PIN и почта родителя туда не попадают */
+const KEEP=['mode','goal','days','promise','apps','custom','hard','total','grade','level','subject','topic','study','simple','sport','limit','day','earned','correct','unlocks','pauses','reps','pts','hardOk','tasks','bySubj','open'];
+keep=Account.keeper('time',()=>{const c=S.child;return canMail(c)&&c.sent&&!c.out?{email:c.email,key:c.key,data:{...Object.fromEntries(KEEP.map(k=>[k,S[k]])),code:c.code}}:null},()=>{if(S.child){S.child.out=1;save()}});
+const blankS=()=>({mode:'',goal:1,days:{},promise:'',child:null,parent:null,role:null,asked:0,study:true,simple:true,sport:true,limit:0,hard:false,total:0,apps:[],custom:[],...fresh()});
+function restore(r){
+ let d={};try{d=JSON.parse(r.data||'{}')||{}}catch(e){}
+ S={...S,...blankS()};KEEP.forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});if(S.day!==today())Object.assign(S,fresh());
+ if(!REWARD[S.level])S.level='5';if(!S.mode)S.mode='family';
+ APPS.length=BASE;S.custom.forEach(n=>APPS.push(ownApp(n)));S.apps=S.apps.filter(i=>APPS[i]);
+ S.role='child';S.child={name:r.name,age:MAIL_AGE,method:R.method,email:r.email,news:!!r.news,pass:r.pass,code:d.code||genCode()};
+ built=shown=null;save();setMode();syncForm();syncMail();
+}
+const saved=()=>!mails()||!canMail(S.child)||!S.child.sent?'':`<p class="note">${S.child.out?'В этот аккаунт вошли на другом телефоне. Прогресс отсюда больше не сохраняется.':'Прогресс сохраняется в аккаунте.'}</p>`;
+/* выход: сначала сохраняем прогресс, потом убираем аккаунт с телефона */
+async function exit(b){
+ if(b.disabled)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Точно выйти? Нажми ещё раз';return}
+ b.disabled=true;b.textContent='Сохраняю прогресс…';const ok=S.child.out||await keep.push();if(!S.child)return;
+ if(!ok&&!S.child.out){b.disabled=false;b.textContent='Нет связи, прогресс не сохранён. Нажми ещё раз';return}
+ wipe();
+}
 function regMail(k){
  R.method=k;const m=MAIL[k];
- if(k==='google'&&Account.google&&R.age>=MAIL_AGE)return regGoogle();
- show(`<h3>${m.h}</h3>${steps(2)}
+ if(k==='google'&&Account.google&&grown())return regGoogle();
+ show(`<h3>${R.login?'Вход по почте':m.h}</h3>${steps(2)}
  <label class="f">${m.l}<input id="rMail" type="email" inputmode="email" maxlength="80" autocomplete="off" autocapitalize="none" placeholder="${m.ph}" value="${esc(R.email||'')}"></label>
  ${newsBox()}
  <p class="note">${mailNote()}</p>
@@ -1266,7 +1302,7 @@ function rMailOk(){
  const m=$('rMail').value.trim(),k=MAIL[R.method];readNews();
  if(!(k.re||/^[^\s@]+@[^\s@]+\.[^\s@]+$/).test(m))return $('rErr').textContent=k.e;
  if(mailBusy(m))return $('rErr').textContent='С этой почтой уже есть аккаунт на этом устройстве.';
- R.email=m;delete R.pass;mails()&&R.age>=MAIL_AGE?sendCode():regUser();
+ R.email=m;delete R.pass;mails()&&grown()?sendCode():regUser();
 }
 /* код из письма: так мы знаем, что почта настоящая, а пароль не нужен */
 async function sendCode(){
@@ -1287,8 +1323,24 @@ async function codeOk(){
  if(r.error)return $('rErr').textContent=r.error;
  entered(r);
 }
-/* почта подтверждена. Если аккаунт уже был, подставляем прежний юзернейм */
-function entered(r){R.pass=r.pass;if(r.name)R.name=r.name;regUser()}
+/* почта подтверждена. Аккаунт уже есть: входим в него. Нет: продолжаем регистрацию.
+   Если ученик на телефоне уже есть, сейчас регистрируется родитель, и чужой аккаунт ученика ему не подходит */
+function entered(r){
+ const other='<button class="btn ghost" data-a="regMethod">Другая почта</button>',adult=R.link||!!S.child;
+ R.pass=r.pass;R.got=r;
+ if(r.known&&adult&&r.role!=='parent')return show(`<h3>Нужна другая почта</h3><p>С этой почтой зарегистрирован ученик ${esc(r.name)}. У родителя должна быть своя.</p>${other}`);
+ if(r.known&&adult){R.name=r.name;return regUser()}
+ if(r.known&&r.role==='parent')return show(`<h3>Это аккаунт родителя</h3><p>На этом телефоне сначала нужен ученик. Пусть он войдёт или зарегистрируется, а потом нажмёт «Добавить родителя» в «Профиле».</p>${other}<button class="btn ghost" data-a="hi">На первый экран</button>`);
+ if(r.known&&R.login)return ret();
+ if(r.known)return show(`<h3>Аккаунт уже есть</h3><p>С этой почтой зарегистрирован ${esc(r.name)}. Войди, и прогресс вернётся.</p><button class="btn" data-a="ret">Войти</button>${other}`);
+ if(R.login)return show(`<h3>Такого аккаунта нет</h3><p>С почтой ${esc(R.email)} ещё никто не регистрировался. Почта уже подтверждена, осталось пара шагов.</p><button class="btn" data-a="regFresh">Зарегистрироваться</button>${other}`);
+ regUser();
+}
+function regFresh(){const k={email:R.email,pass:R.pass,method:R.method,skip:1};regStart('family');Object.assign(R,k)}
+function ret(){
+ restore(R.got);R={};if(!S.apps.length)return pickApps('first');const n=streak();
+ show(`${LOCK}<h3 class="c">С возвращением, ${esc(S.child.name)}</h3><p class="c">${n?`Серия на месте: ${n} ${daysW(n)} подряд.`:'Прогресс на месте. Серию можно начать сегодня.'}</p><button class="btn" data-a="close">Продолжить</button>`);
+}
 /* настоящее окно Google: включается, когда в config.js заполнен GOOGLE_ID */
 function regGoogle(){
  show(`<h3>${MAIL.google.h}</h3>${steps(2)}${newsBox()}<div id="gbtn" style="min-height:44px"></div>
@@ -1305,11 +1357,12 @@ function regUser(){
  show(`<h3>${R.link?'Придумайте':'Придумай'} юзернейм</h3>${steps(3)}
  <label class="f">Юзернейм<input id="rUser" maxlength="20" autocomplete="off" autocapitalize="none" placeholder="например, sasha_2012" value="${esc(hint)}"></label>
  <p class="note">От 3 до 20 символов: латинские буквы, цифры, точка и нижнее подчёркивание.</p>
+ ${R.skip?newsBox():''}
  <div class="err" id="rErr" role="status"></div>
  <button class="btn" data-a="rUserOk">Дальше</button><button class="btn ghost" data-a="regMethod">Назад</button>`);
 }
 function rUserOk(){
- const u=$('rUser').value.trim().replace(/^@/,'').toLowerCase();
+ readNews();const u=$('rUser').value.trim().replace(/^@/,'').toLowerCase();
  if(!/^[a-z0-9_.]{3,20}$/.test(u))return $('rErr').textContent='Только латинские буквы, цифры, точка и _, от 3 до 20 символов.';
  if((S.child&&S.child.name==='@'+u)||(S.parent&&S.parent.name==='@'+u))return $('rErr').textContent='Этот юзернейм уже занят.';
  R.name='@'+u;R.mode==='self'?pickApps('reg'):regRole();
@@ -1451,7 +1504,7 @@ function drawProfile(){
  <span class="bk">${me?`Обещание себе<b style="font-size:20px;letter-spacing:0">${esc(S.promise)||'Пока не написано'}</b>Норма: ${S.goal} ${plural(S.goal,'упражнение','упражнения','упражнений')} в день`:`Код для родителя<b>${esc(c.code)}</b>Родитель вводит его при регистрации`}</span></span></button>
  <div class="kpis"><div><b>${S.pts}</b>очков сегодня</div><div><b>${S.total}</b>очков всего</div></div>
  ${me?'':`<div><h3 style="margin:0 0 10px;font-size:18px">Верные ответы сегодня</h3>${bars()||'<p>Пока нет. Начни во вкладке «Учёба», и здесь появятся предметы.</p>'}</div>`}
- ${newsRow('child')}
+ ${saved()}${newsRow('child')}
  <button class="btn ghost" type="button" id="dealBtn">Норма на день и обещание</button>
  <button class="btn ghost" type="button" id="appsBtn">Приложения в лимите: ${S.apps.length}</button>
  <button class="btn ghost" type="button" id="howBtn">Как это работает</button>
@@ -1482,8 +1535,11 @@ function parentView(){
 }
 function resetAll(b){
  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Точно удалить? Нажмите ещё раз';return}
- mailForget();
- S={...S,mode:'',goal:1,days:{},promise:'',child:null,parent:null,role:null,asked:0,study:true,simple:true,sport:true,limit:0,hard:false,total:0,apps:[],custom:[],...fresh()};PIN='';APPS.length=BASE;
+ mailForget();wipe();
+}
+/* вышли или удалили: на телефоне ничего не остаётся */
+function wipe(){
+ S={...S,...blankS()};PIN='';APPS.length=BASE;
  try{localStorage.removeItem(PKEY)}catch(e){}
  save();setMode();welcome();
 }
@@ -1745,6 +1801,7 @@ ov.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.datas
  else if(a==='regParent')regParent();else if(a==='asChild')asChild();else if(a==='asParent')asParent();
  else if(a==='pinOk')pinOk();else if(a==='reset')resetAll(b);else if(a==='back'){ov.hidden=true;S.role==='parent'?parentView():hide()}
  else if(a==='parYes')parYes();else if(a==='askPar')askParent();else if(a==='parNo'){S.asked=1;save();hide()}else if(a==='pstat'){S.role='parent';save();parentView()}
+ else if(a==='login')login();else if(a==='ret')ret();else if(a==='regFresh')regFresh();else if(a==='exit')exit(b);
  else if(a==='inst')install();else if(a==='vFamily')regStart('family');else if(a==='vSelf')regStart('self');else if(a==='selfOk')selfOk();else if(a==='regAppsBack')pickApps('reg');else if(a==='modeGo')modeGo();
  else if(a==='choose')choose(i);else if(a==='giveup')fail('Ты остановился раньше.');
  else if(a==='ex')exercise(+b.dataset.k);else if(a==='cam')camOn();else if(a==='plgo')plankGo(b)};
@@ -1929,7 +1986,7 @@ window.goBack=()=>{
 /* часы и таймеры */
 /* приложение может быть открыто сутками: в полночь счёт начинается заново */
 setInterval(()=>{if(S.day!==today()){Object.assign(S,fresh());save()}if(ov.hidden)drawApps()},1000);
-syncForm();setMode();syncMail();
+syncForm();setMode();syncMail();keep.touch();
 if(!S.role||!S.child)welcome();else if(S.role==='parent'&&S.parent)parentView();else if(!S.apps.length)pickApps('first');else if(needAsk())askParent();
 }
 </script>
