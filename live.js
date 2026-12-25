@@ -76,8 +76,10 @@ gl_FragColor=vec4(c,1.);}`
       seen++; if (dt > 45) slow++;
       if (seen >= 45) { if (slow > 22) all.forEach(s => s.less()); seen = slow = 0; }
     }
-    if (Math.abs(K.x - lx) + Math.abs(K.y - ly) > .012) {
-      lx = K.x; ly = K.y;
+    /* предметы покачиваются сами, даже когда телефон лежит на столе */
+    const ax = K.x + Math.sin(t / 1100) * .5, ay = K.y + Math.cos(t / 1500) * .4;
+    if (Math.abs(ax - lx) + Math.abs(ay - ly) > .012) {
+      lx = ax; ly = ay;
       document.querySelectorAll('[data-tilt]').forEach(e => { if (e.offsetParent) { e.style.setProperty('--tx', lx.toFixed(3)); e.style.setProperty('--ty', ly.toFixed(3)); } });
     }
   }
@@ -113,8 +115,8 @@ gl_FragColor=vec4(c,1.);}`
         if (Math.abs(cv.width - w) > 1 || Math.abs(cv.height - h) > 1) { cv.width = w; cv.height = h; }
         gl.viewport(0, 0, cv.width, cv.height);
         gl.uniform1f(U.T, t % 3000); gl.uniform1f(U.I, img.naturalWidth / img.naturalHeight); gl.uniform1f(U.B, now.b); gl.uniform1f(U.S, now.s);
-        gl.uniform2f(U.R, cv.width, cv.height); gl.uniform3f(U.C, now.x, now.y, now.z);
-        gl.uniform2f(U.K, K.x + Math.sin(t * .31) * .22, K.y + Math.sin(t * .23) * .16);
+        gl.uniform2f(U.R, cv.width, cv.height); gl.uniform3f(U.C, now.x, now.y, now.z * (1.025 + Math.sin(t * .37) * .025));
+        gl.uniform2f(U.K, K.x + Math.sin(t * .45) * .5, K.y + Math.sin(t * .33) * .35);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         return true;
       }

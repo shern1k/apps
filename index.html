@@ -322,6 +322,22 @@ option{background:#fff;color:#10131a}
 .app .ic{transform:perspective(260px) rotateX(calc(var(--ty,0)*-16deg)) rotateY(calc(var(--tx,0)*20deg));box-shadow:inset 0 1.5px 0 #ffffff59,0 1px 0 color-mix(in srgb,var(--c),#000 30%),0 2px 0 color-mix(in srgb,var(--c),#000 32%),0 3px 0 color-mix(in srgb,var(--c),#000 34%),0 4px 0 color-mix(in srgb,var(--c),#000 38%),0 14px 14px -8px #10262d99}
 .app:active .ic{box-shadow:inset 0 1.5px 0 #ffffff59,0 1px 0 color-mix(in srgb,var(--c),#000 35%)}
 @media(prefers-reduced-motion:no-preference){.shot img{animation:pan 16s ease-in-out infinite alternate}}
+/* список складывается в 3D у края экрана и раскрывается, когда его листают */
+@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
+ :is(#exs,#exo){perspective:700px}
+ :is(#exs,#exo)>.ex{transform-origin:50% 0;animation:foldIn linear both,foldOut linear both;animation-timeline:view(),view();animation-range:cover 0% cover 26%,cover 86% cover 100%}
+}}
+@keyframes foldIn{from{rotate:x -62deg;scale:.86;opacity:.15}}
+@keyframes foldOut{to{rotate:x 48deg;scale:.9;opacity:.2}}
+@keyframes flipUp{from{opacity:0;transform:perspective(600px) rotateX(-88deg) translateZ(-40px)}}
+@keyframes spinY{from{transform:perspective(200px) rotateY(-360deg)}}
+/* число серии: объёмное, поворачивается */
+.hero b{transform-origin:0 60%;width:max-content;transform:perspective(480px) rotateY(calc(var(--tx,0)*20deg)) rotateX(calc(var(--ty,0)*-14deg));text-shadow:calc(var(--tx,0)*-1px) 1px 0 #5f8085,calc(var(--tx,0)*-2px) 2px 0 #5f8085,calc(var(--tx,0)*-3px) 3px 0 #587a80,calc(var(--tx,0)*-4px) 4px 0 #52747a,calc(var(--tx,0)*-5px) 5px 0 #4c6e74}
+@media(prefers-reduced-motion:no-preference){
+ .kpis>div{animation:flipUp .5s .12s var(--turn) both;transform-origin:50% 100%}
+ .kpis>div:nth-child(2){animation-delay:.2s}.kpis>div:nth-child(3){animation-delay:.28s}.kpis>div:nth-child(4){animation-delay:.36s}
+ .tabs [aria-current=page] svg{animation:spinY .6s var(--turn)}
+}
 @keyframes pan{from{transform:scale(1.02) translate(-1.5%,1%)}to{transform:scale(1.14) translate(1.5%,-1.5%)}}
 
 /* низкие экраны: всё помещается без прокрутки */
@@ -333,11 +349,11 @@ option{background:#fff;color:#10131a}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 @media(prefers-reduced-motion:no-preference){
  /* старый экран сразу гаснет, новый доворачивается на его место. Всё заканчивается за треть секунды, в конце поворота нет, текст чёткий */
- .pg.fwd{animation:cubeR .26s .08s var(--turn) backwards}
- .pg.back{animation:cubeL .26s .08s var(--turn) backwards}
+ .pg.fwd{animation:cubeR .46s var(--turn) backwards}
+ .pg.back{animation:cubeL .46s var(--turn) backwards}
  .gh .pg *{animation:none}
- .gh .pg.fwd{animation:cubeRo .1s linear forwards}
- .gh .pg.back{animation:cubeLo .1s linear forwards}
+ .gh .pg.fwd{animation:cubeRo .46s var(--turn) forwards}
+ .gh .pg.back{animation:cubeLo .46s var(--turn) forwards}
  .ov.opening{animation:fade .2s ease-out}
  .ov.closing{animation:fall .2s ease-in forwards}
  :where(.pg.up)>*{animation:rise .34s var(--turn) both}
@@ -358,10 +374,12 @@ option{background:#fff;color:#10131a}
 @keyframes hit{40%{transform:scale(1.14)}}
 @keyframes nod{40%{transform:scale(1.03)}}
 @keyframes fade{from{opacity:0}}
-@keyframes cubeR{0%{transform:translateX(46%) rotateY(38deg);opacity:0}45%{opacity:1}100%{transform:none}}
-@keyframes cubeL{0%{transform:translateX(-46%) rotateY(-38deg);opacity:0}45%{opacity:1}100%{transform:none}}
-@keyframes cubeRo{to{transform:translateX(-22%) rotateY(-24deg);opacity:0}}
-@keyframes cubeLo{to{transform:translateX(22%) rotateY(24deg);opacity:0}}
+/* настоящий куб: обе грани стоят под прямым углом и поворачиваются вместе */
+.ov,.gh{--hw:min(240px,50vw)}
+@keyframes cubeR{from{transform:translateZ(calc(var(--hw)*-1)) rotateY(90deg) translateZ(var(--hw))}to{transform:translateZ(calc(var(--hw)*-1)) rotateY(0) translateZ(var(--hw))}}
+@keyframes cubeL{from{transform:translateZ(calc(var(--hw)*-1)) rotateY(-90deg) translateZ(var(--hw))}to{transform:translateZ(calc(var(--hw)*-1)) rotateY(0) translateZ(var(--hw))}}
+@keyframes cubeRo{from{transform:translateZ(calc(var(--hw)*-1)) rotateY(0) translateZ(var(--hw))}70%{opacity:1}to{transform:translateZ(calc(var(--hw)*-1)) rotateY(-90deg) translateZ(var(--hw));opacity:0}}
+@keyframes cubeLo{from{transform:translateZ(calc(var(--hw)*-1)) rotateY(0) translateZ(var(--hw))}70%{opacity:1}to{transform:translateZ(calc(var(--hw)*-1)) rotateY(90deg) translateZ(var(--hw));opacity:0}}
 @keyframes fall{to{transform:translateY(36px);opacity:0}}
 @keyframes rise{from{opacity:0;transform:perspective(800px) translate3d(0,34px,-160px) rotateX(-32deg)}}
 @keyframes sway{0%,100%{transform:rotateX(-14deg) rotateY(-34deg)}50%{transform:rotateX(-8deg) rotateY(34deg)}}
@@ -386,7 +404,7 @@ option{background:#fff;color:#10131a}
 <div class="bar"><h1>Горизонт</h1><span id="hello"></span></div>
 <div class="stage" id="stage">
 <div class="face" id="home">
-<button class="hero" type="button" id="hero"><b id="streak">0</b><span id="streakL">дней подряд</span><span class="say" id="say"></span></button>
+<button class="hero" type="button" id="hero" data-tilt><b id="streak">0</b><span id="streakL">дней подряд</span><span class="say" id="say"></span></button>
 <div class="panel">
 <div><div class="norm"><span id="normT"></span><span id="earnedT"></span></div><div class="bits" id="bits"></div></div>
 <div class="apps" id="apps" data-tilt></div>
@@ -1726,14 +1744,15 @@ function goTab(n,fast){
  b.hidden=false;b.scrollTop=0;
  if(fast||calm())return settle();
  a.inert=true;b.inert=false;$('stage').classList.add('turn');
+ const hw=a.offsetWidth/2,side=g=>`translateZ(${-hw}px) rotateY(${g}deg) translateZ(${hw}px)`,tm={duration:460,easing:'cubic-bezier(.25,.75,.35,1)',fill:'both'};
  turns=[
-  a.animate([{transform:'none',opacity:1},{transform:`translateX(${-d*22}%) rotateY(${-d*24}deg)`,opacity:0}],{duration:100,fill:'both'}),
-  b.animate([{transform:`translateX(${d*46}%) rotateY(${d*38}deg)`,opacity:0},{opacity:1,offset:.45},{transform:'none',opacity:1}],{duration:260,delay:80,easing:'cubic-bezier(.25,.75,.35,1)',fill:'both'})
+  a.animate([{transform:side(0),opacity:1},{opacity:1,offset:.7},{transform:side(-d*90),opacity:0}],tm),
+  b.animate([{transform:side(d*90)},{transform:side(0)}],tm)
  ];
  turns[0].onfinish=()=>{a.hidden=true};turns[1].onfinish=settle;
  /* капля стекла перетекает к выбранной вкладке */
  D.animate([{transform:`translateX(${was*100}%)`},{transform:`translateX(${(was+n)/2*100}%) scale(${1+Math.abs(n-was)*.28},.78)`,offset:.45},{transform:`translateX(${n*100}%)`}],{duration:320,easing:'cubic-bezier(.25,.75,.35,1)'});
- turnT=setTimeout(settle,420);
+ turnT=setTimeout(settle,560);
 }
 $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)goTab(+b.dataset.t)};
 /* смахивание пальцем тоже переключает вкладки */
@@ -1808,17 +1827,19 @@ $('apps').onclick=e=>{const b=e.target.closest('.app');if(!b)return;const i=+b.d
 const ov=$('ov');
 let bt;
 /* экраны: поворот куба вправо, «Назад» — влево, первый встаёт снизу. Старый экран уходит копией в #gh */
+/* вкладка откидывается назад, когда поверх встаёт экран, и поднимается обратно, когда он закрыт */
+const lean=away=>{const s=document.querySelector('.stage'),k=[{transform:'perspective(900px)',opacity:1},{transform:'perspective(900px) translate3d(0,-7%,-320px) rotateX(38deg)',opacity:0}];s.getAnimations().forEach(a=>a.id==='lean'&&a.cancel());if(!calm())s.animate(away?k:k.reverse(),{id:'lean',duration:away?300:420,easing:'cubic-bezier(.25,.75,.35,1)'})};
 let DIR='fwd',closeT,ghT;
 const gh=$('gh');
 function show(h,first){
  $('screen').classList.toggle('first',!!first);
  clearTimeout(closeT);clearTimeout(ghT);ov.classList.remove('closing','opening');gh.hidden=true;gh.textContent='';
  const dir=ov.hidden?'up':DIR,old=ov.firstElementChild;DIR='fwd';
- if(dir==='up'){void ov.offsetWidth;ov.classList.add('opening')}
+ if(dir==='up'){void ov.offsetWidth;ov.classList.add('opening');if(!first)lean(true)}
  else if(old&&!calm()){
   const c=old.cloneNode(true);c.className='pg '+dir;c.style.top=parseFloat(getComputedStyle(ov).paddingTop)-ov.scrollTop+'px';
   c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
-  const out=()=>{if(c.isConnected){gh.hidden=true;gh.textContent=''}};c.onanimationend=out;gh.append(c);gh.hidden=false;ghT=setTimeout(out,200);
+  const out=()=>{if(c.isConnected){gh.hidden=true;gh.textContent=''}};c.onanimationend=out;gh.append(c);gh.hidden=false;ghT=setTimeout(out,520);
  }
  ov.innerHTML=`<div class="pg ${dir}">${h}</div>`;ov.hidden=false;ov.scrollTop=0;
  $('hello').textContent=S.role==='parent'&&S.parent?'Родитель: '+S.parent.name:S.child?'Привет, '+S.child.name:'';
@@ -1837,7 +1858,7 @@ function hide(){
  if(!S.apps.length)return pickApps('first');
  if(faces[TAB].id==='prof')drawProfile();else if(faces[TAB].id==='path')faces[TAB].innerHTML=pathHTML('h2');
  if(ov.hidden)return drawApps();
- ov.classList.remove('opening');ov.classList.add('closing');look();
+ ov.classList.remove('opening');ov.classList.add('closing');look();lean(false);
  if(faces[TAB].id==='home')pop([$('hero'),...document.querySelector('.panel').children]);
  closeT=setTimeout(()=>{ov.hidden=true;ov.classList.remove('closing');look();drawApps()},calm()?0:190);
 }
