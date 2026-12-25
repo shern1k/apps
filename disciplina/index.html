@@ -426,7 +426,7 @@ addEventListener('online',()=>syncMail());
 const st=n=>R.login?'':`<div class="st" role="img" aria-label="Шаг ${n} из 5">${[1,2,3,4,5].map(k=>`<i class="${k<=n?'on':''}${k===n?' cur':''}"></i>`).join('')}</div>`;
 function intro(){
  R={};app.dataset.p=0;lift(.06);
- show(`<h2 class="name" aria-label="Акме">${[...'Акме'].map(x=>`<i aria-hidden="true">${x}</i>`).join('')}</h2><p>Дисциплина сильнее настроения.<br>Докажи это себе сегодня.</p>${btn('Начать','age',null,'p end')}${mails()?btn('Войти в аккаунт','login'):''}${instBtn()}<p class="note">Упражнение перед камерой открывает TikTok, YouTube и игры на несколько минут.</p>`,false,true);
+ show(`<h2 class="name" aria-label="Акме">${[...'Акме'].map(x=>`<i aria-hidden="true">${x}</i>`).join('')}</h2><p>Дисциплина сильнее настроения.<br>Докажи это себе сегодня.</p>${btn('Регистрация','age',null,'p end')}${mails()?btn('Войти','login'):''}${instBtn()}<p class="note">Упражнение перед камерой открывает TikTok, YouTube и игры на несколько минут.</p>`,false,true);
  if(!calm())ov.querySelectorAll('.name i').forEach((x,i)=>x.animate([{opacity:0,transform:'scale(1.9)'},{opacity:1,transform:'none'}],{duration:190,delay:120+i*110,easing:'cubic-bezier(.6,0,.9,.6)',fill:'backwards'}));
 }
 const A={
@@ -436,16 +436,17 @@ const A={
   /* почту уже подтвердили при входе, а аккаунта не нашлось: второй раз не спрашиваем */
   if(R.pass&&R.skip){if(grown())return A.user();delete R.pass;delete R.mail;delete R.skip}A.how()},
  /* вход в аккаунт, который уже есть */
- login(v,b){R={login:1,mail:R.mail};if(!Account.google)return A.mail('mail',b);show(`<h2>Вход в аккаунт</h2><p>Прогресс вернётся на этот телефон.</p>${btn('Войти через Google','mail','google','p')}${btn('Код на почту','mail','mail')}${btn('Назад','intro')}`,b===true)},
+ login(){R={login:1};A.how()},
  fresh(){R={mail:R.mail,pass:R.pass,via:R.via,skip:1};A.age()},
- how(v,b){if(R.login)return Account.google?A.login(0,true):intro();show(`<h2>Как будешь входить?</h2>${st(2)}${btn('Google-почта','mail','google','p')}${btn('Почта Apple','mail','apple')}${btn('Другая почта','mail','mail')}${R.age<13?'<p class="note">Тебе меньше 13 лет, поэтому попроси родителя помочь с почтой.</p>':''}${btn('Назад','age','back')}`,b)},
- mail(k){R.via=k;if(k==='google'&&Account.google&&grown())return A.goog();const m=MAIL[k];show(`<h2>${R.login?'Вход по почте':m[0]}</h2>${st(2)}<label class="f">Адрес<input id="rMail" type="email" inputmode="email" maxlength="80" autocomplete="off" autocapitalize="none" placeholder="${m[1]}" value="${esc(R.mail||'')}"></label>${newsBox()}<p class="note">${mailNote()}</p><div class="err" id="err" role="status"></div>${btn('Дальше','mailOk',null,'p')}${btn('Назад','how','back')}`)},
+ /* один список способов и для регистрации, и для входа */
+ how(v,b){show(`<h2>${R.login?'Вход в аккаунт':'Регистрация'}</h2>${st(2)}<p>${R.login?'Выбери то, через что регистрировался твой аккаунт. Прогресс вернётся на этот телефон.':'Выбери, как будешь входить.'}</p>${Account.ways(grown()).map(([k,h])=>btn(h,'mail',k)).join('')}${R.age<13?'<p class="note">Тебе меньше 13 лет, поэтому попроси родителя помочь с почтой.</p>':''}${R.login?btn('Назад','intro'):btn('Назад','age','back')}`,b)},
+ mail(k){R.via=k;if(Account.own(k)&&grown())return A.goog();const m=MAIL[k];show(`<h2>${R.login?'Вход':'Регистрация'} ${m[0]}</h2>${st(2)}<label class="f">Адрес<input id="rMail" type="email" inputmode="email" maxlength="80" autocomplete="off" autocapitalize="none" placeholder="${m[1]}" value="${esc(R.mail||'')}"></label>${newsBox()}<p class="note">${mailNote()}</p><div class="err" id="err" role="status"></div>${btn('Дальше','mailOk',null,'p')}${btn('Назад','how','back')}`)},
  mailOk(_,b){const v=$('rMail').value.trim(),n=$('rNews');R.news=!!n&&n.checked;if(!MAIL[R.via][2].test(v))return oops(MAIL[R.via][3]);R.mail=v;delete R.pass;mails()&&grown()?A.code(0,b):A.user()},
- /* окно Google: включается, когда в config.js заполнен GOOGLE_ID */
+ /* окно Google, Яндекса или VK: включается, когда в config.js вписан номер */
  goog(){
-  show(`<h2>${MAIL.google[0]}</h2>${st(2)}${newsBox()}<div id="gbtn" data-c="g p" style="min-height:44px;display:grid"></div><div class="err" id="err" role="status"></div>${btn('Назад','how','back')}`);
+  show(`<h2>${R.login?'Вход':'Регистрация'} ${MAIL[R.via][0]}</h2>${st(2)}${newsBox()}<div id="gbtn" data-c="g p" style="min-height:44px;display:grid"></div><div class="err" id="err" role="status"></div>${btn('Назад','how','back')}`);
   const box=$('gbtn'),say=t=>{if(box.isConnected)oops(t)};
-  Account.google('disc',box,r=>{if(!box.isConnected)return;if(!r.email)return say('Google не передал почту. Попробуй ещё раз.');const n=$('rNews');R.news=!!n&&n.checked;R.mail=r.email;A.enter(r)},say)},
+  Account.enter('disc',R.via,box,r=>{if(!box.isConnected)return;const n=$('rNews');R.news=!!n&&n.checked;R.mail=r.email;A.enter(r)},say)},
  /* код из письма: так мы знаем, что почта настоящая, а пароль не нужен */
  async code(v,b){
   if(b.disabled)return;b.disabled=true;$('err').textContent='Отправляю код…';
@@ -496,7 +497,7 @@ const A={
  vow(){A.deal()},edit(){pickApps('edit')},help(){how()},inst(){install()},
  wipe(v,b){if(b.dataset.s){if(mails()&&S.me&&S.me.sent)mailPost({del:true,email:S.me.mail,key:S.me.key}).catch(()=>{});return clear()}b.dataset.s=1;b.textContent='Точно удалить? Нажми ещё раз'}
 };
-const MAIL={google:['Google-почта','name@gmail.com',/^[a-z0-9](\.?[a-z0-9]){4,29}(\+[^\s@]*)?@(gmail|googlemail)\.com$/i,'Адрес должен заканчиваться на @gmail.com. Проверь, нет ли опечатки.'],apple:['Почта Apple','name@icloud.com',/^[^\s@]+@[^\s@]+\.[^\s@]+$/,'Похоже, в адресе ошибка. Пример: name@icloud.com'],mail:['Твоя почта','name@mail.ru',/^[^\s@]+@[^\s@]+\.[^\s@]+$/,'Похоже, в адресе ошибка. Пример: name@mail.ru']};
+const MAIL={vk:['через VK'],yandex:['через Яндекс','name@yandex.ru',/^[^\s@]+@(ya\.ru|narod\.ru|yandex\.[a-z.]{2,6})$/i,'Адрес должен заканчиваться на @yandex.ru или @ya.ru. Проверь, нет ли опечатки.'],mailru:['через Mail.ru','name@mail.ru',/^[^\s@]+@(mail|inbox|list|bk|internet)\.ru$/i,'Адрес должен заканчиваться на @mail.ru, @bk.ru, @inbox.ru или @list.ru. Проверь, нет ли опечатки.'],google:['через Google','name@gmail.com',/^[a-z0-9](\.?[a-z0-9]){4,29}(\+[^\s@]*)?@(gmail|googlemail)\.com$/i,'Адрес должен заканчиваться на @gmail.com. Проверь, нет ли опечатки.'],apple:['через Apple','name@icloud.com',/^[^\s@]+@[^\s@]+\.[^\s@]+$/,'Похоже, в адресе ошибка. Пример: name@icloud.com'],mail:['по почте','name@mail.ru',/^[^\s@]+@[^\s@]+\.[^\s@]+$/,'Похоже, в адресе ошибка. Пример: name@mail.ru']};
 function oops(t){const e=$('err');e.textContent=t;e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');e.scrollIntoView({block:'nearest'})}
 let P={set:new Set()};
 const pk=i=>`<button type="button" class="g pk" data-a="pk" data-v="${i}" aria-pressed="${P.set.has(i)}">${icon(APPS[i],OK)}${esc(APPS[i].n)}</button>`;
