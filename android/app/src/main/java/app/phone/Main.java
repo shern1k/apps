@@ -9,7 +9,6 @@ import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.CancellationSignal;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -22,16 +21,6 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
-
-import androidx.credentials.Credential;
-import androidx.credentials.CredentialManager;
-import androidx.credentials.CredentialManagerCallback;
-import androidx.credentials.GetCredentialRequest;
-import androidx.credentials.GetCredentialResponse;
-import androidx.credentials.exceptions.GetCredentialException;
-
-import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
-import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 
 import org.json.JSONObject;
 
@@ -159,9 +148,9 @@ public class Main extends Activity {
 
     /** То, что страница вызывает через window.Native. */
     private class Bridge {
-        /** Окно выбора аккаунта Google. Ответ приходит в window.nativeGoogle: токен или пустая строка. */
+        /** Страница выбора аккаунта Google. Ответ приходит в window.nativeGoogle: токен или пустая строка. */
         @JavascriptInterface
-        public void google(String clientId) { runOnUiThread(() -> signIn(clientId)); }
+        public void google(String url) { runOnUiThread(() -> signIn(url)); }
 
         /** Экран не гаснет, пока идёт упражнение. */
         @JavascriptInterface
@@ -179,24 +168,20 @@ public class Main extends Activity {
         }
     }
 
-    private void signIn(String clientId) {
-        try {
-            GetCredentialRequest q = new GetCredentialRequest.Builder()
-                    .addCredentialOption(new GetSignInWithGoogleOption.Builder(clientId).build()).build();
-            CredentialManager.create(this).getCredentialAsync(this, q, new CancellationSignal(), this::runOnUiThread,
-                    new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
-                        @Override
-                        public void onResult(GetCredentialResponse r) {
-                            Credential c = r.getCredential();
-                            String token = "";
-                            try { token = GoogleIdTokenCredential.createFrom(c.getData()).getIdToken(); } catch (RuntimeException ignored) { }
-                            answer(token);
-                        }
+    /** Google не разрешает вход внутри приложений, поэтому открываем настоящий браузер. */
+    private void signIn(String url) {
+        if (url == null || !url.startsWith("https://accounts.google.com/")) return;
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (RuntimeException e) { answer(""); }
+    }
 
-                        @Override
-                        public void onError(GetCredentialException e) { answer(""); }
-                    });
-        } catch (RuntimeException e) { answer(""); }
+    /** Человек выбрал аккаунт, и страница google.html вернула его сюда. Токен проверяет сервер. */
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        Uri u = i.getData();
+        if (u == null || !getPackageName().equals(u.getScheme()) || !"google".equals(u.getHost())) return;
+        String t = u.getQueryParameter("t");
+        answer(t == null ? "" : t);
     }
 
     private void answer(String token) {
