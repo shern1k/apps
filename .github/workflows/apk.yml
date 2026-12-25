@@ -29,8 +29,8 @@ jobs:
       - name: Страницы приложений
         run: |
           mkdir -p site
-          cp index.html auth.html privacy.html sw.js manifest.webmanifest icon.svg config.js account.js trainer.js site/
-          cp -r disciplina site/
+          cp index.html auth.html privacy.html sw.js manifest.webmanifest icon.svg config.js account.js trainer.js live.js site/
+          cp -r disciplina img site/
 
       - name: Модель, которая находит точки на теле
         run: |
