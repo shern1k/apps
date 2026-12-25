@@ -34,16 +34,30 @@ svg{display:block}
 /* блин от штанги. Лежит на полу, поднимается за каждое упражнение, наверху загорается красным.
    Это отдельный слой: телефон только сдвигает его и не перерисовывает.
    --u это размер единицы рисунка 400 на 800, --ox и --oy его сдвиг, их считает скрипт */
-.pit{position:absolute;inset:0;overflow:hidden;background:radial-gradient(130% 62% at 78% 0,#35312b,#0d0d0c 72%)}
-.pit::after{content:'';position:absolute;inset:0;background:linear-gradient(#0d0d0c00 45%,#0d0d0c 88%)}
+.pit{position:absolute;inset:0;overflow:hidden;background:#0d0d0c}
+#gymPic,#gymPic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#gymPic::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0d0d0c99,#0d0d0c14 70%),linear-gradient(#0d0d0c66,#0d0d0c1f 35%,#0d0d0c1f 55%,#0d0d0ce6 92%)}
 #plate{position:absolute;left:0;top:0;width:calc(var(--u)*430);height:calc(var(--u)*430);transform:translate(calc(var(--ox) + var(--u)*75),calc(var(--oy) + var(--u)*(var(--y,500) - 215)));transition:transform 1.1s cubic-bezier(.5,0,.15,1)}
-#plate svg{position:absolute;inset:0;width:100%;height:100%}
-#disc{transform:rotate(var(--r,0deg));transition:transform 1.1s cubic-bezier(.5,0,.15,1)}
-.lit{opacity:0;transition:opacity .5s .7s}
-#app[data-p="1"] .lit{opacity:.4}#app[data-p="2"] .lit{opacity:1}
-.veil{position:absolute;inset:0;background:#0d0d0ceb;opacity:0;transition:opacity .25s;pointer-events:none}
+/* настоящий блин из фотографии. Толщину дают десять кругов, сложенных стопкой, поэтому он поворачивается как вещь */
+#plate{perspective:900px}
+#disc{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(calc(-30deg + var(--tx,0)*20deg)) rotateX(calc(7deg - var(--ty,0)*12deg)) rotate(var(--r,0deg));transition:transform 1.1s cubic-bezier(.5,0,.15,1)}
+#disc i{position:absolute;inset:0;border-radius:50%;background:#0b0a09}
+#disc i:nth-child(odd){background:#1d1b18}
+#disc img{position:absolute;inset:0;width:100%;height:100%;display:block}
+#disc b{position:absolute;inset:1.2%;border-radius:50%;border:calc(var(--u)*17) solid #c22a1d;mix-blend-mode:hard-light;opacity:0;transition:opacity .5s .7s}
+#app[data-p="1"] #disc b{opacity:.45}#app[data-p="2"] #disc b{opacity:.9}
+.veil{position:absolute;inset:0;background:#0d0d0cbd;opacity:0;transition:opacity .25s;pointer-events:none}
 #app:not([data-v=home]) .veil,.over .veil{opacity:1}
 #app.intro .veil{opacity:0}
+#plate{transition:transform 1.1s cubic-bezier(.5,0,.15,1),opacity .25s}
+#app:not([data-v=home]) #plate,.over:not(.intro) #plate{opacity:0}
+/* фото-окошко за стеклом */
+.shot{height:140px;flex:none;border-radius:4px;overflow:hidden;position:relative;background:#050504;transform:perspective(700px) rotateX(calc(var(--ty,0)*-8deg)) rotateY(calc(var(--tx,0)*10deg));box-shadow:0 0 0 1px #4a453b,0 5px 0 #000,0 24px 26px -14px #000}
+.shot span{position:absolute;inset:-9%;transform:translate(calc(var(--tx,0)*-14px),calc(var(--ty,0)*-9px))}
+.shot.gl span{inset:0;transform:none}
+button.g.stick{position:sticky;bottom:0;z-index:2}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.shot::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,#ffffff1f,#fff0 34%)}
 
 .bar{position:absolute;inset:0 0 auto;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(16px + var(--st)) 20px 10px;font-weight:600;font-size:14px;transition:opacity .3s}
 #hi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -54,10 +68,13 @@ svg{display:block}
 
 /* кнопки: тяжёлые плиты. Под пальцем проседают */
 .g{position:relative;border:0;font:inherit;color:var(--ink);border-radius:3px;background:var(--slab);box-shadow:inset 0 0 0 1px var(--line)}
+/* у плит есть толщина: нижняя грань уходит, когда нажимаешь */
+.g:not(.seg,.dock){box-shadow:inset 0 1px 0 #ffffff24,inset 0 0 0 1px var(--line),0 5px 0 #000000d9,0 18px 20px -12px #000}
+.g{background:#1b1a18f0}
 button.g{cursor:pointer;min-height:56px;padding:12px 18px;font-weight:600;line-height:1.25;transition:transform .12s,background .12s;flex:none}
-button.g:active{transform:translateY(3px);background:#2b2925}
-button.p{color:#fff;background:var(--hot);box-shadow:inset 0 -4px 0 #7d160e;font:900 27px/1 var(--fat);text-transform:uppercase;min-height:62px}
-button.p:active{background:#8f1b12}
+button.g:active{transform:perspective(700px) translateY(4px) rotateX(-6deg);background:#2b2925;box-shadow:inset 0 0 0 1px var(--line),0 1px 0 #000}
+button.p:not(.seg){color:#fff;background:linear-gradient(#c93022,#a92015);box-shadow:inset 0 1px 0 #ff9a8a80,0 6px 0 #5c0f09,0 22px 24px -12px #000;font:900 27px/1 var(--fat);text-transform:uppercase;min-height:62px}
+button.p:not(.seg):active{background:#8f1b12;box-shadow:0 1px 0 #5c0f09}
 :is(button,select,input):focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 
 .tabs{position:absolute;z-index:2;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 6px calc(6px + var(--sb));background:#070706;border-top:1px solid var(--line);transition:opacity .3s}
@@ -75,7 +92,7 @@ button.p:active{background:#8f1b12}
 .hero>span:not(.big,.pips){display:block}
 .hero .big{margin:-14px 0 -10px}
 .hero .un{font:900 30px/1 var(--fat);text-transform:uppercase}
-.hero .say{max-width:15em;margin-top:10px;font-weight:600;font-size:18px;line-height:1.3;overflow-wrap:anywhere}
+.hero .say{max-width:10em;text-shadow:0 1px 8px #000;margin-top:10px;font-weight:600;font-size:18px;line-height:1.3;overflow-wrap:anywhere}
 .pips{display:flex;gap:6px;margin-top:16px}
 .pips i{width:44px;height:12px;background:#4a463e;transition:background .3s}
 .pips i.on{background:var(--hi)}
@@ -88,6 +105,7 @@ button.p:active{background:#8f1b12}
 .app small{font-size:13px;font-weight:700;color:var(--ok);font-variant-numeric:tabular-nums}
 /* закрытое приложение серое, открытое снова в цвете */
 #row .app:not(.open) .ic{filter:grayscale(1) brightness(.72)}
+#row .ic{transform:perspective(260px) rotateX(calc(var(--ty,0)*-16deg)) rotateY(calc(var(--tx,0)*20deg));box-shadow:inset 0 1.5px 0 #ffffff59,0 1px 0 color-mix(in srgb,var(--c),#000 40%),0 2px 0 color-mix(in srgb,var(--c),#000 45%),0 3px 0 color-mix(in srgb,var(--c),#000 50%),0 4px 0 color-mix(in srgb,var(--c),#000 55%),0 12px 12px -6px #000}
 .ic{position:relative;width:56px;height:56px;border-radius:12px;background:var(--c);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 1px #ffffff2e;flex:none}
 .ic>svg{width:60%;height:60%;fill:currentColor}
 .ic>svg.full{width:100%;height:100%;border-radius:12px}
@@ -186,7 +204,9 @@ button.pk{display:flex;flex-direction:column;align-items:center;gap:8px;padding:
 
 @media(max-height:680px){h2{font-size:40px}.big{font-size:140px}.face,.pg{gap:11px}.ic{width:50px;height:50px}#go{min-height:68px;font-size:32px}.dock{padding-top:12px}.rise{width:160px;height:160px}.rise .big{font-size:80px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@keyframes pan{from{transform:scale(1.02) translate(-1.5%,1%)}to{transform:scale(1.14) translate(1.5%,-1.5%)}}
 @media(prefers-reduced-motion:no-preference){
+ .shot:not(.gl) img{animation:pan 16s ease-in-out infinite alternate}
  .shake{animation:shake .45s}
  .hit{animation:hit .4s var(--spring)}
  .st i.on:last-of-type,.st i.cur{animation:grow .3s .08s var(--turn) backwards}
@@ -200,22 +220,15 @@ button.pk{display:flex;flex-direction:column;align-items:center;gap:8px;padding:
 <main>
 <div id="app" data-v="home" data-p="0">
 <div class="pit" aria-hidden="true">
-<div id="plate">
-<svg viewBox="0 0 400 400"><defs><linearGradient id="gI" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#5b554b"/><stop offset=".5" stop-color="#2d2a26"/><stop offset="1" stop-color="#171614"/></linearGradient><linearGradient id="gR" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#141311"/><stop offset="1" stop-color="#2a2824"/></linearGradient></defs>
-<circle cx="200" cy="200" r="198" fill="url(#gI)"/><circle cx="200" cy="200" r="171" fill="url(#gR)"/><circle cx="200" cy="200" r="166" fill="#22201d"/><circle cx="200" cy="200" r="76" fill="#141311"/><circle cx="200" cy="200" r="72" fill="url(#gI)"/><circle cx="200" cy="200" r="31" fill="#4a453d"/><circle cx="200" cy="200" r="27" fill="#050504"/>
-<circle class="lit" cx="200" cy="200" r="184.500" fill="none" stroke="#b8261b" stroke-width="17"/></svg>
-<svg id="disc" viewBox="0 0 400 400"><path id="tA" d="M93 200a107 107 0 0 1 214 0" fill="none"/><path id="tB" d="M60 200a140 140 0 0 0 280 0" fill="none"/>
-<g fill="#5b554a" font-family="Sofia Sans Extra Condensed,Impact,Arial Narrow,sans-serif" font-weight="900" font-size="60" text-anchor="middle"><text><textPath href="#tA" startOffset="50%">АКМЕ</textPath></text><text font-size="46"><textPath href="#tB" startOffset="50%">20 КГ</textPath></text></g>
-<g fill="none" stroke="#746d61" stroke-width="2" stroke-linecap="round" opacity=".55"><path d="M70 118l22-12M78 124l9-5M322 268l-19 21M330 262l-6 8M262 62l13 9M118 322l18 6M44 250l5 17"/></g>
-<g fill="#090908" stroke="#3c3831" stroke-width="3"><rect x="44" y="184" width="66" height="30" rx="15"/><rect x="290" y="184" width="66" height="30" rx="15"/></g></svg>
-</div>
+<div id="gymPic"><img src="../img/zal.jpg" alt=""></div>
+<div id="plate"><div id="disc" data-tilt></div></div>
 </div>
 <div class="veil"></div>
 <div class="bar"><h1>Акме</h1><span id="hi"></span></div>
 <div class="stage" id="stage">
 <div class="face" id="home">
 <button class="hero" type="button" id="hero"><span class="big" id="n"></span><span class="un" id="un"></span><span class="say" id="say"></span><span class="pips" id="pips"></span></button>
-<div class="dock g"><div class="row" id="row"></div></div>
+<div class="dock g"><div class="row" id="row" data-tilt></div></div>
 <button class="g p" type="button" id="go">Начать<small id="goS"></small></button>
 </div>
 <div class="face" id="gym" hidden></div>
@@ -227,7 +240,7 @@ button.pk{display:flex;flex-direction:column;align-items:center;gap:8px;padding:
 </div>
 </main>
 <!-- общие файлы лежат папкой выше, а на странице Claude рядом -->
-<script>['config','account','trainer'].forEach(n=>document.write('<script src="'+(/claudeusercontent/.test(location.host)?'':'../')+n+'.js"><\/script>'))</script>
+<script>['config','account','trainer','live'].forEach(n=>document.write('<script src="'+(/claudeusercontent/.test(location.host)?'':'../')+n+'.js"><\/script>'))</script>
 <script>
 {
 const $=i=>document.getElementById(i),app=$('app'),ov=$('ov'),KEY='disc-v1';
@@ -320,7 +333,7 @@ function roll(el,n){
 }
 /* элементы экрана выезжают друг за другом */
 const TURN='cubic-bezier(.25,.75,.35,1)';
-const pop=els=>{if(!calm())[...els].slice(0,6).forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:280,delay:i*45,easing:TURN,fill:'backwards'}))};
+const pop=els=>{if(!calm())[...els].slice(0,6).forEach((e,i)=>e.animate([{opacity:0,transform:'perspective(800px) translate3d(0,40px,-220px) rotateX(-38deg)'},{opacity:1,transform:'none'}],{duration:340,delay:i*45,easing:TURN,fill:'backwards'}))};
 /* поворот грани. ax: Y влево-вправо, X вверх-вниз. Старая сразу гаснет, новая доворачивается и остаётся без преобразований, поэтому текст чёткий */
 const turnOut=(e,ax,d)=>e.animate([{transform:'perspective(1000px)',opacity:1},{transform:`perspective(1000px) translate${ax==='Y'?'X':'Y'}(${-d*22}%) rotate${ax}(${(ax==='Y'?-d:d)*24}deg)`,opacity:0}],{duration:100,fill:'both'});
 const turnIn=(e,ax,d)=>e.animate([{transform:`perspective(1000px) translate${ax==='Y'?'X':'Y'}(${d*40}%) rotate${ax}(${(ax==='Y'?d:-d)*36}deg)`,opacity:0},{opacity:1,offset:.45},{transform:'none',opacity:1}],{duration:260,delay:80,easing:TURN,fill:'backwards'});
@@ -338,14 +351,14 @@ function show(h,back,intro){
   if(calm()||!was)old.remove();
   else{const q=turnOut(old,'X',d);q.onfinish=q.oncancel=()=>old.remove();setTimeout(()=>old.remove(),220)}
  }
- ov.append(p);
+ ov.append(p);look();const ch=p.querySelector('.shot.gl span');if(ch&&window.Live)Live.start(ch,'chalk').set({z:1.12});
  if(was){if(!calm())turnIn(p,'X',d)}else pop(p.children);
  /* фокус на поле, а если его нет, на заголовок: кнопка в рамке выглядела бы уже выбранной */
  const f=p.querySelector('input:not([data-n])')||p.querySelector('h2,.vow');if(f){if(f.tagName!=='INPUT')f.tabIndex=-1;f.focus({preventScroll:true})}
 }
 function hide(){
  stopCam();cancelAnimationFrame(figR);if(!S.me)return intro();if(!S.apps.length)return pickApps('first');
- const p=ov.querySelector('.pg:not(.out)');app.classList.remove('over','intro');draw();
+ const p=ov.querySelector('.pg:not(.out)');app.classList.remove('over','intro');look();draw();
  if(faces[TAB].id==='home')pop(faces[TAB].children);else fill(faces[TAB]);
  if(!p||calm()){ov.hidden=true;ov.innerHTML='';return}
  p.inert=true;p.classList.add('out');p.animate([{transform:'none',opacity:1},{transform:'translateY(36px)',opacity:0}],{duration:160,easing:'ease-in',fill:'forwards'});
@@ -411,12 +424,13 @@ async function syncMail(){
 }
 /* прогресс в аккаунте: что сохраняем и как возвращаем при входе */
 const KEEP=['goal','vow','hard','days','reps','mins','ex','apps','own','day','tasks','got','open','gold'];
+const pick=s=>Object.fromEntries(KEEP.filter(k=>k!=='open').map(k=>[k,s[k]]));
 keep=Account.keeper('disc',()=>canMail()&&S.me.sent&&!S.me.out?{email:S.me.mail,key:S.me.key,data:Object.fromEntries(KEEP.map(k=>[k,S[k]]))}:null,()=>{if(S.me){S.me.out=1;save()}});
 function restore(r){
  let d={};try{d=JSON.parse(r.data||'{}')||{}}catch(e){}
  S=blank();KEEP.forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});if(S.day!==today())Object.assign(S,zero());
  APPS.length=BASE;S.own.forEach(n=>APPS.push(ownApp(n)));S.apps=S.apps.filter(i=>APPS[i]);
- S.me={name:r.name.replace(/^@/,''),age:MAIL_AGE,via:R.via,mail:r.email,news:!!r.news,pass:r.pass};
+ S.me={name:r.name.replace(/^@/,''),age:r.age||MAIL_AGE,via:R.via,mail:r.email,news:!!r.news,pass:r.pass};
  rowKey=key=null;save();draw();syncMail();
 }
 /* вышли или удалили: на телефоне ничего не остаётся */
@@ -425,21 +439,37 @@ const saved=()=>!mails()||!canMail()||!S.me.sent?'':`<p class="note">${S.me.out?
 addEventListener('online',()=>syncMail());
 const st=n=>R.login?'':`<div class="st" role="img" aria-label="Шаг ${n} из 5">${[1,2,3,4,5].map(k=>`<i class="${k<=n?'on':''}${k===n?' cur':''}"></i>`).join('')}</div>`;
 function intro(){
- R={};app.dataset.p=0;lift(.06);
- show(`<h2 class="name" aria-label="Акме">${[...'Акме'].map(x=>`<i aria-hidden="true">${x}</i>`).join('')}</h2><p>Дисциплина сильнее настроения.<br>Докажи это себе сегодня.</p>${btn('Регистрация','age',null,'p end')}${mails()?btn('Войти','login'):''}${instBtn()}<p class="note">Упражнение перед камерой открывает TikTok, YouTube и игры на несколько минут.</p>`,false,true);
+ R={};app.dataset.p=0;lift(.3);
+ show(`<h2 class="name" aria-label="Акме">${[...'Акме'].map(x=>`<i aria-hidden="true">${x}</i>`).join('')}</h2><p>Дисциплина сильнее настроения.<br>Докажи это себе сегодня.</p>${btn('Регистрация','gain',null,'p end')}${btn('Войти','login')}${instBtn()}<p class="note">Упражнение перед камерой открывает TikTok, YouTube и игры на несколько минут.</p>`,false,true);
  if(!calm())ov.querySelectorAll('.name i').forEach((x,i)=>x.animate([{opacity:0,transform:'scale(1.9)'},{opacity:1,transform:'none'}],{duration:190,delay:120+i*110,easing:'cubic-bezier(.6,0,.9,.6)',fill:'backwards'}));
 }
+/* результат до регистрации. Числа считаются из ответа, обещаний «точно будет» здесь быть не должно */
+const row=(t,x)=>`<div class="tg" style="cursor:default"><div><b>${t}</b><span>${x}</span></div></div>`;
 const A={
- age(v,b){show(`<h2>Сколько тебе лет?</h2>${st(1)}<label class="f">Возраст<input id="rAge" type="number" inputmode="numeric" min="5" max="99" autocomplete="off" value="${R.age||''}"></label><div class="err" id="err" role="status"></div>${btn('Дальше','ageOk',null,'p')}${btn('Назад','intro')}`,b)},
+ gain(v,b){show(`<h2>Сколько часов в день ты в телефоне?</h2><p>Ответь честно, это видишь только ты.</p>${[2,4,6,8].map(n=>btn(n+(n<5?' часа':' часов'),'gain2',n)).join('')}${btn('Назад','intro')}`,b)},
+ gain2(v,b){
+  const h=R.h=+v||R.h||4,d=Math.round(h*365/24);
+  show(`<div class="shot gl" data-tilt aria-hidden="true"><span><img src="../img/mel.jpg" alt=""></span></div><h2>${d} ${dw(d)} в год</h2><p>Столько уходит на телефон, если сидеть по ${h} ${h<5?'часа':'часов'}. Полные сутки, без сна.</p><p><b>Что ты можешь забрать себе:</b></p><div class="k"><div class="g"><b>15</b>дней в год, если сидеть на час меньше</div><div class="g"><b>1800</b>повторений за 90 дней: два упражнения в день по 10 раз</div></div>${row('7 дней: слово держишь','Первая полная серия. Ты доказал это себе, а не кому-то.')}${row('21 день: привычка','Тренировка стоит в твоём дне, как завтрак.')}${row('100 дней: другая форма','Ты сильнее и выносливее, чем сегодня. И телефон решает за тебя реже.')}<p class="note">Это расчёт, а не гарантия: результат зависит от тебя. Сам телефон другие приложения пока не блокирует, слово держишь ты.</p>${btn('Я готов','age',null,'p stick')}${btn('Назад','gain','back')}`,b===true||v==='back')},
+ age(v,b){show(`<h2>Сколько тебе лет?</h2>${st(1)}<label class="f">Возраст<input id="rAge" type="number" inputmode="numeric" min="5" max="99" autocomplete="off" value="${R.age||''}"></label><div class="err" id="err" role="status"></div>${btn('Дальше','ageOk',null,'p')}${R.h?btn('Назад','gain2','back'):btn('Назад','intro')}`,b)},
  intro(){intro()},
  ageOk(){const n=+$('rAge').value;if(!(n>=5&&n<=99))return oops('Напиши свой возраст цифрами.');R.age=n;
   /* почту уже подтвердили при входе, а аккаунта не нашлось: второй раз не спрашиваем */
   if(R.pass&&R.skip){if(grown())return A.user();delete R.pass;delete R.mail;delete R.skip}A.how()},
  /* вход в аккаунт, который уже есть */
- login(){R={login:1};A.how()},
+ login(){R={login:1};mails()?A.how():A.codeIn()},
+ /* код сохранения: прогресс одной строкой, работает без сервера */
+ async keepCode(){
+  const code=await Account.pack('disc',{...pick(S),name:S.me.name,age:S.me.age||MAIL_AGE});
+  show(`<h2>Сохранить прогресс</h2><p>Скопируй код и отправь его себе в сообщения или вставь в заметки. На другом телефоне нажми «Войти» и вставь его.</p><label class="f">Код сохранения<input id="kCode" data-n readonly value="${code}"></label><p class="note">В коде прогресс на эту минуту, поэтому раз в несколько дней сохраняй новый. Почты в нём нет.</p><div class="err" id="err" role="status"></div>${btn('Скопировать код','codeCopy',null,'p')}${btn('Готово','close')}`)},
+ async codeCopy(){const ok=await Account.copy($('kCode'));if($('err'))$('err').style.color=ok?'inherit':'',$('err').textContent=ok?'Скопировано. Теперь отправь код себе.':'Нажми на код и удерживай, потом выбери «Копировать».'},
+ codeIn(){show(`<h2>Вход по коду</h2><p>На старом телефоне открой вкладку «Я», нажми «Сохранить прогресс» и скопируй код.</p><label class="f">Код сохранения<input id="kIn" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="AK1-…"></label><div class="err" id="err" role="status"></div>${btn('Войти','codeInOk',null,'p')}${mails()?btn('Назад','how','back'):btn('Назад','intro')}`)},
+ async codeInOk(){
+  const f=$('kIn'),r=await Account.unpack('disc',f.value,{...pick(blank()),name:'',age:0});if(!f.isConnected||f.closest('.out'))return;
+  if(r.error)return oops(r.error);
+  R.got={name:r.name,age:r.age,email:'',data:JSON.stringify(r)};A.ret()},
  fresh(){R={mail:R.mail,pass:R.pass,via:R.via,skip:1};A.age()},
  /* один список способов и для регистрации, и для входа */
- how(v,b){show(`<h2>${R.login?'Вход в аккаунт':'Регистрация'}</h2>${st(2)}<p>${R.login?'Выбери то, через что регистрировался твой аккаунт. Прогресс вернётся на этот телефон.':'Выбери, как будешь входить.'}</p>${Account.ways(grown()).map(([k,h])=>btn(h,'mail',k)).join('')}${R.age<13?'<p class="note">Тебе меньше 13 лет, поэтому попроси родителя помочь с почтой.</p>':''}${R.login?btn('Назад','intro'):btn('Назад','age','back')}`,b)},
+ how(v,b){show(`<h2>${R.login?'Вход в аккаунт':'Регистрация'}</h2>${st(2)}<p>${R.login?'Выбери то, через что регистрировался твой аккаунт. Прогресс вернётся на этот телефон.':'Выбери, как будешь входить.'}</p>${Account.ways(grown()).map(([k,h])=>btn(h,'mail',k)).join('')}${R.login?btn('По коду сохранения','codeIn'):''}${R.age<13?'<p class="note">Тебе меньше 13 лет, поэтому попроси родителя помочь с почтой.</p>':''}${R.login?btn('Назад','intro'):btn('Назад','age','back')}`,b)},
  mail(k){R.via=k;if(Account.own(k)&&grown())return A.goog();const m=MAIL[k];show(`<h2>${R.login?'Вход':'Регистрация'} ${m[0]}</h2>${st(2)}<label class="f">Адрес<input id="rMail" type="email" inputmode="email" maxlength="80" autocomplete="off" autocapitalize="none" placeholder="${m[1]}" value="${esc(R.mail||'')}"></label>${newsBox()}<p class="note">${mailNote()}</p><div class="err" id="err" role="status"></div>${btn('Дальше','mailOk',null,'p')}${btn('Назад','how','back')}`)},
  mailOk(_,b){const v=$('rMail').value.trim(),n=$('rNews');R.news=!!n&&n.checked;if(!MAIL[R.via][2].test(v))return oops(MAIL[R.via][3]);R.mail=v;delete R.pass;mails()&&grown()?A.code(0,b):A.user()},
  /* окно Google, Яндекса или VK: включается, когда в config.js вписан номер */
@@ -516,6 +546,13 @@ function addOwn(){
 
 /* сегодня */
 let rowKey='',key='';
+/* зал на фото: вкладки это другие места в нём, дальние экраны размыты и замирают, чтобы не тратить заряд */
+$('disc').innerHTML=Array.from({length:10},(_,k)=>`<i style="transform:translateZ(calc(var(--u)*${(k-10)*3.4}))"></i>`).join('')+'<img src="../img/blin.webp" alt=""><b></b>';
+const LV=window.Live&&Live.start($('gymPic'),'gym'),CAM={home:[0,0,1.08],gym:[-.2,.16,1.9],way:[.12,-.16,1.8],me:[0,.05,2.1]};
+function look(){
+ if(!LV)return;const o=app.classList.contains('over'),i=app.classList.contains('intro'),v=app.dataset.v,far=(o&&!i)||(!o&&v!=='home'),c=CAM[o?'home':v]||CAM.home;
+ LV.set({x:c[0],y:c[1],z:c[2]+(o&&!i?.5:0),b:far?1:0,s:+app.dataset.p/2,run:!far});
+}
 function lift(p){$('plate').style.setProperty('--y',500-p*270);$('disc').style.setProperty('--r',(p-1)*215+'deg')}
 function draw(){
  if(rowKey!==S.apps.join()){rowKey=S.apps.join();$('row').innerHTML=S.apps.map(i=>`<button type="button" class="app" data-i="${i}">${icon(APPS[i],LK)}<span>${esc(APPS[i].n)}</span><small></small></button>`).join('')}
@@ -524,7 +561,7 @@ function draw(){
   const s=b.querySelector('small'),t=o?fmt(l):'';if(s.textContent!==t)s.textContent=t;b.setAttribute('aria-label',APPS[i].n+(o?', открыто':', закрыто'))});
  const n=streak(),done=!!S.days[today()],r=rank(),x=plan(chal()),k=[n,done,S.tasks,S.goal,S.vow,S.hard,r.t,S.me&&S.me.name].join('|');
  if(k===key||!S.me)return;key=k;
- app.dataset.p=done?2:S.tasks?1:0;lift(done?1:.1+.7*Math.min(1,S.tasks/S.goal));
+ app.dataset.p=done?2:S.tasks?1:0;lift(done?1:.1+.7*Math.min(1,S.tasks/S.goal));look();
  roll($('n'),n);$('un').textContent=dw(n)+' подряд';$('say').textContent=done?'Вес взят. Норма на сегодня закрыта.':phrase();
  $('pips').innerHTML=Array.from({length:S.goal},(_,j)=>`<i${done||j<S.tasks?' class="on"':''}></i>`).join('');
  $('hero').setAttribute('aria-label',`${n} ${dw(n)} подряд. Сегодня ${Math.min(S.tasks,S.goal)} из ${S.goal}. Открыть путь`);
@@ -548,9 +585,9 @@ let TAB=0,faces=[],tT=0,an=[];
 $('tabs').innerHTML='<span id="drop" aria-hidden="true"></span>'+TABS.map((t,k)=>`<button type="button" data-t="${k}"${k?'':' aria-current="page"'}>${t[2]}${t[1]}</button>`).join('');
 faces=TABS.map(t=>$(t[0]));
 function fill(f){
- if(f.id==='gym')f.innerHTML=`<h2>Тренировка</h2><p>Всего повторений: <b>${S.reps}</b></p><div class="seg g">${segs()}</div><div class="list lst">${exList()}</div>`;
+ if(f.id==='gym')f.innerHTML=`<div class="shot" data-tilt aria-hidden="true"><span><img src="../img/ganteli.jpg" alt=""></span></div><h2>Тренировка</h2><p>Всего повторений: <b>${S.reps}</b></p><div class="seg g">${segs()}</div><div class="list lst">${exList()}</div>`;
  if(f.id==='way')way(f);
- if(f.id==='me')f.innerHTML=`<h2><span class="u">@${esc(S.me.name)}</span></h2><p>${esc(S.me.mail)}</p>${saved()}${S.vow?`<p class="vow">«${esc(S.vow)}»</p>`:''}<div class="k"><div class="g"><b>${S.mins}</b>${pl(S.mins,'минута','минуты','минут')} заработано</div><div class="g"><b>${S.reps}</b>${pl(S.reps,'повторение','повторения','повторений')}</div></div>${newsRow()}${btn('Норма и обещание','vow')}${btn('Приложения под замком: '+S.apps.length,'edit')}${btn('Как это работает','help')}${instBtn()}${mails()&&canMail()&&S.me.sent?btn('Выйти из аккаунта','exit'):''}${btn('Удалить аккаунт','wipe')}`;
+ if(f.id==='me')f.innerHTML=`<h2><span class="u">@${esc(S.me.name)}</span></h2>${S.me.mail?`<p>${esc(S.me.mail)}</p>`:''}${saved()}${S.vow?`<p class="vow">«${esc(S.vow)}»</p>`:''}<div class="k"><div class="g"><b>${S.mins}</b>${pl(S.mins,'минута','минуты','минут')} заработано</div><div class="g"><b>${S.reps}</b>${pl(S.reps,'повторение','повторения','повторений')}</div></div>${newsRow()}${saved()?'':btn('Сохранить прогресс','keepCode')}${btn('Норма и обещание','vow')}${btn('Приложения под замком: '+S.apps.length,'edit')}${btn('Как это работает','help')}${instBtn()}${mails()&&canMail()&&S.me.sent?btn('Выйти из аккаунта','exit'):''}${btn('Удалить аккаунт','wipe')}`;
 }
 function way(f){
  const r=rank(),n=streak(),d=new Date(),now=today(),end=Date.now();d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7-28);let c='';
@@ -562,7 +599,7 @@ function way(f){
 function settle(){clearTimeout(tT);an.forEach(a=>a.cancel());an=[];faces.forEach((f,k)=>{f.hidden=f.inert=k!==TAB;f.style.transformOrigin=''})}
 function goTab(n,fast){
  if(n===TAB||n<0||n>3)return;settle();const a=faces[TAB],b=faces[n],d=n>TAB?1:-1,was=TAB;TAB=n;if(S.me)fill(b);
- app.dataset.v=b.id;[...$('tabs').querySelectorAll('button')].forEach((t,k)=>k===n?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current'));
+ app.dataset.v=b.id;look();[...$('tabs').querySelectorAll('button')].forEach((t,k)=>k===n?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current'));
  const D=$('drop');D.style.transform=`translateX(${n*100}%)`;b.hidden=false;b.scrollTop=0;
  if(fast||calm())return settle();
  D.animate([{transform:`translateX(${was*100}%)`},{transform:`translateX(${n*100}%)`}],{duration:220,easing:TURN});
