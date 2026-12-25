@@ -148,9 +148,9 @@ public class Main extends Activity {
 
     /** То, что страница вызывает через window.Native. */
     private class Bridge {
-        /** Страница выбора аккаунта Google. Ответ приходит в window.nativeGoogle: токен или пустая строка. */
+        /** Страница входа Google, Яндекса или VK. Ответ приходит в window.nativeEnter. */
         @JavascriptInterface
-        public void google(String url) { runOnUiThread(() -> signIn(url)); }
+        public void enter(String url) { runOnUiThread(() -> signIn(url)); }
 
         /** Экран не гаснет, пока идёт упражнение. */
         @JavascriptInterface
@@ -170,22 +170,17 @@ public class Main extends Activity {
 
     /** Google не разрешает вход внутри приложений, поэтому открываем настоящий браузер. */
     private void signIn(String url) {
-        if (url == null || !url.startsWith("https://accounts.google.com/")) return;
-        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (RuntimeException e) { answer(""); }
+        if (url == null || !url.matches("https://(accounts\\.google\\.com|oauth\\.yandex\\.ru|id\\.vk\\.ru)/.*")) return;
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (RuntimeException ignored) { }
     }
 
-    /** Человек выбрал аккаунт, и страница google.html вернула его сюда. Токен проверяет сервер. */
+    /** Человек вошёл, и страница auth.html вернула его сюда. Ответ проверяют страница приложения и сервер. */
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
         Uri u = i.getData();
-        if (u == null || !getPackageName().equals(u.getScheme()) || !"google".equals(u.getHost())) return;
-        String t = u.getQueryParameter("t");
-        answer(t == null ? "" : t);
-    }
-
-    private void answer(String token) {
-        web.evaluateJavascript("window.nativeGoogle&&window.nativeGoogle(" + JSONObject.quote(token) + ")", null);
+        if (u == null || !getPackageName().equals(u.getScheme()) || !"enter".equals(u.getHost())) return;
+        web.evaluateJavascript("window.nativeEnter&&window.nativeEnter(" + JSONObject.quote(String.valueOf(u.getEncodedQuery())) + ")", null);
     }
 
     /** «Назад» сначала закрывает открытый экран внутри приложения, а с главного сворачивает его. */
