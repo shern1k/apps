@@ -1,6 +1,6 @@
 /* «Акме» открывается без интернета: сначала сеть, а если её нет или она висит, сохранённая копия.
    На одном сайте живут два приложения, поэтому чистим только свои старые копии (они начинаются с APP). */
-const APP = 'akme-', NAME = APP + '4';
+const APP = 'akme-', NAME = APP + '5';
 const FILES = ['index.html', 'manifest.webmanifest', 'icon.svg', '../config.js', '../account.js', '../trainer.js', '../live.js', '../img/blin.webp', '../img/zal.jpg', '../img/mel.jpg', '../img/ganteli.jpg'];
 /* модель камеры и голос большие и не меняются: один раз скачали, дальше берём из памяти */
 const HEAVY = /\/(pose|voice)\//;
