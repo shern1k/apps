@@ -191,7 +191,6 @@ option{background:#fff;color:#10131a}
 .hero b{display:block;font-size:104px;line-height:.86;font-weight:700;letter-spacing:-.06em}
 .hero span{display:block;font-size:18px;font-weight:600;margin-top:10px}
 .hero .say{font-size:16px;font-weight:500;margin-top:6px;max-width:11.8em;line-height:1.35;overflow-wrap:anywhere}
-#spot{transition:transform 1.4s var(--soft)}
 .panel{margin-top:auto;border-radius:32px;padding:16px 14px 14px;display:grid;gap:14px;background:linear-gradient(150deg,#ffffffc7,#ffffff94);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
 .norm{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
 .norm span:last-child{color:var(--mute)}
@@ -295,10 +294,40 @@ option{background:#fff;color:#10131a}
 @media(prefers-reduced-motion:no-preference){.gl{animation:sweep 6.5s 1.2s ease-in-out infinite}}
 @keyframes sweep{0%,62%{transform:translateX(0) skewX(-22deg)}88%,100%{transform:translateX(480%) skewX(-22deg)}}
 
+/* фото и объём */
+.scene{overflow:hidden;background:#cfe3e4}
+.scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.08)}
+.scene,.screen:not([data-view=home]) .scene,.first .scene{transform:none;opacity:1}
+.wash{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:linear-gradient(#f4fbfacc,#eef7f6a8)}
+.far .wash{opacity:1}
+.over :is(.stage,.bar,.tabs){opacity:0;pointer-events:none}
+:is(.stage,.bar,.tabs){transition:opacity .2s}
+.ov{background:none}
+.screen:not([data-view=home]) .bar{background:linear-gradient(#e6f2f2 60%,#e6f2f200)}
+.shot{height:136px;flex:none;border-radius:26px;overflow:hidden;position:relative;transform:perspective(700px) rotateX(calc(var(--ty,0)*-7deg)) rotateY(calc(var(--tx,0)*9deg));box-shadow:0 1px 0 #ffffffb3,0 5px 0 #a9c4c4,0 20px 26px -16px #10262da6}
+#study{gap:13px}
+#study .shot{height:88px}
+.shot span{position:absolute;inset:-9%;transform:translate(calc(var(--tx,0)*-14px),calc(var(--ty,0)*-9px))}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.shot [src*=gora]{object-position:50% 92%}
+.ov .pg .btn.stick{position:sticky;bottom:0;z-index:2}
+.shot::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 2px 2px #ffffffb3,inset 0 -2px 3px #ffffff59;background:linear-gradient(115deg,#ffffff4d,#fff0 32%)}
+/* у стекла появилась толщина: нижняя грань видна, при нажатии уходит */
+.btn.ghost,.ex,.pk,button.o:not(.ok,.bad){box-shadow:inset 0 2px 2px #fff,inset 0 -2px 3px #ffffffd9,0 0 0 .5px #10262d2e,0 5px 0 #b5cccc,0 18px 24px -14px #10262d80}
+.btn:not(.ghost){background:linear-gradient(#2b6a5c,#14443a);box-shadow:inset 0 2px 2px #ffffffa6,inset 0 -3px 6px #ffffff40,0 5px 0 #0a2a23,0 20px 26px -14px #10262db3}
+:is(button.o:not(:disabled),.btn,.ex,.pk):active{transform:perspective(700px) translateY(4px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));box-shadow:inset 0 2px 2px #ffffffb3,0 1px 0 #7f9c9c}
+.pk[aria-pressed=true]{box-shadow:inset 0 0 0 3.5px var(--acc),0 5px 0 #a8371a,0 18px 22px -14px #10262d99}
+.kpis div,.face .kpis div,.tg,.panel{box-shadow:var(--rim),0 5px 0 #b9cfcfcc,0 22px 28px -18px #10262d8c}
+.panel{background:linear-gradient(150deg,#ffffffeb,#ffffffc4)}
+.app .ic{transform:perspective(260px) rotateX(calc(var(--ty,0)*-16deg)) rotateY(calc(var(--tx,0)*20deg));box-shadow:inset 0 1.5px 0 #ffffff59,0 1px 0 color-mix(in srgb,var(--c),#000 30%),0 2px 0 color-mix(in srgb,var(--c),#000 32%),0 3px 0 color-mix(in srgb,var(--c),#000 34%),0 4px 0 color-mix(in srgb,var(--c),#000 38%),0 14px 14px -8px #10262d99}
+.app:active .ic{box-shadow:inset 0 1.5px 0 #ffffff59,0 1px 0 color-mix(in srgb,var(--c),#000 35%)}
+@media(prefers-reduced-motion:no-preference){.shot img{animation:pan 16s ease-in-out infinite alternate}}
+@keyframes pan{from{transform:scale(1.02) translate(-1.5%,1%)}to{transform:scale(1.14) translate(1.5%,-1.5%)}}
+
 /* низкие экраны: всё помещается без прокрутки */
 @media(max-height:660px){
  .face{gap:12px}.sol.big{width:88px;height:88px}
- .scene,.screen:not([data-view=home]) .scene{transform:scale(1.12) translateY(-5%)}.hero b{font-size:76px}.panel{gap:10px}.ic,.app:active .ic{width:48px;height:48px;border-radius:13px}.flip{height:158px}
+ .shot{height:104px}.hero b{font-size:76px}.panel{gap:10px}.ic,.app:active .ic{width:48px;height:48px;border-radius:13px}.flip{height:158px}
 }
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
@@ -334,7 +363,7 @@ option{background:#fff;color:#10131a}
 @keyframes cubeRo{to{transform:translateX(-22%) rotateY(-24deg);opacity:0}}
 @keyframes cubeLo{to{transform:translateX(22%) rotateY(24deg);opacity:0}}
 @keyframes fall{to{transform:translateY(36px);opacity:0}}
-@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes rise{from{opacity:0;transform:perspective(800px) translate3d(0,34px,-160px) rotateX(-32deg)}}
 @keyframes sway{0%,100%{transform:rotateX(-14deg) rotateY(-34deg)}50%{transform:rotateX(-8deg) rotateY(34deg)}}
 @keyframes whirl{from{transform:rotateX(-14deg) rotateY(-34deg)}to{transform:rotateX(-14deg) rotateY(686deg)}}
 @keyframes shackle{from{transform:none}to{transform:translateY(-7px) rotate(-20deg)}}
@@ -351,35 +380,21 @@ option{background:#fff;color:#10131a}
 <body>
 <main>
 <div class="screen" id="screen" data-view="home" data-mode="family">
-<!-- гора: светлый склон слева, тень справа. Точка на тропе поднимается с каждым выполненным днём -->
-<svg class="scene" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--s1)"/><stop offset=".6" style="stop-color:var(--s2)"/></linearGradient>
-<linearGradient id="lit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--m1)"/><stop offset="1" style="stop-color:var(--m2)"/></linearGradient>
-</defs>
-<rect width="400" height="800" fill="url(#sky)"/>
-<circle cx="318" cy="168" r="44" style="fill:var(--sun)"/>
-<path d="M0 372 52 318 96 346 150 292 210 350 400 300V800H0Z" style="fill:var(--m0)"/>
-<path d="M-20 560 C40 500 84 470 128 410 L176 352 204 322 246 226 278 278 300 292 340 362 420 470V800H-20Z" fill="url(#lit)"/>
-<path d="M246 226 278 278 300 292 340 362 420 470V800H262C286 700 236 640 258 560 274 500 226 450 250 390 262 350 238 300 246 226Z" style="fill:var(--m3)"/>
-<path d="M246 226 228 270 240 264 246 280 254 266 268 262Z" fill="#fff"/>
-<g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9" opacity=".9"><path d="M36 562C110 546 196 520 188 484 180 452 134 430 162 390"/><path id="trail" d="M162 390C176 394 184 386 196 376 212 362 222 350 216 330 210 312 226 296 232 276L246 232"/></g>
-<path d="M246 228V200" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M247 200 268 207 247 214Z" fill="#fff"/>
-<g id="spot"><g id="me"><circle r="11" fill="#fff" opacity=".45"/><circle r="6.500" fill="#fff"/><circle r="3.500" style="fill:var(--acc)"/></g></g>
-<path d="M0 590C70 540 130 560 200 600S330 610 400 560V800H0Z" style="fill:var(--m4)"/>
-</svg>
+<!-- настоящее фото озера в горах, его оживляет live.js. Чем ближе норма дня, тем выше солнце -->
+<div class="scene" id="scene" aria-hidden="true"><img src="img/ozero.jpg" alt=""></div>
+<div class="wash" aria-hidden="true"></div>
 <div class="bar"><h1>Горизонт</h1><span id="hello"></span></div>
 <div class="stage" id="stage">
 <div class="face" id="home">
 <button class="hero" type="button" id="hero"><b id="streak">0</b><span id="streakL">дней подряд</span><span class="say" id="say"></span></button>
 <div class="panel">
 <div><div class="norm"><span id="normT"></span><span id="earnedT"></span></div><div class="bits" id="bits"></div></div>
-<div class="apps" id="apps"></div>
+<div class="apps" id="apps" data-tilt></div>
 <button class="btn" type="button" id="go">Заработать время</button>
 </div>
 </div>
 <div class="face" id="study" hidden>
-<h2>Учёба</h2><p>Выбери тему, которую сейчас проходишь.</p>
+<div class="shot" data-tilt aria-hidden="true"><span><img src="img/pero.jpg" alt=""></span></div><h2>Учёба</h2><p>Выбери тему, которую сейчас проходишь.</p>
 <div class="seg" role="group" aria-label="Режим"></div>
 <label class="f">Класс<select id="grade"></select></label>
 <label class="f">Предмет<select id="subject"></select></label>
@@ -388,7 +403,7 @@ option{background:#fff;color:#10131a}
 <button class="btn" type="button" id="goStudy">Начать</button>
 </div>
 <div class="face" id="sport" hidden>
-<h2>Спорт</h2><p>Сегодня повторений: <b id="sReps">0</b></p>
+<div class="shot" data-tilt aria-hidden="true"><span><img src="img/gryada.jpg" alt=""></span></div><h2>Спорт</h2><p>Сегодня повторений: <b id="sReps">0</b></p>
 <div class="seg" role="group" aria-label="Режим"></div>
 <div class="opts" id="exs"></div>
 </div>
@@ -404,6 +419,7 @@ option{background:#fff;color:#10131a}
 <script src="config.js"></script>
 <script src="account.js"></script>
 <script src="trainer.js"></script>
+<script src="live.js"></script>
 <script>
 {
 const g24=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/></svg>`;
@@ -1170,7 +1186,7 @@ function welcome(){
 function chooseMode(){
  R={};$('screen').dataset.mode='family';
  show(`${LOCK}<h3 class="c" style="font-size:46px;letter-spacing:-.03em">Горизонт</h3><p class="c">Сначала уроки, потом телефон.</p>
- <button class="btn ver" data-a="vFamily"><b>Регистрация</b>Ребёнок учится и открывает приложения. Родитель видит успехи.</button>${mails()?'<button class="btn ghost" data-a="login">Войти</button>':''}${SITE&&!INSTALLED?'<button class="btn ghost" data-a="inst">Установить на телефон</button>':''}`,true);
+ <button class="btn ver" data-a="vFamily"><b>Регистрация</b>Ребёнок учится и открывает приложения. Родитель видит успехи.</button><button class="btn ghost" data-a="login">Войти</button>${SITE&&!INSTALLED?'<button class="btn ghost" data-a="inst">Установить на телефон</button>':''}`,true);
 }
 /* смена версии из профиля */
 function switchMode(){
@@ -1189,13 +1205,44 @@ function modeGo(){
 const steps=n=>R.login?'':`<div class="stp" aria-label="Шаг ${n} из 4">${[1,2,3,4].map(k=>`<i class="${k<n?'done':k===n?'on':''}"></i>`).join('')}</div><p class="note">Шаг ${n} из 4</p>`;
 const LOCK=`<div class="sol big">${solid('lock','#12323c','#3f6f7a')}</div>`;
 const codeHTML=c=>`<div class="code" aria-label="Код ${esc(c)}">${[...c].map((x,k)=>`<span style="animation-delay:${200+k*90}ms">${esc(x)}</span>`).join('')}</div>`;
+/* результат до регистрации: ученику одному, ученику с родителем и родителю разные слова.
+   Обещаний «точно будет» здесь быть не должно, поэтому числа посчитаны, а под ними написано как */
+/* фото-окошко: снимок за стеклом, сдвигается и наклоняется вместе с телефоном */
+const shot=n=>`<div class="shot" data-tilt aria-hidden="true"><span><img src="img/${n}.jpg" alt=""></span></div>`;
+function gainWho(){
+ R={mode:'family'};
+ show(`<h3>Кто сейчас держит телефон?</h3><p>Покажем, чего можно добиться.</p>
+ <button class="btn" data-a="gain" data-w="solo">Я ученик, буду один</button>
+ <button class="btn" data-a="gain" data-w="pair">Я ученик, вместе с родителем</button>
+ <button class="btn" data-a="gain" data-w="parent">Я родитель</button>
+ <button class="btn ghost" data-a="hi">Назад</button>`);
+}
+const GAIN={
+ solo:[['Оценки могут стать выше','Каждый день повторяешь темы своего класса, поэтому на уроке и контрольной проще.'],['Меньше сидишь в телефоне','Сначала дело, потом TikTok. Рука реже тянется к нему просто так.'],['Дисциплина','Серия дней растёт, и начинать становится легче.']],
+ parent:[['Оценки могут стать выше','Ребёнок каждый день повторяет темы своего класса, а не только перед контрольной.'],['Меньше времени в телефоне','Сначала вопросы или упражнение, потом TikTok и игры.'],['Самостоятельность','Ребёнок сам ведёт серию дней и учится начинать без напоминаний.'],['Меньше споров','Правило одно на каждый день. Вы видите статистику за сегодня и ставите лимит минут.']]
+};
+GAIN.pair=[...GAIN.solo,['Меньше ссор из-за телефона','Родитель сам видит, сколько ты сделал. Доказывать ничего не нужно.']];
+function gain(w){
+ R.who=w;const p=w==='parent';
+ show(`${shot(p?'gora':'pero')}<h3>${p?'Чего может добиться ваш ребёнок':'Чего ты можешь добиться'}</h3>
+ <div class="kpis"><div><b>300</b>верных ответов за месяц</div><div><b>15</b>дней в год, если сидеть в телефоне на час меньше</div></div>
+ ${GAIN[w].map(([t,x])=>`<div class="tg" style="cursor:default"><div><b>${t}</b><span>${x}</span></div></div>`).join('')}
+ <p class="note">300 ответов: дважды в день по 5. Это расчёт, а не гарантия: оценки зависят и от уроков в школе. Сам телефон другие приложения пока не блокирует, ${p?'правило держится на вашем договоре с ребёнком':'правило держишь ты'}.</p>
+ <button class="btn stick" data-a="${p?'gainPar':'regStart'}">${p?'Дальше':'Хочу так'}</button>
+ <button class="btn ghost" data-a="vFamily">Назад</button>`);
+}
+function gainPar(){
+ show(`<h3>Сначала регистрируется ребёнок</h3><p>Передайте ему телефон. Он увидит, чего может добиться сам, и создаст аккаунт. Потом вы вернёте телефон себе и придумаете PIN.</p>
+ <button class="btn" data-a="gain" data-w="pair">Я ребёнок, начать</button>
+ <button class="btn ghost" data-a="gain" data-w="parent">Назад</button>`);
+}
 function regStart(mode){
- R={mode:mode||R.mode||'family',link:R.link};$('screen').dataset.mode=R.mode;
+ R={mode:mode||R.mode||'family',link:R.link,who:R.who};$('screen').dataset.mode=R.mode;
  show(`${R.link?'<h3>Аккаунт родителя</h3><p>Это займёт около минуты.</p>':'<h3>Привет! Давай познакомимся</h3><p>Приложение для ученика и родителя.</p>'}${steps(1)}
  <label class="f">${R.link?'Сколько вам лет?':'Сколько тебе лет?'}<input id="rAge" type="number" inputmode="numeric" min="5" max="99" autocomplete="off"></label>
  <div class="err" id="rErr" role="status"></div>
  <button class="btn" data-a="rAgeOk">Дальше</button>
- <button class="btn ghost" data-a="${R.link?'askPar':'hi'}">Назад</button>`);
+ <button class="btn ghost" data-a="${R.link?'askPar':R.who?'gain':'hi'}">Назад</button>`);
 }
 function rAgeOk(){
  const age=+$('rAge').value;
@@ -1207,12 +1254,35 @@ function rAgeOk(){
  regMethod();
 }
 /* вход в аккаунт, который уже есть */
-function login(){R={mode:'family',login:true};regMethod()}
+function login(){R={mode:'family',login:true};mails()?regMethod():codeIn()}
+/* код сохранения: прогресс одной строкой, работает без сервера */
+const likeS=()=>{const b={...S,...blankS()};return {...Object.fromEntries(KEEP.filter(k=>k!=='open').map(k=>[k,b[k]])),name:'',age:0,code:''}};
+async function saveCode(){
+ const c=S.child,code=await Account.pack('time',{...Object.fromEntries(KEEP.filter(k=>k!=='open').map(k=>[k,S[k]])),name:c.name,age:c.age||MAIL_AGE,code:c.code});
+ show(`<h3>Сохранить прогресс</h3><p>Скопируй код и отправь его себе в сообщения или вставь в заметки. На другом телефоне нажми «Войти» и вставь его.</p>
+ <label class="f">Код сохранения<input id="kCode" data-n readonly value="${code}"></label>
+ <p class="note">В коде прогресс на эту минуту, поэтому раз в несколько дней сохраняй новый. Почты и PIN в нём нет.</p>
+ <div class="err" id="rErr" role="status"></div>
+ <button class="btn" data-a="codeCopy">Скопировать код</button><button class="btn ghost" data-a="close">Готово</button>`);
+}
+async function codeCopy(){const ok=await Account.copy($('kCode'));if($('rErr'))$('rErr').style.color=ok?'inherit':'',$('rErr').textContent=ok?'Скопировано. Теперь отправь код себе.':'Нажми на код и удерживай, потом выбери «Копировать».'}
+function codeIn(){
+ show(`<h3>Вход по коду</h3><p>На старом телефоне открой «Профиль», нажми «Сохранить прогресс» и скопируй код.</p>
+ <label class="f">Код сохранения<input id="kIn" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="GZ1-…"></label>
+ <div class="err" id="rErr" role="status"></div>
+ <button class="btn" data-a="codeInOk">Войти</button><button class="btn ghost" data-a="${mails()?'regMethod':'hi'}">Назад</button>`);
+}
+async function codeInOk(){
+ const f=$('kIn'),r=await Account.unpack('time',f.value,likeS());if(!f.isConnected)return;
+ if(r.error)return $('rErr').textContent=r.error;
+ if(!(r.grade>=1&&r.grade<=11))delete r.grade;
+ R.got={name:r.name,age:r.age,email:'',data:JSON.stringify(r)};ret();
+}
 /* один список способов и для регистрации, и для входа */
 function regMethod(){
  show(`<h3>${R.login?'Вход в аккаунт':'Регистрация'}</h3>${steps(2)}
  <p>${R.login?'Выбери то, через что регистрировался твой аккаунт. Прогресс вернётся на этот телефон.':R.link?'Выберите, как будете входить.':'Выбери, как будешь входить.'}</p>
- ${Account.ways(grown()).map(([k,h])=>`<button class="btn ghost" data-a="way" data-w="${k}">${h}</button>`).join('')}
+ ${Account.ways(grown()).map(([k,h])=>`<button class="btn ghost" data-a="way" data-w="${k}">${h}</button>`).join('')}${R.login?'<button class="btn ghost" data-a="codeIn">По коду сохранения</button>':''}
  ${R.age<13?'<p class="note">Тебе меньше 13 лет, поэтому попроси родителя помочь с почтой.</p>':''}
  <button class="btn ghost" data-a="${R.login?'hi':'regStart'}">Назад</button>`);
 }
@@ -1272,7 +1342,7 @@ function restore(r){
  S={...S,...blankS()};KEEP.forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});if(S.day!==today())Object.assign(S,fresh());
  if(!REWARD[S.level])S.level='5';if(!S.mode)S.mode='family';
  APPS.length=BASE;S.custom.forEach(n=>APPS.push(ownApp(n)));S.apps=S.apps.filter(i=>APPS[i]);
- S.role='child';S.child={name:r.name,age:MAIL_AGE,method:R.method,email:r.email,news:!!r.news,pass:r.pass,code:d.code||genCode()};
+ S.role='child';S.child={name:r.name,age:r.age||MAIL_AGE,method:R.method,email:r.email,news:!!r.news,pass:r.pass,code:d.code||genCode()};
  built=shown=null;save();setMode();syncForm();syncMail();
 }
 const saved=()=>!mails()||!canMail(S.child)||!S.child.sent?'':`<p class="note">${S.child.out?'В этот аккаунт вошли на другом телефоне. Прогресс отсюда больше не сохраняется.':'Прогресс сохраняется в аккаунте.'}</p>`;
@@ -1361,7 +1431,7 @@ function rUserOk(){
  readNews();const u=$('rUser').value.trim().replace(/^@/,'').toLowerCase();
  if(!/^[a-z0-9_.]{3,20}$/.test(u))return $('rErr').textContent='Только латинские буквы, цифры, точка и _, от 3 до 20 символов.';
  if((S.child&&S.child.name==='@'+u)||(S.parent&&S.parent.name==='@'+u))return $('rErr').textContent='Этот юзернейм уже занят.';
- R.name='@'+u;R.mode==='self'?pickApps('reg'):regRole();
+ R.name='@'+u;R.mode==='self'?pickApps('reg'):R.who&&!S.child?regAsChild():regRole();
 }
 /* «Дисциплина»: норма на день и обещание себе. Оно встречает на главном экране */
 function selfGoal(){
@@ -1393,7 +1463,7 @@ function regAsChild(){
  show(`<h3>${esc(R.name)}, в каком ты классе?</h3>
  <label class="f">Класс<select id="rGrade">${GRADES.map(x=>`<option value="${x}"${x===g?' selected':''}>${x} класс</option>`).join('')}</select></label>
  <button class="btn" data-a="regApps">Дальше</button>
- <button class="btn ghost" data-a="regRole">Назад</button>`);
+ <button class="btn ghost" data-a="${R.who?'regUser':'regRole'}">Назад</button>`);
 }
 /* какие приложения ограничить. mode: reg — при регистрации, first — старый аккаунт без выбора, edit — потом из профиля или от родителя.
    Если есть родитель, ребёнок может добавить приложение, а убрать может только родитель */
@@ -1441,6 +1511,9 @@ function pkOk(){
 }
 function regChild(){
  S.child={name:R.name,age:R.age,method:R.method,email:R.email||'',news:!!R.news,pass:R.pass,code:genCode()};S.grade=R.grade;S.role='child';S.mode='family';save();setMode();syncForm();syncMail();
+ /* про родителя уже ответили до регистрации */
+ if(R.who==='pair')return parYes();
+ if(R.who==='solo'){R={};S.asked=1;save();return hide()}
  askParent();
 }
 /* родитель по желанию: спрашиваем один раз, потом кнопка есть в «Профиле» */
@@ -1500,7 +1573,7 @@ function drawProfile(){
  <span class="bk">${me?`Обещание себе<b style="font-size:20px;letter-spacing:0">${esc(S.promise)||'Пока не написано'}</b>Норма: ${S.goal} ${plural(S.goal,'упражнение','упражнения','упражнений')} в день`:`Код для родителя<b>${esc(c.code)}</b>Родитель вводит его при регистрации`}</span></span></button>
  <div class="kpis"><div><b>${S.pts}</b>очков сегодня</div><div><b>${S.total}</b>очков всего</div></div>
  ${me?'':`<div><h3 style="margin:0 0 10px;font-size:18px">Верные ответы сегодня</h3>${bars()||'<p>Пока нет. Начни во вкладке «Учёба», и здесь появятся предметы.</p>'}</div>`}
- ${saved()}${newsRow('child')}
+ ${saved()||'<button class="btn ghost" type="button" id="saveBtn">Сохранить прогресс</button>'}${newsRow('child')}
  <button class="btn ghost" type="button" id="dealBtn">Норма на день и обещание</button>
  <button class="btn ghost" type="button" id="appsBtn">Приложения в лимите: ${S.apps.length}</button>
  <button class="btn ghost" type="button" id="howBtn">Как это работает</button>
@@ -1511,7 +1584,7 @@ function drawProfile(){
 $('prof').onchange=e=>{if(e.target.dataset.news)newsSet(e.target)};
 $('prof').onclick=e=>{
  const f=e.target.closest('#flip');if(f)f.setAttribute('aria-pressed',f.getAttribute('aria-pressed')!=='true');
- if(e.target.closest('#swap'))welcome();else if(e.target.closest('#addPar'))askParent();else if(e.target.closest('#appsBtn'))pickApps('edit');else if(e.target.closest('#howBtn'))how();else if(e.target.closest('#dealBtn'))selfGoal();else if(e.target.closest('#modeBtn'))switchMode();else if(e.target.closest('#inst'))install();
+ if(e.target.closest('#swap'))welcome();else if(e.target.closest('#saveBtn'))saveCode();else if(e.target.closest('#addPar'))askParent();else if(e.target.closest('#appsBtn'))pickApps('edit');else if(e.target.closest('#howBtn'))how();else if(e.target.closest('#dealBtn'))selfGoal();else if(e.target.closest('#modeBtn'))switchMode();else if(e.target.closest('#inst'))install();
 };
 function parentView(){
  const c=S.child;
@@ -1544,6 +1617,13 @@ function wipe(){
 function left(i){const t=S.open[i];return t?Math.max(0,t-Date.now()):0}
 function fmt(ms){const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 /* иконки строятся один раз, дальше только обновляются: так анимации не перезапускаются каждую секунду */
+/* камера в фото: у каждой вкладки своё место, дальние экраны размыты и замирают, чтобы не тратить заряд */
+const LV=window.Live&&Live.start($('scene'),'lake'),CAM={home:[0,.085,1.22],study:[-.17,-.06,1.7],sport:[.17,-.04,1.7],path:[0,-.14,1.6],prof:[0,.12,1.6]};
+function look(){
+ if(!LV)return;const first=$('screen').classList.contains('first'),over=!ov.hidden&&!first&&!ov.classList.contains('closing'),v=$('screen').dataset.view||'home',c=CAM[v]||CAM.home;
+ $('screen').classList.toggle('over',over||first);$('screen').classList.toggle('far',over||(v!=='home'&&!first));
+ LV.set({x:c[0],y:first?0:c[1],z:first?1.08:c[2]+(over?.45:0),b:over||(v!=='home'&&!first)?1:0,s:first?.35:S.days[today()]?1:Math.min(1,S.tasks/S.goal)*.75,run:!over&&(first||v==='home')});
+}
 let built=null,shown=null;
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function countUp(el,from,to,ms){
@@ -1573,7 +1653,7 @@ function drawApps(){
   $('earnedT').textContent=S.earned+' мин';
   $('bits').innerHTML=Array.from({length:S.goal},(_,k)=>`<i${done||k<S.tasks?' class="on"':''}></i>`).join('');
   $('hero').setAttribute('aria-label',`${n} ${daysW(n)} подряд. Открыть путь`);
-  const t=$('trail'),p=t.getPointAtLength(t.getTotalLength()*rank().way);$('spot').style.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;
+  look();
  }
  $('sReps').textContent=S.reps;
  $('hello').textContent=S.role==='parent'&&S.parent?'Родитель: '+S.parent.name:S.child?'Привет, '+S.child.name:'';
@@ -1605,7 +1685,7 @@ addEventListener('pointerdown',e=>{
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){flat();shine(e)}},{passive:true});
 addEventListener('pointerup',flat,{passive:true});addEventListener('pointercancel',flat,{passive:true});
 /* части главного экрана выезжают друг за другом, когда закрывается экран поверх неё */
-const pop=els=>{if(!calm())[...els].slice(0,6).forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:280,delay:i*50,easing:'cubic-bezier(.25,.75,.35,1)',fill:'backwards'}))};
+const pop=els=>{if(!calm())[...els].slice(0,6).forEach((x,i)=>x.animate([{opacity:0,transform:'perspective(800px) translate3d(0,40px,-220px) rotateX(-38deg)'},{opacity:1,transform:'none'}],{duration:340,delay:i*50,easing:'cubic-bezier(.25,.75,.35,1)',fill:'backwards'}))};
 /* в «Дисциплине» только то, что проверяет камера */
 const avail=()=>SPORT.map((_,k)=>k).filter(k=>!self()||SPORT[k].cv);
 const amount=x=>x.reps?`${x.reps} раз, считает камера`:`${x.sec} секунд, ${x.cv?'следит камера':'по таймеру'}`;
@@ -1641,7 +1721,7 @@ function goTab(n,fast){
  settle();
  const a=faces[TAB],b=faces[n],d=n>TAB?1:-1,was=TAB,D=$('drop');TAB=n;D.style.transform=`translateX(${n*100}%)`;
  if(b.id==='prof')drawProfile();else if(b.id==='path')b.innerHTML=pathHTML('h2');
- $('screen').dataset.view=b.id;
+ $('screen').dataset.view=b.id;look();
  $('tabs').querySelectorAll('button').forEach((t,k)=>k===n?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current'));
  b.hidden=false;b.scrollTop=0;
  if(fast||calm())return settle();
@@ -1742,9 +1822,10 @@ function show(h,first){
  }
  ov.innerHTML=`<div class="pg ${dir}">${h}</div>`;ov.hidden=false;ov.scrollTop=0;
  $('hello').textContent=S.role==='parent'&&S.parent?'Родитель: '+S.parent.name:S.child?'Привет, '+S.child.name:'';
+ look();
  if(ov.querySelector('.win'))celebrate();
  /* фокус на поле ввода, а если его нет, на заголовок: первая кнопка в рамке выглядела бы уже выбранной */
- const f=ov.querySelector('input:not([type=checkbox]):not(#pNew)')||ov.querySelector('h3');if(f){if(f.tagName==='H3')f.tabIndex=-1;f.focus({preventScroll:true})}
+ const f=ov.querySelector('input:not([type=checkbox]):not(#pNew):not([readonly])')||ov.querySelector('h3');if(f){if(f.tagName==='H3')f.tabIndex=-1;f.focus({preventScroll:true})}
  gleam(ov);
 }
 /* по главным кнопкам пробегает свет */
@@ -1756,9 +1837,9 @@ function hide(){
  if(!S.apps.length)return pickApps('first');
  if(faces[TAB].id==='prof')drawProfile();else if(faces[TAB].id==='path')faces[TAB].innerHTML=pathHTML('h2');
  if(ov.hidden)return drawApps();
- ov.classList.remove('opening');ov.classList.add('closing');
+ ov.classList.remove('opening');ov.classList.add('closing');look();
  if(faces[TAB].id==='home')pop([$('hero'),...document.querySelector('.panel').children]);
- closeT=setTimeout(()=>{ov.hidden=true;ov.classList.remove('closing');drawApps()},calm()?0:190);
+ closeT=setTimeout(()=>{ov.hidden=true;ov.classList.remove('closing');look();drawApps()},calm()?0:190);
 }
 /* награда: число растёт и разлетается салют */
 const win=m=>`<div class="win" data-to="${m}">+${m}</div><h3 class="c">мин заработано!</h3>`;
@@ -1789,7 +1870,7 @@ ov.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.datas
  if(a==='close')hide();else if(a==='study')study(i);else if(a==='simple')simple(i);else if(a==='sport')sport(i);
  else if(a==='ans')answer(+b.dataset.k);else if(a==='next')nextQ();else if(a==='why')why(b.textContent);
  else if(a==='hi')welcome();else if(a==='regStart')regStart();else if(a==='rAgeOk')rAgeOk();else if(a==='regMethod')regMethod();
- else if(a==='way')regMail(b.dataset.w);
+ else if(a==='way')regMail(b.dataset.w);else if(a==='codeIn')codeIn();else if(a==='codeInOk')codeInOk();else if(a==='codeCopy')codeCopy();
  else if(a==='exGo'){SP={i};exercise(+b.dataset.k)}
  else if(a==='rMailOk')rMailOk();else if(a==='sendCode')sendCode();else if(a==='codeOk')codeOk();else if(a==='regUser')regUser();else if(a==='rUserOk')rUserOk();else if(a==='regRole')regRole();else if(a==='regAsChild')regAsChild();else if(a==='regAsParent')regAsParent();
  else if(a==='regApps'){R.grade=+$('rGrade').value;pickApps('reg')}
@@ -1798,7 +1879,7 @@ ov.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.datas
  else if(a==='pinOk')pinOk();else if(a==='reset')resetAll(b);else if(a==='back'){ov.hidden=true;S.role==='parent'?parentView():hide()}
  else if(a==='parYes')parYes();else if(a==='askPar')askParent();else if(a==='parNo'){S.asked=1;save();hide()}else if(a==='pstat'){S.role='parent';save();parentView()}
  else if(a==='login')login();else if(a==='ret')ret();else if(a==='regFresh')regFresh();else if(a==='exit')exit(b);
- else if(a==='inst')install();else if(a==='vFamily')regStart('family');else if(a==='vSelf')regStart('self');else if(a==='selfOk')selfOk();else if(a==='regAppsBack')pickApps('reg');else if(a==='modeGo')modeGo();
+ else if(a==='inst')install();else if(a==='vFamily')gainWho();else if(a==='gain')gain(b.dataset.w||R.who);else if(a==='gainPar')gainPar();else if(a==='vSelf')regStart('self');else if(a==='selfOk')selfOk();else if(a==='regAppsBack')pickApps('reg');else if(a==='modeGo')modeGo();
  else if(a==='choose')choose(i);else if(a==='giveup')fail('Ты остановился раньше.');
  else if(a==='ex')exercise(+b.dataset.k);else if(a==='cam')camOn();else if(a==='plgo')plankGo(b)};
 

@@ -107,5 +107,39 @@ window.Account = (() => {
     document.addEventListener('visibilitychange', () => { if (document.hidden && t) push(); });
     return { push, touch: () => { if (on && !t) t = setTimeout(push, 15000); } };
   }
-  return { on, own, ways, enter, post, code, check, keeper, rnd };
+  /* КОД СОХРАНЕНИЯ: прогресс, сжатый в одну строку. Работает без сервера: человек хранит код у себя.
+     Только буквы, цифры, + и /: подчёркивания и звёздочки мессенджеры превращают в курсив */
+  const SIGN = { time: 'GZ1', disc: 'AK1' }, squeeze = (bytes, S) => new Response(new Blob([bytes]).stream().pipeThrough(new S('gzip'))).arrayBuffer().then(x => new Uint8Array(x));
+  async function pack(app, o) {
+    let b = new TextEncoder().encode(JSON.stringify(o)), s = '';
+    if (window.CompressionStream) b = await squeeze(b, CompressionStream);
+    for (const x of b) s += String.fromCharCode(x);
+    return SIGN[app] + '-' + btoa(s).replace(/=+$/, '');
+  }
+  /* код мог прийти от кого угодно, поэтому чистим строки и берём только поля того же типа, что в like */
+  const tidy = v => typeof v === 'string' ? v.replace(/[<>&"'`]/g, '').slice(0, 200)
+    : typeof v === 'number' ? (v >= 0 && v < 1e9 ? v : 0)
+    : Array.isArray(v) ? v.slice(0, 60).map(tidy).filter(x => x !== '' && (typeof x === 'string' || typeof x === 'number'))
+    : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).slice(0, 5000).map(([k, x]) => [tidy(k), tidy(x)])) : v;
+  const kind = v => Array.isArray(v) ? 'list' : v === null ? 'null' : typeof v;
+  async function unpack(app, text, like) {
+    const m = /(GZ1|AK1)-([A-Za-z0-9+/]+)/.exec(String(text).replace(/\s+/g, ''));
+    if (!m) return { error: 'Это не похоже на код сохранения. Скопируй его целиком.' };
+    if (m[1] !== SIGN[app]) return { error: app === 'time' ? 'Это код из «Акме». Вставь его там.' : 'Это код из «Горизонта». Вставь его там.' };
+    try {
+      let b = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0));
+      if (b[0] === 31) b = await squeeze(b, DecompressionStream);
+      const o = JSON.parse(new TextDecoder().decode(b)), out = {};
+      for (const k in like) if (o[k] !== undefined && kind(o[k]) === kind(like[k])) out[k] = tidy(o[k]);
+      if (out.days) out.days = Object.fromEntries(Object.entries(out.days).filter(([k]) => /^\d{4}-\d{1,2}-\d{1,2}$/.test(k)).map(([k, v]) => [k, v === 2 ? 2 : 1]));
+      return out.name && out.age >= 5 && out.age < 100 ? out : { error: 'Код повреждён. Скопируй его ещё раз.' };
+    } catch (e) { return { error: 'Код повреждён или скопирован не полностью.' }; }
+  }
+  /* копирует текст из поля. Поле остаётся выделенным, чтобы можно было скопировать и руками */
+  async function copy(input) {
+    input.focus(); input.select(); input.setSelectionRange(0, input.value.length);
+    try { await navigator.clipboard.writeText(input.value); return true; } catch (e) {}
+    try { return document.execCommand('copy'); } catch (e) { return false; }
+  }
+  return { on, own, ways, pack, unpack, copy, enter, post, code, check, keeper, rnd };
 })();
