@@ -22,12 +22,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- сюда страница google.html возвращает ответ после входа через Google -->
+            <!-- сюда страница auth.html возвращает ответ после входа через Google, Яндекс или VK -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="${applicationId}" android:host="google" />
+                <data android:scheme="${applicationId}" android:host="enter" />
             </intent-filter>
         </activity>
     </application>
