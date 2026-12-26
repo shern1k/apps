@@ -40,6 +40,11 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
     // страницы, модель камеры и голос: их собирает .github/workflows/apk.yml
-    sourceSets { main { assets.srcDirs = [new File(rootDir, '../site')] } }
+    // общее для обоих и своё у каждого: раскладывает android/pack.sh
+    sourceSets {
+        main { assets.srcDirs = [new File(rootDir, '../pack/all')] }
+        gorizont { assets.srcDirs = [new File(rootDir, '../pack/gorizont')] }
+        akme { assets.srcDirs = [new File(rootDir, '../pack/akme')] }
+    }
     lint { checkReleaseBuilds false }
 }
