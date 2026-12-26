@@ -214,6 +214,8 @@ option{background:#fff;color:#10131a}
 .rt i{font-style:normal;font-weight:700;font-size:20px;width:1.3em;text-align:center}.rt span{flex:1;min-width:0;font-size:14px;line-height:1.3;color:#3d5560}.rt b{display:block;font-size:17px;color:var(--ink);overflow-wrap:anywhere}.rt em{font-style:normal;font-weight:700;font-size:24px}
 .rt .my{background:#1f5c4d;color:#fff}.rt .my :is(b,span){color:#fff}
 .rt button{font-size:22px!important;border:0;background:none;font:inherit;color:#3d5560;min-width:44px;min-height:44px;cursor:pointer}
+.owq{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;flex:none}.owq button{min-height:52px;border:0;border-radius:18px;background:#ffffffb8;box-shadow:var(--rim),0 5px 0 #b9cfcfcc;font:inherit;font-weight:700;font-size:20px;color:var(--ink);cursor:pointer}.owq button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#owN{font-size:34px;font-weight:700;min-height:72px;text-align:center}.ow{min-height:80px;text-align:center;flex:none}.ow b{display:block;font-size:28px;line-height:1.2}.ow span{font-size:14px;color:#3d5560}.ow.no b{color:#a8300f}
 .pns{display:grid;gap:12px;flex:none}.pn{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding:12px 18px;text-align:start;border:0;border-radius:24px;font:inherit;font-size:14px;line-height:1.3;color:#3d5560;background:#ffffffb8;box-shadow:var(--rim),0 5px 0 #b9cfcfcc;cursor:pointer}.pn b{display:block;font-size:18px;color:var(--ink)}.pn em{font-style:normal;font-weight:700;font-size:28px;color:var(--ink)}
 .pn[aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 3px #1f5c4d,0 5px 0 #b9cfcfcc}.pn:focus-visible,.rt button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .rank{font-size:44px;line-height:1;font-weight:700;letter-spacing:-.04em}
@@ -1602,7 +1604,7 @@ $('prof').onclick=e=>{
  const f=e.target.closest('#flip');if(f)f.setAttribute('aria-pressed',f.getAttribute('aria-pressed')!=='true');
  const xb=e.target.closest('[data-x]');if(xb)X[xb.dataset.x]();else if(e.target.closest('#swap'))welcome();else if(e.target.closest('#saveBtn'))saveCode();else if(e.target.closest('#addPar'))askParent();else if(e.target.closest('#appsBtn'))pickApps('edit');else if(e.target.closest('#howBtn'))how();else if(e.target.closest('#guardBtn'))guardView();else if(e.target.closest('#dealBtn'))selfGoal();else if(e.target.closest('#modeBtn'))switchMode();else if(e.target.closest('#inst'))install();
 };
-const X=Plus.screens({app:'time',h:'h3',err:'rErr',S:()=>S,me:()=>({name:S.child.name,total:S.total,streak:streak()}),show:h=>show(h),btn:(t,a,v,p)=>`<button class="btn${p?'':' ghost'}" data-a="${a}"${v!=null?` data-v="${v}"`:''}>${t}</button>`,save:()=>save(),minor:()=>S.role!=='parent'&&S.child.age<18});
+const X=Plus.screens({app:'time',h:'h3',err:'rErr',S:()=>S,me:()=>({name:S.child.name,total:S.total,streak:streak()}),show:h=>show(h),btn:(t,a,v,p)=>`<button class="btn${p?'':' ghost'}" data-a="${a}"${v!=null?` data-v="${v}"`:''}>${t}</button>`,save:()=>save(),minor:()=>S.role!=='parent'&&S.child.age<18,ex:()=>exOf(SP.k),now:()=>SP.own,go:n=>exercise(SP.k,n)});
 function parentView(){
  const c=S.child;
  show(`<h3>${esc(S.parent.name)}, здравствуйте!</h3><p>Ребёнок: ${esc(c.name)}, ${S.grade} класс. Статистика за сегодня.</p>
@@ -1901,7 +1903,7 @@ ov.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.datas
  else if(a==='login')login();else if(a==='ret')ret();else if(a==='regFresh')regFresh();else if(a==='exit')exit(b);
  else if(a==='inst')install();else if(a==='vFamily')gainWho();else if(a==='gain')gain(b.dataset.w||R.who);else if(a==='gainPar')gainPar();else if(a==='vSelf')regStart('self');else if(a==='selfOk')selfOk();else if(a==='regAppsBack')pickApps('reg');else if(a==='modeGo')modeGo();
  else if(a==='choose')choose(i);else if(a==='giveup')fail('Ты остановился раньше.');
- else if(a==='ex')exercise(+b.dataset.k);else if(a==='cam')camAsk();else if(a==='camGo'){exercise(SPORT.findIndex(q=>q.n===SP.x.n));camOn()}else if(a==='camBack')exercise(SPORT.findIndex(q=>q.n===SP.x.n));else if(a==='guard')guardView();else if(a==='gdGo')Guard.allow(b.dataset.v);else if(a==='gdHelp'){Guard.help();guardView()}else if(a==='swapAcc')swapAcc();else if(a==='swapGo'){if(!COPIED&&!b.dataset.sure){b.dataset.sure='1';b.textContent='Код не скопирован. Точно перейти?'}else{mailForget();wipe()}}else if(a==='plgo')plankGo(b)};
+ else if(a==='ex')exercise(+b.dataset.k,SP.own);else if(a==='cam')camAsk();else if(a==='camGo'){exercise(SP.k,SP.own);camOn()}else if(a==='camBack')exercise(SP.k,SP.own);else if(a==='guard')guardView();else if(a==='gdGo')Guard.allow(b.dataset.v);else if(a==='gdHelp'){Guard.help();guardView()}else if(a==='swapAcc')swapAcc();else if(a==='swapGo'){if(!COPIED&&!b.dataset.sure){b.dataset.sure='1';b.textContent='Код не скопирован. Точно перейти?'}else{mailForget();wipe()}}else if(a==='plgo')plankGo(b)};
 
 /* выбор способа */
 function modes(){return [['study',`Учёба: ${plan(S.level)[0]} вопросов → +${plan(S.level)[1]} мин`],['sport',`Спорт: упражнение → +${S.hard?'8–15':'5–10'} мин`],['simple','Простой: пауза → +2 мин']].filter(m=>S[m[0]])}
@@ -1982,15 +1984,18 @@ function sport(i){
  <div class="opts" id="exo">${exHTML()}</div>
  <button class="btn ghost" data-a="close">Не сейчас</button>`);
 }
-function exercise(k){
- const x=exOf(k);SP={i:SP.i,x,n:0,left:x.sec||0};
+function exercise(k,own){
+ const e=exOf(k),x=own?Plus.own(e,own,S.hard):e;SP={i:SP.i,x,k,own,n:0,left:x.sec||0};
  /* бег и растяжку камера не проверяет: они по таймеру */
  if(!x.cv)return show(`<h3>${x.n}</h3><p>${x.tip}</p><div class="count"><b id="pl">${x.sec}</b> сек</div>
-  <button class="btn" data-a="plgo">Старт</button><button class="btn ghost" data-a="close">Отмена</button>`);
+  <p class="c"><b>+${x.min} мин, ${Plus.ptsW(Plus.pts(x,x.hard))}</b></p>
+  <button class="btn" data-a="plgo">Старт</button><button class="btn ghost" data-a="own">Вписать своё время</button><button class="btn ghost" data-a="close">Отмена</button>`);
  show(`<h3 class="pre">${x.n}</h3><p class="pre">${x.tip}</p>
  <div class="cam"><video id="vid" playsinline muted></video><canvas id="sil"></canvas><div class="live" id="live">камера выключена</div><div class="num" id="num">${x.reps?`0<small> / ${x.reps}</small>`:x.sec+'<small> сек</small>'}</div></div>
  <div class="cue" id="cue" role="status" style="font-size:18px">${Trainer.place(x.cv)}</div>
+ <p class="c pre"><b>+${x.min} мин, ${Plus.ptsW(Plus.pts(x,x.hard))}</b></p>
  <button class="btn" data-a="cam">Включить камеру</button>
+ <button class="btn ghost pre" data-a="own">${x.reps?'Вписать своё число':'Вписать своё время'}</button>
  <div class="err pre" id="camErr" role="status"></div>
  <p class="note pre">Если не помещаешься в кадр, поставь телефон горизонтально. Камера отметит точки на теле: плечи, локти, таз, колени, стопы. Видео остаётся на телефоне и не сохраняется.</p>
  <button class="btn ghost" data-a="${self()?'choose':'sport'}" data-i="${SP.i}" id="quit">Назад</button>`);
@@ -2024,7 +2029,7 @@ async function camOn(){
  const btn=ov.querySelector('[data-a=cam]'),tk=++TK;let st;
  btn.disabled=true;$('camErr').textContent='';
  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();Trainer.voiceOn(AC)}catch(e){}
- try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false})}
+ try{st=await Trainer.camera()}
  catch(e){
   if(tk!==TK)return;btn.disabled=false;
   $('camErr').textContent=(e&&e.name==='NotAllowedError'?'Камера не разрешена. ':'Камера не включилась. ')+(self()?'Без камеры упражнение не засчитать, приложение остаётся закрытым. Открой ссылку в Safari или Chrome и разреши камеру.':(window.Native?'Разреши её в настройках телефона: Приложения, Горизонт, Разрешения.':'Открой ссылку в Safari или Chrome и разреши камеру.')+' Или открой приложение по-другому: ответь на вопросы либо сделай паузу.');return;
@@ -2071,7 +2076,7 @@ function fail(why){
  <button class="btn ghost" data-a="close">На главный экран</button>`);
 }
 function doneSport(n){
- stopCam();S.reps+=n;const p=addPts(Plus.pts(SP.x,SP.x.hard)),m=unlock(SP.i,SP.x.min),day=doTask();
+ stopCam();S.reps+=n;const p=addPts(Plus.pts(SP.x,SP.x.hard)),m=unlock(SP.i,SP.x.min),day=SP.x.short?`<p class="c">В норму дня не пошло: для неё нужно не меньше ${exOf(SP.k).reps||exOf(SP.k).sec}.</p>`:doTask();
  show(`${win(m)}${ptsLine(p,SP.x.hard)}${day}<p>${esc(SP.x.n)}: сделано. ${esc(APPS[SP.i].n)}: открыто на ${forMin(m)}.</p>${capNote(m)}<button class="btn" data-a="close">Отлично</button>`);
 }
 function plankGo(b){

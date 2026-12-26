@@ -72,7 +72,7 @@ window.Trainer = (() => {
      hold — ошибка в удержании. side: хватает одной стороны тела. key — сустав, у которого показываем угол */
   const part = (x, from, to) => (x - from) / (to - from);
   const lying = b => b.tilt > 40 ? 'Прими упор лёжа' : Math.abs(b.sh.x - b.hp.x) < .6 * b.T ? 'Повернись боком к камере' : '';
-  const sideways = b => Math.abs(b.P[SH].x - b.P[SH + 1].x) > .5 * b.T ? 'Повернись боком к камере' : '';
+  const sideways = (b, m = .5) => Math.abs(b.P[SH].x - b.P[SH + 1].x) > m * b.T ? 'Повернись боком к камере' : '';
   const flat = (b, min) => b.line >= min ? '' : b.sag > 0 ? 'Не прогибай поясницу' : 'Опусти таз';
   const EX = {
     /* отжимание можно снимать сбоку или спереди. Глубину меряем двумя способами сразу: угол в локте и насколько опустились плечи */
@@ -91,7 +91,7 @@ window.Trainer = (() => {
       v: b => Math.min(part(b.hands, .3, 1.15), part(b.feet / b.wide, 1.1, 1.6)), back: b => Math.max(part(b.hands, .35, 1.15), part(b.feet / b.wide, 1.2, 1.7)),
       min: .2, low: 'Шире ноги, руки над головой', top: 'Сводись полностью' },
     jump: { need: [SH, HP, KN, AN], key: KN, start: 'Встань прямо', pos: b => b.tilt < 60 ? 'Встань прямо' : '', jump: 1, low: 'Прыгай выше' },
-    burpee: { side: 1, need: [SH, HP, KN], key: HP, start: 'Встань прямо, боком к камере', pos: b => b.tilt < 60 ? 'Встань прямо' : sideways(b), burpee: 1, low: 'Выйди в упор лёжа' },
+    burpee: { side: 1, need: [SH, HP, KN], key: HP, start: 'Встань прямо, боком к камере', pos: b => b.tilt < 60 ? 'Встань прямо' : sideways(b, .7), burpee: 1, low: 'Выйди в упор лёжа' },
     plank: { side: 1, need: [SH, HP, KN], key: HP, val: b => b.line, start: 'Встань в планку боком к камере', hold: b => lying(b) || (b.prop < .22 ? 'Подними корпус' : '') || flat(b, 157) || (b.ok(AN) && b.kneeS < 145 ? 'Выпрями ноги' : '') },
     sideplank: { side: 1, need: [SH, HP, KN], key: HP, val: b => b.line, start: 'Встань в боковую планку', hold: b => b.tilt > 50 ? 'Встань в боковую планку' : b.prop < .22 ? 'Подними корпус' : b.line < 155 ? (b.sag > 0 ? 'Подними таз' : 'Опусти таз') : b.ok(AN) && b.kneeS < 145 ? 'Выпрями ноги' : '' },
     chair: { need: [SH, HP, KN], key: KN, val: b => b.knee3, start: 'Сядь к стене, спина прижата', hold: b => b.tilt < 65 ? 'Прижми спину к стене' : b.thigh > .34 ? 'Сядь ниже' : b.thigh < -.3 ? 'Поднимись чуть выше' : '' }
@@ -163,14 +163,22 @@ window.Trainer = (() => {
         return out(null);
       }
 
-      /* бёрпи: стоя, упор лёжа с прямым телом, снова стоя с руками над головой */
+      /* бёрпи: стоя, упор лёжа с прямым телом, снова стоя и прыжок. Прыжок виден по рукам над головой или по стопам в воздухе.
+         Хватает одной руки: боком к камере вторую закрывает тело */
       if (x.burpee) {
         if (stage === 0 && b.tilt < 50) { stage = 1; off = now; }
         if (stage === 1) {
-          if (b.tilt < 38 && b.line > 145 && b.kneeS > 140) { stage = 2; return out('Выпрыгни, руки вверх', 'good', { talk: true }); }
+          if (b.tilt < 42 && b.line > 138 && (!b.ok(AN) || b.kneeS > 125)) { stage = 2; mv = null; return out('Выпрыгни, руки вверх', 'good', { talk: true }); }
           if (b.tilt > 70 && now - off > 700) { stage = 0; return miss(x.low); }
         }
-        if (stage === 2 && b.tilt > 65 && b.hands > 1.1) { stage = 0; return rep(now); }
+        if (stage === 2) {
+          if (b.tilt > 62 && b.thigh > .6) {
+            mv = mv || { t: now, floor: b.ankle }; mv.floor = Math.max(mv.floor, b.ankle);
+            const hand = Math.max(...[0, 1].filter(q => b.P[WR + q].v > .3).map(q => (b.hp.y - b.P[WR + q].y) / b.T), 0);
+            if (hand > 1.1 || (b.ok(AN) && b.thigh > .8 && (mv.floor - b.ankle) / b.T > .12)) { stage = 0; mv = null; return rep(now); }
+            if (now - mv.t > 1500) return out('Выпрыгни, руки вверх', 'bad', { talk: true });
+          } else if (mv && b.tilt < 50) { const stood = now - mv.t > 250; mv = null; if (stood) { stage = 1; off = now; return miss('Выпрыгни, руки вверх'); } } // встал без прыжка и пошёл вниз
+        }
         return out(null);
       }
 
@@ -239,6 +247,13 @@ window.Trainer = (() => {
     } catch (e) {}
   }
 
+  /* включает камеру. Если её ещё не отпустили после прошлого раза, пробует снова. 30 кадров в секунду, чтобы успевать за быстрыми движениями */
+  async function camera() {
+    for (let i = 0; ; i++) {
+      try { return await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } }, audio: false }); }
+      catch (e) { if (i > 2 || !e || e.name === 'NotAllowedError' || !navigator.mediaDevices) throw e; await new Promise(r => setTimeout(r, 700)); }
+    }
+  }
   /* СМОТРИТ КАДРЫ. on(r) вызывается на каждый кадр, alive() говорит, не закрыли ли камеру */
   async function run(video, canvas, kind, goal, alive, on, colors) {
     const model = await load(); if (!alive()) return;
@@ -269,5 +284,5 @@ window.Trainer = (() => {
     try { window.Native.turn(on); } catch (e) {}
     if (!window.Native) try { if (on) screen.orientation.lock('any').catch(() => {}); else screen.orientation.unlock(); } catch (e) {}
   };
-  return { load, judge, measure, draw, run, say, hush, voiceOn, EX, PHRASES, place, screenOn };
+  return { load, camera, judge, measure, draw, run, say, hush, voiceOn, EX, PHRASES, place, screenOn };
 })();

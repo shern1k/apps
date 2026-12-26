@@ -9,7 +9,14 @@ window.Plus = (() => {
   /* ---------- очки: чем труднее упражнение, тем больше. В сложном режиме вдвое больше ---------- */
   const PTS = { squat: 10, jump: 12, star: 12, chair: 14, situp: 15, plank: 15, lunge: 18, sideplank: 18, push: 20, burpee: 30 };
   /* без камеры (бег на месте, растяжка) проверить нельзя, поэтому очков мало */
-  const pts = (x, hard) => (PTS[x.cv] || 5) * (hard ? 2 : 1);
+  const pts = (x, hard) => x.pt || (PTS[x.cv] || 5) * (hard ? 2 : 1);
+  /* своё число повторов или секунд. Минуты и очки растут вместе с ним, но не больше 60 минут за раз.
+     Меньше обычного подхода: время даём, а в норму дня не засчитываем, иначе серию можно держать одним приседанием */
+  const RANGE = x => x.reps ? [3, 100] : [15, 300];
+  function own(x, n, hard) {
+    const base = x.reps || x.sec, k = n / base;
+    return { ...x, [x.reps ? 'reps' : 'sec']: n, min: Math.min(60, Math.max(1, Math.floor(x.min * k))), pt: Math.max(1, Math.round(pts(x, hard) * k)), short: n < base, own: n };
+  }
 
   /* ---------- уровни: до уровня n нужно 25·n·(n−1) очков: 50, 150, 300, 500… ---------- */
   function level(t) {
@@ -66,7 +73,29 @@ window.Plus = (() => {
     }
     const table = () => `<div class="rt" role="list">${rows().map((f, k) => `<div role="listitem" class="${f.my ? 'my' : ''}"><i>${k + 1}</i><span><b>${esc(f.name)}${f.my ? ' (ты)' : ''}</b>Уровень ${level(f.total).n}, ${f.old ? 'ждём новый код' : 'серия ' + dayW(f.streak)}</span><em>${f.old ? '–' : f.w}</em>${f.my ? '' : `<button type="button" data-a="rtDel" data-v="${f.i}" aria-label="Убрать ${esc(f.name)}">×</button>`}</div>`).join('')}</div>`;
 
+    /* сколько минут и очков даст своё число: пересчитывается, пока человек пишет */
+    const unit = e => e.reps ? 'раз' : 'секунд', good = (e, n) => { const [a, b] = RANGE(e); return Number.isInteger(n) && n >= a && n <= b; };
+    function count() {
+      const e = x.ex(), n = +el('owN').value, [a, b] = RANGE(e), T = el('owT'), ok = good(e, n);
+      T.parentNode.classList.toggle('no', !ok);
+      if (!ok) { T.textContent = `От ${a} до ${b} ${e.reps ? 'раз' : 'секунд'}`; el('owS').textContent = ''; return; }
+      const o = own(e, n, x.S().hard);
+      T.textContent = `+${o.min} мин и ${ptsW(o.pt)}`;
+      el('owS').textContent = o.short ? `В норму дня не пойдёт: для неё нужно не меньше ${e.reps || e.sec}.` : o.min === 60 ? 'Больше 60 минут за один подход не даём.' : n >= (e.reps || e.sec) * 4 ? 'Это много. Если станет больно или закружится голова, остановись.' : '';
+    }
+    document.addEventListener('input', e => { if (e.target.id === 'owN') { say(''); count(); } });
+
     const A = {
+      own() {
+        const e = x.ex(), base = e.reps || e.sec, [a, b] = RANGE(e), list = [...new Set([.5, 1, 2, 3].map(k => e.reps ? Math.round(base * k) : Math.round(base * k / 5) * 5))].filter(n => n >= a && n <= b);
+        x.show(`${h(e.n)}<label class="f">${e.reps ? 'Сколько раз сделаешь?' : 'Сколько секунд продержишься?'}<input id="owN" type="number" inputmode="numeric" min="${a}" max="${b}" autocomplete="off" value="${x.now() || base}"></label>
+          <div class="owq">${list.map(n => `<button type="button" data-a="owSet" data-v="${n}">${n}</button>`).join('')}</div>
+          <div class="ow"><b id="owT" role="status"></b><span id="owS"></span></div>${err}${x.btn('Готово', 'owOk', null, 1)}${x.btn('Назад', 'owNo')}`);
+        count();
+      },
+      owSet(v) { el('owN').value = v; say(''); count(); },
+      owOk() { const n = +el('owN').value; good(x.ex(), n) ? x.go(n) : say(`Напиши число от ${RANGE(x.ex()).join(' до ')}.`); },
+      owNo() { x.go(x.now()); },
       rate() {
         const n = (x.S().fr || []).length;
         x.show(`${h('Рейтинг недели')}<p>Кто набрал больше очков с понедельника. На новой неделе все начинают с нуля.</p>${levelHTML(x.me().total)}${table()}
@@ -141,5 +170,5 @@ window.Plus = (() => {
     window.payDone = () => { x.save(); A.pay(); };
     return A;
   }
-  return { pts, ptsW, level, levelHTML, week, weekPts, add, pack, unpack, over, live, free, screens };
+  return { pts, own, ptsW, level, levelHTML, week, weekPts, add, pack, unpack, over, live, free, screens };
 })();
