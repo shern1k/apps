@@ -158,6 +158,13 @@ public class Main extends Activity {
         @JavascriptInterface
         public void enter(String url) { runOnUiThread(() -> signIn(url)); }
 
+        /** Открывает выбор, кому отправить текст: код для рейтинга. */
+        @JavascriptInterface
+        public void share(String text) {
+            Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+            runOnUiThread(() -> { try { startActivity(Intent.createChooser(i, null)); } catch (RuntimeException ignored) { } });
+        }
+
         /** Экран не гаснет, пока идёт упражнение. */
         @JavascriptInterface
         public void awake(boolean on) {
