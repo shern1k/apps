@@ -30,7 +30,7 @@ main{height:100vh;height:100dvh;display:grid;align-items:center}
 /* вкладки: четыре грани куба */
 .stage{flex:1;position:relative;perspective:1000px;touch-action:pan-y;overflow:hidden}
 .stage.turn{background:#b9c3d1}
-.face{position:absolute;inset:0;overflow:hidden auto;padding:8px 18px 20px;display:flex;flex-direction:column;gap:18px;backface-visibility:hidden}
+.face{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden auto;padding:8px 18px 20px;display:flex;flex-direction:column;gap:18px;backface-visibility:hidden}
 .face h2{margin:0;font-size:28px;line-height:1.1;font-weight:800}
 .face p{margin:0}
 .top{display:flex;align-items:center;gap:14px}
@@ -43,7 +43,7 @@ main{height:100vh;height:100dvh;display:grid;align-items:center}
 /* объёмные фигуры: одна форма, сложенная слоями */
 .sol{width:84px;height:84px;perspective:500px;flex:none}
 .sol>div{width:100%;height:100%;position:relative;transform-style:preserve-3d;transform:rotateX(-14deg) rotateY(-28deg)}
-.sol svg{position:absolute;inset:0;width:100%;height:100%}
+.sol svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
 .sol.big{width:124px;height:124px;align-self:center;margin:4px 0}
 
 .apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px}
@@ -69,7 +69,7 @@ button.o:disabled{cursor:default}
 :is(.btn,.o,.app,.tabs button,.flip,.ex):focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 
 /* экраны поверх вкладок */
-.ov,.gh{position:absolute;inset:0;padding:calc(24px + var(--st)) 20px calc(24px + var(--sb));perspective:1000px}
+.ov,.gh{position:absolute;top:0;right:0;bottom:0;left:0;padding:calc(24px + var(--st)) 20px calc(24px + var(--sb));perspective:1000px}
 .ov{background:var(--bg);color:var(--ink);overflow:hidden auto;z-index:2}
 .gh{z-index:3;pointer-events:none;overflow:hidden;color:var(--ink)}
 .gh .pg{position:absolute;left:20px;right:20px}
@@ -112,7 +112,7 @@ select,input:not([type=checkbox]){font:inherit;font-size:16px;font-weight:600;mi
 .stp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .stp i{height:10px;border-radius:5px;background:var(--line);position:relative;overflow:hidden;box-shadow:inset 0 2px 2px #0002}
 .stp i.done,.stp i.on::after{background:#2f6bdb}
-.stp i.on::after{content:'';position:absolute;inset:0;transform-origin:left}
+.stp i.on::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;transform-origin:left}
 .stp+.note{margin-top:-8px}
 .win{font-size:92px;line-height:1;font-weight:800;color:#2f6bdb;text-align:center;margin-top:36px;text-shadow:0 1px 0 #2b62c9,0 2px 0 #295dc0,0 3px 0 #2759b8,0 4px 0 #2555af,0 5px 0 #2351a7}
 .cf{position:absolute;left:50%;top:22%;width:10px;height:15px;border-radius:2px;pointer-events:none;opacity:0}
@@ -125,7 +125,7 @@ select,input:not([type=checkbox]){font:inherit;font-size:16px;font-weight:600;mi
 .flip{border:0;background:none;padding:0;font:inherit;color:var(--ink);perspective:900px;height:178px;flex:none;cursor:pointer;border-radius:24px;display:block;width:100%}
 .flip>span{display:block;position:relative;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.3,.5,1)}
 .flip[aria-pressed=true]>span{transform:rotateY(180deg)}
-.flip>span>span{position:absolute;inset:0 0 8px;border-radius:24px;background:#fff;box-shadow:0 6px 0 #ebcfca;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:start;overflow-wrap:anywhere;line-height:1.3}
+.flip>span>span{position:absolute;top:0;right:0;bottom:8px;left:0;border-radius:24px;background:#fff;box-shadow:0 6px 0 #ebcfca;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:start;overflow-wrap:anywhere;line-height:1.3}
 .flip>span>.bk{transform:rotateY(180deg);background:#fdf3dc;box-shadow:0 6px 0 #ead7a8;text-align:center}
 .flip b{font-size:24px;line-height:1.15}
 .flip .bk b{font-size:36px;letter-spacing:.1em}
@@ -143,14 +143,14 @@ select,input:not([type=checkbox]){font:inherit;font-size:16px;font-weight:600;mi
  --card:#ffffffa8;--edge:#0000;--line:#10262d1f;--rim:inset 0 1px 0 #fff,inset 0 0 0 1px #ffffff8c,inset 0 -8px 14px -10px #fff;--cast:0 10px 24px -10px #10262d59;color:var(--ink);background:var(--s2)}
 .screen[data-mode=self]{--tint:#12323c;--s1:#a5c6d5;--s2:#f7ece2;--m0:#abc5ca;--m1:#4f7f8b;--m2:#2a5763;--m3:#173f4b;--m4:#0c2831;--sun:#f0552b}
 /* гора за всеми экранами: на главной видна целиком, на остальных уходит в дымку */
-.scene{position:absolute;inset:0;width:100%;height:100%;transition:opacity .5s,transform .7s var(--soft);transform:scale(1.02)}
+.scene{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;transition:opacity .5s,transform .7s var(--soft);transform:scale(1.02)}
 .screen:not([data-view=home]) .scene{opacity:.22;transform:scale(1.12) translateY(-3%)}
-.stage{position:absolute;inset:0}
+.stage{position:absolute;top:0;right:0;bottom:0;left:0}
 .stage.turn{background:none}
 .face{padding:calc(62px + var(--st)) 18px calc(108px + var(--sb));scroll-padding:calc(62px + var(--st)) 0 calc(108px + var(--sb))}
 .face h2{font-size:32px;letter-spacing:-.02em}
 .face>h2+p{margin-top:-10px;color:var(--mute)}
-.bar{position:absolute;inset:0 0 auto;z-index:1;padding-bottom:12px;background:#ffffff40;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
+.bar{position:absolute;top:0;right:0;bottom:auto;left:0;z-index:1;padding-bottom:12px;background:#ffffff40;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
 .tabs{position:absolute;left:12px;right:12px;bottom:calc(12px + var(--sb));margin:0;border-radius:32px;background:linear-gradient(#ffffffb3,#ffffff80);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);box-shadow:var(--rim),0 12px 30px -8px #10262d66}
 .tabs button{border-radius:26px;color:var(--ink)}
 .tabs [aria-current=page]{transform:none;color:#fff;background:color-mix(in srgb,var(--tint) 86%,transparent);box-shadow:inset 0 1px 0 #ffffff80,inset 0 -7px 12px -8px #ffffff80,0 6px 14px -6px var(--tint)}
@@ -161,10 +161,10 @@ button.o,.btn,.ex{position:relative;isolation:isolate;overflow:hidden;border-rad
 .btn{min-height:54px;font-weight:700}
 .face .btn.ghost{background:linear-gradient(#ffffffd9,#ffffff8c 55%,#ffffffbf)}
 .btn:not(.ghost){color:#fff;background:linear-gradient(color-mix(in srgb,var(--tint) 74%,transparent),color-mix(in srgb,var(--tint) 94%,transparent) 50%,color-mix(in srgb,var(--tint) 80%,transparent));-webkit-backdrop-filter:blur(8px) saturate(1.8);backdrop-filter:blur(8px) saturate(1.8);box-shadow:inset 0 1.5px 0 #ffffff99,inset 0 0 0 1px #ffffff33,inset 0 -12px 18px -12px #ffffffa6,0 14px 26px -12px var(--tint)}
-:is(button.o,.btn,.ex)::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(130px 70px at var(--mx,24%) var(--my,-6%),#ffffffb3,#fff0);opacity:.75;transition:opacity .3s}
+:is(button.o,.btn,.ex)::before{content:'';position:absolute;top:0;right:0;bottom:0;left:0;z-index:-1;border-radius:inherit;background:radial-gradient(130px 70px at var(--mx,24%) var(--my,-6%),#ffffffb3,#fff0);opacity:.75;transition:opacity .3s}
 .btn:not(.ghost)::before{opacity:.38}
 /* грань стекла: свет обходит край кнопки и гаснет на боках */
-:is(button.o,.btn,.ex)::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from 200deg,#fff,#fff3 14%,#fff0 30%,#fffffff2 44%,#fff 52%,#fff3 66%,#fff0 84%,#fff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+:is(button.o,.btn,.ex)::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from 200deg,#fff,#fff3 14%,#fff0 30%,#fffffff2 44%,#fff 52%,#fff3 66%,#fff0 84%,#fff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 :is(button.o:not(:disabled),.btn,.ex):active{transform:scale(.965);box-shadow:var(--rim),0 3px 8px -4px #10262d66}
 .btn:not(.ghost):active{box-shadow:inset 0 1px 0 #ffffff80,inset 0 0 22px #ffffff40}
 :is(button.o,.btn,.ex):active::before{opacity:1}
@@ -236,7 +236,7 @@ option{background:#fff;color:#10131a}
 .on .pre{display:none}
 .on .cam{height:62vh;height:62dvh}
 .cam video{object-fit:contain}
-.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}
+.cam canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}
 .num{position:absolute;right:16px;bottom:8px;color:#fff;font-size:84px;font-weight:700;line-height:1;letter-spacing:-.05em;text-shadow:0 2px 14px #000a}
 .num small{font-size:26px;letter-spacing:0}
 .cue{font-size:22px;line-height:1.25;font-weight:700;min-height:2.5em;display:grid;place-items:center;text-align:center}
@@ -245,7 +245,7 @@ option{background:#fff;color:#10131a}
 /* телефон лежит горизонтально: камера на весь экран, подсказка и кнопка поверх */
 @media(orientation:landscape) and (max-height:560px){
  .screen:has(.on .cam){max-width:none;border-radius:0}
- .on .cam{position:fixed;inset:0;height:auto;border-radius:0;z-index:5}
+ .on .cam{position:fixed;top:0;right:0;bottom:0;left:0;height:auto;border-radius:0;z-index:5}
  .on .cue{position:fixed;left:0;right:0;top:0;z-index:6;min-height:0;padding:12px 150px 20px;color:#fff;font-size:26px;background:linear-gradient(#000a,#0000)}
  .on .cue.good{color:#7ff0b8}.on .cue.bad{color:#ffb3a1}
  .on #quit{position:fixed;left:16px;bottom:14px;z-index:6;width:auto;padding:0 22px}
@@ -281,7 +281,7 @@ option{background:#fff;color:#10131a}
 .scene,.screen:not([data-view=home]) .scene{transform:scale(1.02);transition:opacity .25s}
 .screen{--turn:cubic-bezier(.25,.75,.35,1)}
 .ripple{position:absolute;z-index:-1;width:20px;height:20px;margin:-10px;border-radius:50%;background:#ffffffa6;pointer-events:none}
-.gl{position:absolute;inset:-20% auto -20% -40%;width:34%;z-index:-1;background:linear-gradient(90deg,#fff0,#ffffff73,#fff0);transform:skewX(-22deg);pointer-events:none}
+.gl{position:absolute;top:-20%;right:auto;bottom:-20%;left:-40%;width:34%;z-index:-1;background:linear-gradient(90deg,#fff0,#ffffff73,#fff0);transform:skewX(-22deg);pointer-events:none}
 .pk .lock{visibility:visible;transform:scale(0);transition:transform .3s cubic-bezier(.3,1.7,.45,1)}
 .pk[aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 3.5px var(--acc),0 12px 20px -12px #10262d99}
 .pk[aria-pressed=true] .lock{transform:none;background:var(--acc)}
@@ -297,9 +297,9 @@ option{background:#fff;color:#10131a}
 
 /* фото и объём */
 .scene{overflow:hidden;background:#cfe3e4}
-.scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.08)}
+.scene img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover;transform:scale(1.08)}
 .scene,.screen:not([data-view=home]) .scene,.first .scene{transform:none;opacity:1}
-.wash{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:linear-gradient(#f4fbfacc,#eef7f6a8)}
+.wash{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;opacity:0;transition:opacity .3s;background:linear-gradient(#f4fbfacc,#eef7f6a8)}
 .far .wash{opacity:1}
 .over :is(.stage,.bar,.tabs){opacity:0;pointer-events:none}
 :is(.stage,.bar,.tabs){transition:opacity .2s}
@@ -308,11 +308,11 @@ option{background:#fff;color:#10131a}
 .shot{height:136px;flex:none;border-radius:26px;overflow:hidden;position:relative;will-change:transform;box-shadow:0 1px 0 #ffffffb3,0 5px 0 #a9c4c4,0 20px 26px -16px #10262da6}
 #study{gap:13px}
 #study .shot{height:88px}
-.shot span{position:absolute;inset:-4%}
+.shot span{position:absolute;top:-4%;right:-4%;bottom:-4%;left:-4%}
 .shot img{width:100%;height:100%;object-fit:cover;display:block}
 .shot [src*=gora]{object-position:50% 92%}
 .ov .pg .btn.stick{position:sticky;bottom:0;z-index:2}
-.shot::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 2px 2px #ffffffb3,inset 0 -2px 3px #ffffff59;background:linear-gradient(115deg,#ffffff4d,#fff0 32%)}
+.shot::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;box-shadow:inset 0 2px 2px #ffffffb3,inset 0 -2px 3px #ffffff59;background:linear-gradient(115deg,#ffffff4d,#fff0 32%)}
 /* у стекла появилась толщина: нижняя грань видна, при нажатии уходит */
 .btn.ghost,.ex,.pk,button.o:not(.ok,.bad){box-shadow:inset 0 2px 2px #fff,inset 0 -2px 3px #ffffffd9,0 0 0 .5px #10262d2e,0 5px 0 #b5cccc,0 18px 24px -14px #10262d80}
 .btn:not(.ghost){background:linear-gradient(#2b6a5c,#14443a);box-shadow:inset 0 2px 2px #ffffffa6,inset 0 -3px 6px #ffffff40,0 5px 0 #0a2a23,0 20px 26px -14px #10262db3}
@@ -1844,7 +1844,7 @@ const ov=$('ov');
 let bt;
 /* экраны: поворот куба вправо, «Назад» — влево, первый встаёт снизу. Старый экран уходит копией в #gh */
 /* вкладка откидывается назад, когда поверх встаёт экран, и поднимается обратно, когда он закрыт */
-const lean=away=>{if(window.Live)Live.hold(420);const s=document.querySelector('.stage'),k=[{transform:'perspective(900px)',opacity:1},{transform:'perspective(900px) translate3d(0,-7%,-320px) rotateX(38deg)',opacity:0}];s.getAnimations().forEach(a=>a.id==='lean'&&a.cancel());if(!calm())s.animate(away?k:k.reverse(),{id:'lean',duration:away?300:420,easing:'cubic-bezier(.25,.75,.35,1)'})};
+const lean=away=>{if(window.Live)Live.hold(420);const s=document.querySelector('.stage'),k=[{transform:'perspective(900px)',opacity:1},{transform:'perspective(900px) translate3d(0,-7%,-320px) rotateX(38deg)',opacity:0}];if(s.getAnimations)s.getAnimations().forEach(a=>a.id==='lean'&&a.cancel());if(!calm())s.animate(away?k:k.reverse(),{id:'lean',duration:away?300:420,easing:'cubic-bezier(.25,.75,.35,1)'})};
 let DIR='fwd',closeT,ghT;
 const gh=$('gh');
 function show(h,first){
