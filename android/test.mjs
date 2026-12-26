@@ -40,6 +40,8 @@ async function app(pkg, apk, key, port, data, words) {
   let J = await page(pkg, port);
   await J(`localStorage.setItem('${key}',${JSON.stringify(data(0))});setTimeout(()=>location.reload(),300)`); await W(2500);
   J = await page(pkg, port);
+  /* медленный эмулятор мог не успеть сохранить */
+  for (let i = 0; i < 3 && !(await J(`return (localStorage.getItem('${key}')||'').includes('robot')&&!!window.guardOpen`)); i++) { console.log('   повторяю запись'); await W(8000); J = await page(pkg, port); await J(`localStorage.setItem('${key}',${JSON.stringify(data(0))});localStorage.removeItem('lock-ask');setTimeout(()=>location.reload(),300)`); await W(5000); J = await page(pkg, port); }
   ok('замок виден в приложении', await J('return Guard.can')); ok('сначала замок выключен', !(await J('return Guard.check()')));
   shot(words + '-главный'); ok('сам просит включить замок', /Включи замок/i.test(await J(`return document.getElementById('ov').innerText`) || ''));
   await J(`document.getElementById('lockOn').click()`); await W(1200); shot(words + '-разрешения');
