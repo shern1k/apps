@@ -41,7 +41,7 @@ async function app(pkg, apk, key, port, data, words) {
   await J(`localStorage.setItem('${key}',${JSON.stringify(data(0))});setTimeout(()=>location.reload(),300)`); await W(2500);
   J = await page(pkg, port);
   ok('замок виден в приложении', await J('return Guard.can')); ok('сначала замок выключен', !(await J('return Guard.check()')));
-  shot(words + '-главный');
+  shot(words + '-главный'); ok('сам просит включить замок', /Включи замок/i.test(await J(`return document.getElementById('ov').innerText`) || ''));
   await J(`document.getElementById('lockOn').click()`); await W(1200); shot(words + '-разрешения');
   await J(`document.querySelector('[data-a=gdGo][data-v=usage]').click()`);
   ok('кнопка открывает настройки', await until(() => front().includes('settings')), front()); await W(1200); shot(words + '-настройки-1');
@@ -54,6 +54,8 @@ async function app(pkg, apk, key, port, data, words) {
   ok('после разрешений замок включился', await J('return Guard.ok()'));
   ok('экран обновился сам', /Замок включён/i.test(await J(`return document.getElementById('ov').innerText`)));
   ok('нашёл «Часы» на телефоне', await J(`return Object.values(Guard.state().found).some(Boolean)`), await J('return JSON.stringify(Guard.state())')); shot(words + '-включён');
+  await J(`[...document.querySelectorAll('#ov button')].find(b=>/Готово/.test(b.textContent)).click()`); await W(1500);
+  for (const lite of [false, true]) console.log(lite ? '   лёгкий режим:' : '   обычный режим:', await J(`document.documentElement.classList.toggle('lite',${lite});const r=[];for(const k of [1,2,3,0,1,2,3,0]){let n=0,w=0,l=performance.now(),e=l+600;document.querySelectorAll('#tabs button')[k].click();await new Promise(z=>{const g=t=>{n++;w=Math.max(w,t-l);l=t;t<e?requestAnimationFrame(g):z()};requestAnimationFrame(g)});r.push(Math.round(n/.6)+'к/с худший '+Math.round(w))}return r.join(' | ')`)); shot(words + '-после-вкладок');
   ok('служба работает', /isForeground=true/.test(sh(`dumpsys activity services ${pkg}`)));
 
   open(OTHER); await W(4000); ok('другое приложение не закрывается', !cover(pkg) && front() === OTHER, front());
