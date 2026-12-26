@@ -744,7 +744,7 @@ setInterval(()=>{if(S.day!==today()){Object.assign(S,zero());save()}if(ov.hidden
 lift(-.4);
 $('me').addEventListener('change',e=>{if(e.target.id==='news'){S.me.news=e.target.checked;save();newsDraw();syncMail()}});
 syncMail();keep.touch();arm();lockBar();
-if(!S.me)requestAnimationFrame(intro);else if(!S.apps.length)pickApps('first');else{draw();pop($('home').children);guardOpen();if(ov.hidden&&Guard.due(S.me.name))A.guard()}
+if(!S.me)requestAnimationFrame(intro);else if(!S.apps.length)pickApps('first');else{draw();pop($('home'));guardOpen();if(ov.hidden&&Guard.due(S.me.name))A.guard()}
 }
 </script>
 </body>
