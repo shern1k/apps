@@ -24,7 +24,8 @@ jobs:
         run: |
           mkdir -p site
           cp index.html auth.html privacy.html sw.js manifest.webmanifest icon.svg config.js account.js trainer.js live.js guard.js site/
-          cp -r disciplina img voice site/
+          cp -r disciplina img fonts voice site/
+          bash android/pack.sh
           gradle -p android assembleDebug --no-daemon --stacktrace
           mkdir -p shots && cp android/app/build/outputs/apk/*/debug/*.apk .
           ls -lh *.apk
@@ -41,7 +42,7 @@ jobs:
           profile: pixel_5
           ram-size: 4096M
           disable-animations: false
-          emulator-options: -no-window -gpu ${{ matrix.api == 35 && matrix.app == 'gorizont' && 'swangle_indirect' || 'swiftshader_indirect' }} -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu ${{ matrix.api != 30 && matrix.app == 'gorizont' && 'swangle_indirect' || 'swiftshader_indirect' }} -no-snapshot -noaudio -no-boot-anim
           script: node android/test.mjs ${{ matrix.app }}
       - name: Память
         if: always()

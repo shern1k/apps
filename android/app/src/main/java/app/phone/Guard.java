@@ -108,7 +108,7 @@ public class Guard extends Service {
     static String state(Context c) {
         JSONObject r = new JSONObject();
         try {
-            r.put("usage", usage(c)).put("overlay", Settings.canDrawOverlays(c)).put("battery", battery(c)).put("on", self != null);
+            r.put("usage", usage(c)).put("overlay", Settings.canDrawOverlays(c)).put("battery", battery(c)).put("on", self != null).put("maker", Build.MANUFACTURER);
             JSONObject found = new JSONObject();
             JSONArray a = read(c).optJSONArray("apps");
             Map<String, Set<String>> names = names(c);

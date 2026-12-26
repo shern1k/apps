@@ -30,7 +30,7 @@ jobs:
         run: |
           mkdir -p site
           cp index.html auth.html privacy.html sw.js manifest.webmanifest icon.svg config.js account.js trainer.js live.js guard.js site/
-          cp -r disciplina img site/
+          cp -r disciplina img fonts site/
 
       - name: Модель, которая находит точки на теле
         run: |
@@ -96,7 +96,9 @@ jobs:
           { echo '### SHA-1 для входа через Google'; echo '```'; keytool -list -v -keystore $K -storepass:env KEY_PASS | grep SHA1; echo '```'; } >> $GITHUB_STEP_SUMMARY
 
       - name: Сборка
-        run: gradle -p android assembleRelease --no-daemon --stacktrace
+        run: |
+          bash android/pack.sh
+          gradle -p android assembleRelease --no-daemon --stacktrace
 
       - name: Готовые файлы
         run: |

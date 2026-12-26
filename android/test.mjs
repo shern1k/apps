@@ -14,12 +14,14 @@ const tapText = async t => { for (let i = 0; i < 6; i++) { sh('uiautomator dump 
 const open = p => sh(`monkey -p ${p} -c android.intent.category.LAUNCHER 1`);
 
 /* страница внутри приложения */
-async function page(pkg, port) {
+/* сразу после запуска связь может оборваться: пробуем ещё раз */
+async function page(pkg, port) { for (let i = 0; ; i++) try { return await link(pkg, port); } catch (e) { if (i > 3) throw e; await W(3000); } }
+async function link(pkg, port) {
   let t; await W(500);
   await until(async () => { const id = sh(`pidof ${pkg}`).trim().split(/\s+/)[0]; if (!id) return false; adb(`forward tcp:${port} localabstract:webview_devtools_remote_${id}`); try { t = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type === 'page' && x.url.includes('appassets')); } catch { } return t; }, 40000);
   if (!t) throw new Error('страница не открылась: ' + pkg);
   const ws = new WebSocket(t.webSocketDebuggerUrl), q = {}; let id = 0;
-  await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
+  await new Promise((r, j) => { ws.onopen = r; ws.onerror = () => j(new Error('нет связи со страницей')); });
   ws.onmessage = e => { const m = JSON.parse(e.data); if (q[m.id]) q[m.id](m); if (m.method === 'Runtime.exceptionThrown') console.log('   ошибка страницы:', m.params.exceptionDetails.exception?.description?.slice(0, 300)); };
   ws.send('{"id":0,"method":"Runtime.enable"}');
   const J = async x => { const r = await new Promise(y => { const k = ++id; q[k] = y; setTimeout(() => y({}), 15000); ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: `(async()=>{${x}})()`, awaitPromise: true, returnByValue: true } })); }); if (r.result?.exceptionDetails) console.log('   страница:', r.result.exceptionDetails.exception?.description?.slice(0, 200)); return r.result?.result?.value; };
@@ -29,7 +31,7 @@ async function page(pkg, port) {
 }
 const CLOCK = sh('pm list packages deskclock').match(/package:(\S+)/)?.[1], OTHER = sh('pm list packages contacts').match(/package:(com\.(?:google\.)?android\.contacts)\s/)?.[1];
 console.log('Android', sh('getprop ro.build.version.release').trim(), 'часы:', CLOCK, 'другое:', OTHER);
-sh('settings put global window_animation_scale 1'); sh('input keyevent 82');
+sh('settings put global hide_error_dialogs 1'); sh('settings put global window_animation_scale 1'); sh('input keyevent 82');
 
 async function app(pkg, apk, key, port, data, words) {
   console.log('\n== ' + pkg);
@@ -38,8 +40,10 @@ async function app(pkg, apk, key, port, data, words) {
   let J = await page(pkg, port);
   await J(`localStorage.setItem('${key}',${JSON.stringify(data(0))});setTimeout(()=>location.reload(),300)`); await W(2500);
   J = await page(pkg, port);
+  /* медленный эмулятор мог не успеть сохранить */
+  for (let i = 0; i < 3 && !(await J(`return (localStorage.getItem('${key}')||'').includes('robot')&&!!window.guardOpen`)); i++) { console.log('   повторяю запись'); await W(8000); J = await page(pkg, port); await J(`localStorage.setItem('${key}',${JSON.stringify(data(0))});localStorage.removeItem('lock-ask');setTimeout(()=>location.reload(),300)`); await W(5000); J = await page(pkg, port); }
   ok('замок виден в приложении', await J('return Guard.can')); ok('сначала замок выключен', !(await J('return Guard.check()')));
-  shot(words + '-главный');
+  shot(words + '-главный'); ok('сам просит включить замок', /Включи замок/i.test(await J(`return document.getElementById('ov').innerText`) || ''));
   await J(`document.getElementById('lockOn').click()`); await W(1200); shot(words + '-разрешения');
   await J(`document.querySelector('[data-a=gdGo][data-v=usage]').click()`);
   ok('кнопка открывает настройки', await until(() => front().includes('settings')), front()); await W(1200); shot(words + '-настройки-1');
@@ -52,11 +56,15 @@ async function app(pkg, apk, key, port, data, words) {
   ok('после разрешений замок включился', await J('return Guard.ok()'));
   ok('экран обновился сам', /Замок включён/i.test(await J(`return document.getElementById('ov').innerText`)));
   ok('нашёл «Часы» на телефоне', await J(`return Object.values(Guard.state().found).some(Boolean)`), await J('return JSON.stringify(Guard.state())')); shot(words + '-включён');
+  await J(`[...document.querySelectorAll('#ov button')].find(b=>/Готово/.test(b.textContent)).click()`); await W(1500);
+  for (const lite of [false, true]) console.log(lite ? '   лёгкий режим:' : '   обычный режим:', await J(`document.documentElement.classList.toggle('lite',${lite});const r=[];for(const k of [1,2,3,0,1,2,3,0]){let n=0,w=0,l=performance.now(),e=l+600;document.querySelectorAll('#tabs button')[k].click();await new Promise(z=>{const g=t=>{n++;w=Math.max(w,t-l);l=t;t<e?requestAnimationFrame(g):z()};requestAnimationFrame(g)});r.push(Math.round(n/.6)+'к/с худший '+Math.round(w))}return r.join(' | ')`)); shot(words + '-после-вкладок');
   ok('служба работает', /isForeground=true/.test(sh(`dumpsys activity services ${pkg}`)));
 
   open(OTHER); await W(4000); ok('другое приложение не закрывается', !cover(pkg) && front() === OTHER, front());
   let t = Date.now(); open(CLOCK); const hit = await until(() => cover(pkg)); console.log('   закрыл за', Date.now() - t, 'мс'); await W(1200); shot(words + '-закрыто');
   ok('закрытое приложение закрылось', hit); ok('само приложение убрано с экрана', front() !== CLOCK, front());
+  if (!cover(pkg)) console.log('   экран замка пропал сам');
+  console.log(sh('logcat -d -v time -b events').split('\n').filter(x => /wm_(set_resumed|on_resume_called|on_paused_called|restart_activity|create_activity)|am_(proc_died|kill|proc_start|crash|anr)/.test(x) && /deskclock|contacts|gorizont|akme|launcher|permission/.test(x)).slice(-28).map(x => '   ' + x.slice(6, 190)).join('\n'));
   ok('кнопка «Закрыть» есть', await tapText('Закрыть')); ok('замок ушёл, открыт рабочий стол', await until(() => !cover(pkg)) && front() !== CLOCK, front());
   open(CLOCK); ok('закрывает и второй раз', await until(() => cover(pkg))); await W(800);
   sh('input keyevent 4'); ok('«Назад» не пускает внутрь', await until(() => !cover(pkg)) && front() !== CLOCK, front());
