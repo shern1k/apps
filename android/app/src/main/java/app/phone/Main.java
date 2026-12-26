@@ -4,11 +4,13 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -54,6 +56,8 @@ public class Main extends Activity {
             return all.consumeSystemWindowInsets();
         });
 
+        /* только для сборки, которую проверяет робот */
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
         web = new WebView(this);
         web.setBackgroundColor(getColor(R.color.back));
         WebSettings s = web.getSettings();
@@ -166,6 +170,39 @@ public class Main extends Activity {
         public void turn(boolean on) {
             runOnUiThread(() -> setRequestedOrientation(on ? ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT));
         }
+
+        /** Замок: список закрытых приложений, что разрешено, открыть настройки, какое приложение хотели открыть. */
+        @JavascriptInterface
+        public void guard(String json) { Guard.plan(getApplicationContext(), json); }
+
+        @JavascriptInterface
+        public boolean allowed() { return Guard.usage(Main.this) && Settings.canDrawOverlays(Main.this); }
+
+        @JavascriptInterface
+        public String state() { return Guard.state(getApplicationContext()); }
+
+        @JavascriptInterface
+        public void allow(String kind) { runOnUiThread(() -> ask(kind)); }
+
+        @JavascriptInterface
+        public String want() {
+            String w = Guard.store(Main.this).getString("want", "");
+            if (!w.isEmpty()) Guard.store(Main.this).edit().remove("want").apply();
+            return w;
+        }
+    }
+
+    /** Настройки телефона, где человек сам даёт разрешения для замка. */
+    private void ask(String kind) {
+        String page = "usage".equals(kind) ? Settings.ACTION_USAGE_ACCESS_SETTINGS
+                : "overlay".equals(kind) ? Settings.ACTION_MANAGE_OVERLAY_PERMISSION
+                : "battery".equals(kind) ? Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+                : Settings.ACTION_APPLICATION_DETAILS_SETTINGS;
+        try { startActivity(new Intent(page, Uri.parse("package:" + getPackageName()))); }
+        catch (RuntimeException e) {
+            /* не на всех телефонах есть страница сразу про наше приложение: открываем общий список */
+            try { startActivity(new Intent("battery".equals(kind) ? Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS : page)); } catch (RuntimeException ignored) { }
+        }
     }
 
     /** Google не разрешает вход внутри приложений, поэтому открываем настоящий браузер. */
@@ -178,6 +215,7 @@ public class Main extends Activity {
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
+        if (i.getBooleanExtra("want", false)) { web.evaluateJavascript("window.guardOpen&&window.guardOpen()", null); return; }
         Uri u = i.getData();
         if (u == null || !getPackageName().equals(u.getScheme()) || !"enter".equals(u.getHost())) return;
         web.evaluateJavascript("window.nativeEnter&&window.nativeEnter(" + JSONObject.quote(String.valueOf(u.getEncodedQuery())) + ")", null);
@@ -194,7 +232,13 @@ public class Main extends Activity {
     protected void onPause() { super.onPause(); web.onPause(); }
 
     @Override
-    protected void onResume() { super.onResume(); web.onResume(); }
+    protected void onResume() {
+        super.onResume();
+        web.onResume();
+        /* могли вернуться из настроек с новым разрешением */
+        Guard.start(getApplicationContext());
+        web.evaluateJavascript("window.guardCheck&&window.guardCheck()", null);
+    }
 
     @Override
     protected void onDestroy() { web.destroy(); super.onDestroy(); }
