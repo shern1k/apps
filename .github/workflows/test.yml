@@ -4,7 +4,7 @@ on:
   push:
     branches: [proverka]
   workflow_dispatch:
-permissions: { contents: read }
+permissions: { contents: write }
 jobs:
   lock:
     runs-on: ubuntu-24.04
@@ -42,6 +42,10 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: node android/test.mjs
-      - uses: actions/upload-artifact@v6
+      - name: Снимки экрана в отдельную ветку
         if: always()
-        with: { name: 'shots-${{ matrix.api }}', path: shots }
+        run: |
+          cd shots
+          git init -q -b shots-${{ matrix.api }} && git add -A
+          git -c user.name=robot -c user.email=robot@users.noreply.github.com commit -qm "Снимки проверки"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD
