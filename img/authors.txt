@@ -1,9 +1,8 @@
 Фотографии из Unsplash. Лицензия https://unsplash.com/license: можно бесплатно использовать и в платных приложениях.
 ozero.jpg   https://unsplash.com/photos/lpjb_UMOyx8
-zal.jpg     https://unsplash.com/photos/U2q73PfHFpM
 mel.jpg     https://unsplash.com/photos/jybQOCm2jXo
 gryada.jpg  https://unsplash.com/photos/nMzbnMzMjYU
 pero.jpg    https://unsplash.com/photos/333oj7zFsdg
 gora.jpg    https://unsplash.com/photos/h4h9vmOw348
 ganteli.jpg https://unsplash.com/photos/gnJqUTCPzzg
-blin.webp   https://unsplash.com/photos/IYzKHT8p1jM (вырезан из снимка, логотип убран)
+sila.jpg    https://unsplash.com/photos/zEpAZCWzGhg
