@@ -14,12 +14,14 @@ const tapText = async t => { for (let i = 0; i < 6; i++) { sh('uiautomator dump 
 const open = p => sh(`monkey -p ${p} -c android.intent.category.LAUNCHER 1`);
 
 /* страница внутри приложения */
-async function page(pkg, port) {
+/* сразу после запуска связь может оборваться: пробуем ещё раз */
+async function page(pkg, port) { for (let i = 0; ; i++) try { return await link(pkg, port); } catch (e) { if (i > 3) throw e; await W(3000); } }
+async function link(pkg, port) {
   let t; await W(500);
   await until(async () => { const id = sh(`pidof ${pkg}`).trim().split(/\s+/)[0]; if (!id) return false; adb(`forward tcp:${port} localabstract:webview_devtools_remote_${id}`); try { t = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type === 'page' && x.url.includes('appassets')); } catch { } return t; }, 40000);
   if (!t) throw new Error('страница не открылась: ' + pkg);
   const ws = new WebSocket(t.webSocketDebuggerUrl), q = {}; let id = 0;
-  await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
+  await new Promise((r, j) => { ws.onopen = r; ws.onerror = () => j(new Error('нет связи со страницей')); });
   ws.onmessage = e => { const m = JSON.parse(e.data); if (q[m.id]) q[m.id](m); if (m.method === 'Runtime.exceptionThrown') console.log('   ошибка страницы:', m.params.exceptionDetails.exception?.description?.slice(0, 300)); };
   ws.send('{"id":0,"method":"Runtime.enable"}');
   const J = async x => { const r = await new Promise(y => { const k = ++id; q[k] = y; setTimeout(() => y({}), 15000); ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: `(async()=>{${x}})()`, awaitPromise: true, returnByValue: true } })); }); if (r.result?.exceptionDetails) console.log('   страница:', r.result.exceptionDetails.exception?.description?.slice(0, 200)); return r.result?.result?.value; };
