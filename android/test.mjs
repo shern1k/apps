@@ -63,6 +63,8 @@ async function app(pkg, apk, key, port, data, words) {
   open(OTHER); await W(4000); ok('другое приложение не закрывается', !cover(pkg) && front() === OTHER, front());
   let t = Date.now(); open(CLOCK); const hit = await until(() => cover(pkg)); console.log('   закрыл за', Date.now() - t, 'мс'); await W(1200); shot(words + '-закрыто');
   ok('закрытое приложение закрылось', hit); ok('само приложение убрано с экрана', front() !== CLOCK, front());
+  if (!cover(pkg)) console.log('   экран замка пропал сам');
+  console.log(sh('logcat -d -v time -b events').split('\n').filter(x => /wm_(set_resumed|on_resume_called|on_paused_called|restart_activity|create_activity)|am_(proc_died|kill|proc_start|crash|anr)/.test(x) && /deskclock|contacts|gorizont|akme|launcher|permission/.test(x)).slice(-28).map(x => '   ' + x.slice(6, 190)).join('\n'));
   ok('кнопка «Закрыть» есть', await tapText('Закрыть')); ok('замок ушёл, открыт рабочий стол', await until(() => !cover(pkg)) && front() !== CLOCK, front());
   open(CLOCK); ok('закрывает и второй раз', await until(() => cover(pkg))); await W(800);
   sh('input keyevent 4'); ok('«Назад» не пускает внутрь', await until(() => !cover(pkg)) && front() !== CLOCK, front());
