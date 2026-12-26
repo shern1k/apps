@@ -30,7 +30,7 @@ main{height:100vh;height:100dvh;display:grid;align-items:center}
 /* вкладки: четыре грани куба */
 .stage{flex:1;position:relative;perspective:1000px;touch-action:pan-y;overflow:hidden}
 .stage.turn{background:#b9c3d1}
-.face{position:absolute;inset:0;overflow:hidden auto;padding:8px 18px 20px;display:flex;flex-direction:column;gap:18px;backface-visibility:hidden}
+.face{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden auto;padding:8px 18px 20px;display:flex;flex-direction:column;gap:18px;backface-visibility:hidden}
 .face h2{margin:0;font-size:28px;line-height:1.1;font-weight:800}
 .face p{margin:0}
 .top{display:flex;align-items:center;gap:14px}
@@ -43,7 +43,7 @@ main{height:100vh;height:100dvh;display:grid;align-items:center}
 /* объёмные фигуры: одна форма, сложенная слоями */
 .sol{width:84px;height:84px;perspective:500px;flex:none}
 .sol>div{width:100%;height:100%;position:relative;transform-style:preserve-3d;transform:rotateX(-14deg) rotateY(-28deg)}
-.sol svg{position:absolute;inset:0;width:100%;height:100%}
+.sol svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
 .sol.big{width:124px;height:124px;align-self:center;margin:4px 0}
 
 .apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px}
@@ -69,7 +69,7 @@ button.o:disabled{cursor:default}
 :is(.btn,.o,.app,.tabs button,.flip,.ex):focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 
 /* экраны поверх вкладок */
-.ov,.gh{position:absolute;inset:0;padding:calc(24px + var(--st)) 20px calc(24px + var(--sb));perspective:1000px}
+.ov,.gh{position:absolute;top:0;right:0;bottom:0;left:0;padding:calc(24px + var(--st)) 20px calc(24px + var(--sb));perspective:1000px}
 .ov{background:var(--bg);color:var(--ink);overflow:hidden auto;z-index:2}
 .gh{z-index:3;pointer-events:none;overflow:hidden;color:var(--ink)}
 .gh .pg{position:absolute;left:20px;right:20px}
@@ -89,6 +89,7 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
 select,input:not([type=checkbox]){font:inherit;font-size:16px;font-weight:600;min-height:50px;border-radius:14px;border:0;background:var(--card);color:var(--ink);padding:0 12px;width:100%;box-shadow:inset 0 0 0 1px var(--line),inset 0 4px 5px #0002}
 .face select{background:#fff;color:#10131a;color-scheme:light}
 .tg{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:16px;cursor:pointer;background:var(--card);box-shadow:inset 0 0 0 1px var(--line),0 5px 0 var(--edge);margin-bottom:5px}
+.gd{align-items:center}.gd>div{flex:1}.gd .btn{width:auto;min-height:48px;padding:10px 20px;margin:0}.gd i{flex:none;width:32px;height:32px;color:var(--ok,#1f7a4d)}.gd i svg{width:100%;height:100%;fill:currentColor}#lockOn[hidden]{display:none}
 .tg input{width:24px;height:24px;accent-color:var(--blue);flex:none;margin-top:2px}
 .tg b{display:block}
 .tg span{font-size:14px;color:var(--mute)}
@@ -111,7 +112,7 @@ select,input:not([type=checkbox]){font:inherit;font-size:16px;font-weight:600;mi
 .stp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .stp i{height:10px;border-radius:5px;background:var(--line);position:relative;overflow:hidden;box-shadow:inset 0 2px 2px #0002}
 .stp i.done,.stp i.on::after{background:#2f6bdb}
-.stp i.on::after{content:'';position:absolute;inset:0;transform-origin:left}
+.stp i.on::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;transform-origin:left}
 .stp+.note{margin-top:-8px}
 .win{font-size:92px;line-height:1;font-weight:800;color:#2f6bdb;text-align:center;margin-top:36px;text-shadow:0 1px 0 #2b62c9,0 2px 0 #295dc0,0 3px 0 #2759b8,0 4px 0 #2555af,0 5px 0 #2351a7}
 .cf{position:absolute;left:50%;top:22%;width:10px;height:15px;border-radius:2px;pointer-events:none;opacity:0}
@@ -124,7 +125,7 @@ select,input:not([type=checkbox]){font:inherit;font-size:16px;font-weight:600;mi
 .flip{border:0;background:none;padding:0;font:inherit;color:var(--ink);perspective:900px;height:178px;flex:none;cursor:pointer;border-radius:24px;display:block;width:100%}
 .flip>span{display:block;position:relative;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.3,.5,1)}
 .flip[aria-pressed=true]>span{transform:rotateY(180deg)}
-.flip>span>span{position:absolute;inset:0 0 8px;border-radius:24px;background:#fff;box-shadow:0 6px 0 #ebcfca;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:start;overflow-wrap:anywhere;line-height:1.3}
+.flip>span>span{position:absolute;top:0;right:0;bottom:8px;left:0;border-radius:24px;background:#fff;box-shadow:0 6px 0 #ebcfca;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:start;overflow-wrap:anywhere;line-height:1.3}
 .flip>span>.bk{transform:rotateY(180deg);background:#fdf3dc;box-shadow:0 6px 0 #ead7a8;text-align:center}
 .flip b{font-size:24px;line-height:1.15}
 .flip .bk b{font-size:36px;letter-spacing:.1em}
@@ -142,14 +143,14 @@ select,input:not([type=checkbox]){font:inherit;font-size:16px;font-weight:600;mi
  --card:#ffffffa8;--edge:#0000;--line:#10262d1f;--rim:inset 0 1px 0 #fff,inset 0 0 0 1px #ffffff8c,inset 0 -8px 14px -10px #fff;--cast:0 10px 24px -10px #10262d59;color:var(--ink);background:var(--s2)}
 .screen[data-mode=self]{--tint:#12323c;--s1:#a5c6d5;--s2:#f7ece2;--m0:#abc5ca;--m1:#4f7f8b;--m2:#2a5763;--m3:#173f4b;--m4:#0c2831;--sun:#f0552b}
 /* гора за всеми экранами: на главной видна целиком, на остальных уходит в дымку */
-.scene{position:absolute;inset:0;width:100%;height:100%;transition:opacity .5s,transform .7s var(--soft);transform:scale(1.02)}
+.scene{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;transition:opacity .5s,transform .7s var(--soft);transform:scale(1.02)}
 .screen:not([data-view=home]) .scene{opacity:.22;transform:scale(1.12) translateY(-3%)}
-.stage{position:absolute;inset:0}
+.stage{position:absolute;top:0;right:0;bottom:0;left:0}
 .stage.turn{background:none}
 .face{padding:calc(62px + var(--st)) 18px calc(108px + var(--sb));scroll-padding:calc(62px + var(--st)) 0 calc(108px + var(--sb))}
 .face h2{font-size:32px;letter-spacing:-.02em}
 .face>h2+p{margin-top:-10px;color:var(--mute)}
-.bar{position:absolute;inset:0 0 auto;z-index:1;padding-bottom:12px;background:#ffffff40;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
+.bar{position:absolute;top:0;right:0;bottom:auto;left:0;z-index:1;padding-bottom:12px;background:#ffffff40;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
 .tabs{position:absolute;left:12px;right:12px;bottom:calc(12px + var(--sb));margin:0;border-radius:32px;background:linear-gradient(#ffffffb3,#ffffff80);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);box-shadow:var(--rim),0 12px 30px -8px #10262d66}
 .tabs button{border-radius:26px;color:var(--ink)}
 .tabs [aria-current=page]{transform:none;color:#fff;background:color-mix(in srgb,var(--tint) 86%,transparent);box-shadow:inset 0 1px 0 #ffffff80,inset 0 -7px 12px -8px #ffffff80,0 6px 14px -6px var(--tint)}
@@ -160,10 +161,10 @@ button.o,.btn,.ex{position:relative;isolation:isolate;overflow:hidden;border-rad
 .btn{min-height:54px;font-weight:700}
 .face .btn.ghost{background:linear-gradient(#ffffffd9,#ffffff8c 55%,#ffffffbf)}
 .btn:not(.ghost){color:#fff;background:linear-gradient(color-mix(in srgb,var(--tint) 74%,transparent),color-mix(in srgb,var(--tint) 94%,transparent) 50%,color-mix(in srgb,var(--tint) 80%,transparent));-webkit-backdrop-filter:blur(8px) saturate(1.8);backdrop-filter:blur(8px) saturate(1.8);box-shadow:inset 0 1.5px 0 #ffffff99,inset 0 0 0 1px #ffffff33,inset 0 -12px 18px -12px #ffffffa6,0 14px 26px -12px var(--tint)}
-:is(button.o,.btn,.ex)::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(130px 70px at var(--mx,24%) var(--my,-6%),#ffffffb3,#fff0);opacity:.75;transition:opacity .3s}
+:is(button.o,.btn,.ex)::before{content:'';position:absolute;top:0;right:0;bottom:0;left:0;z-index:-1;border-radius:inherit;background:radial-gradient(130px 70px at var(--mx,24%) var(--my,-6%),#ffffffb3,#fff0);opacity:.75;transition:opacity .3s}
 .btn:not(.ghost)::before{opacity:.38}
 /* грань стекла: свет обходит край кнопки и гаснет на боках */
-:is(button.o,.btn,.ex)::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from 200deg,#fff,#fff3 14%,#fff0 30%,#fffffff2 44%,#fff 52%,#fff3 66%,#fff0 84%,#fff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+:is(button.o,.btn,.ex)::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from 200deg,#fff,#fff3 14%,#fff0 30%,#fffffff2 44%,#fff 52%,#fff3 66%,#fff0 84%,#fff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 :is(button.o:not(:disabled),.btn,.ex):active{transform:scale(.965);box-shadow:var(--rim),0 3px 8px -4px #10262d66}
 .btn:not(.ghost):active{box-shadow:inset 0 1px 0 #ffffff80,inset 0 0 22px #ffffff40}
 :is(button.o,.btn,.ex):active::before{opacity:1}
@@ -235,7 +236,7 @@ option{background:#fff;color:#10131a}
 .on .pre{display:none}
 .on .cam{height:62vh;height:62dvh}
 .cam video{object-fit:contain}
-.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}
+.cam canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}
 .num{position:absolute;right:16px;bottom:8px;color:#fff;font-size:84px;font-weight:700;line-height:1;letter-spacing:-.05em;text-shadow:0 2px 14px #000a}
 .num small{font-size:26px;letter-spacing:0}
 .cue{font-size:22px;line-height:1.25;font-weight:700;min-height:2.5em;display:grid;place-items:center;text-align:center}
@@ -244,7 +245,7 @@ option{background:#fff;color:#10131a}
 /* телефон лежит горизонтально: камера на весь экран, подсказка и кнопка поверх */
 @media(orientation:landscape) and (max-height:560px){
  .screen:has(.on .cam){max-width:none;border-radius:0}
- .on .cam{position:fixed;inset:0;height:auto;border-radius:0;z-index:5}
+ .on .cam{position:fixed;top:0;right:0;bottom:0;left:0;height:auto;border-radius:0;z-index:5}
  .on .cue{position:fixed;left:0;right:0;top:0;z-index:6;min-height:0;padding:12px 150px 20px;color:#fff;font-size:26px;background:linear-gradient(#000a,#0000)}
  .on .cue.good{color:#7ff0b8}.on .cue.bad{color:#ffb3a1}
  .on #quit{position:fixed;left:16px;bottom:14px;z-index:6;width:auto;padding:0 22px}
@@ -280,7 +281,7 @@ option{background:#fff;color:#10131a}
 .scene,.screen:not([data-view=home]) .scene{transform:scale(1.02);transition:opacity .25s}
 .screen{--turn:cubic-bezier(.25,.75,.35,1)}
 .ripple{position:absolute;z-index:-1;width:20px;height:20px;margin:-10px;border-radius:50%;background:#ffffffa6;pointer-events:none}
-.gl{position:absolute;inset:-20% auto -20% -40%;width:34%;z-index:-1;background:linear-gradient(90deg,#fff0,#ffffff73,#fff0);transform:skewX(-22deg);pointer-events:none}
+.gl{position:absolute;top:-20%;right:auto;bottom:-20%;left:-40%;width:34%;z-index:-1;background:linear-gradient(90deg,#fff0,#ffffff73,#fff0);transform:skewX(-22deg);pointer-events:none}
 .pk .lock{visibility:visible;transform:scale(0);transition:transform .3s cubic-bezier(.3,1.7,.45,1)}
 .pk[aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 3.5px var(--acc),0 12px 20px -12px #10262d99}
 .pk[aria-pressed=true] .lock{transform:none;background:var(--acc)}
@@ -296,22 +297,22 @@ option{background:#fff;color:#10131a}
 
 /* фото и объём */
 .scene{overflow:hidden;background:#cfe3e4}
-.scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.08)}
+.scene img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover;transform:scale(1.08)}
 .scene,.screen:not([data-view=home]) .scene,.first .scene{transform:none;opacity:1}
-.wash{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:linear-gradient(#f4fbfacc,#eef7f6a8)}
+.wash{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;opacity:0;transition:opacity .3s;background:linear-gradient(#f4fbfacc,#eef7f6a8)}
 .far .wash{opacity:1}
 .over :is(.stage,.bar,.tabs){opacity:0;pointer-events:none}
 :is(.stage,.bar,.tabs){transition:opacity .2s}
 .ov{background:none}
 .screen:not([data-view=home]) .bar{background:linear-gradient(#e6f2f2 60%,#e6f2f200)}
-.shot{height:136px;flex:none;border-radius:26px;overflow:hidden;position:relative;transform:perspective(700px) rotateX(calc(var(--ty,0)*-7deg)) rotateY(calc(var(--tx,0)*9deg));box-shadow:0 1px 0 #ffffffb3,0 5px 0 #a9c4c4,0 20px 26px -16px #10262da6}
+.shot{height:136px;flex:none;border-radius:26px;overflow:hidden;position:relative;will-change:transform;box-shadow:0 1px 0 #ffffffb3,0 5px 0 #a9c4c4,0 20px 26px -16px #10262da6}
 #study{gap:13px}
 #study .shot{height:88px}
-.shot span{position:absolute;inset:-9%;transform:translate(calc(var(--tx,0)*-14px),calc(var(--ty,0)*-9px))}
+.shot span{position:absolute;top:-4%;right:-4%;bottom:-4%;left:-4%}
 .shot img{width:100%;height:100%;object-fit:cover;display:block}
 .shot [src*=gora]{object-position:50% 92%}
 .ov .pg .btn.stick{position:sticky;bottom:0;z-index:2}
-.shot::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 2px 2px #ffffffb3,inset 0 -2px 3px #ffffff59;background:linear-gradient(115deg,#ffffff4d,#fff0 32%)}
+.shot::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;box-shadow:inset 0 2px 2px #ffffffb3,inset 0 -2px 3px #ffffff59;background:linear-gradient(115deg,#ffffff4d,#fff0 32%)}
 /* у стекла появилась толщина: нижняя грань видна, при нажатии уходит */
 .btn.ghost,.ex,.pk,button.o:not(.ok,.bad){box-shadow:inset 0 2px 2px #fff,inset 0 -2px 3px #ffffffd9,0 0 0 .5px #10262d2e,0 5px 0 #b5cccc,0 18px 24px -14px #10262d80}
 .btn:not(.ghost){background:linear-gradient(#2b6a5c,#14443a);box-shadow:inset 0 2px 2px #ffffffa6,inset 0 -3px 6px #ffffff40,0 5px 0 #0a2a23,0 20px 26px -14px #10262db3}
@@ -319,21 +320,22 @@ option{background:#fff;color:#10131a}
 .pk[aria-pressed=true]{box-shadow:inset 0 0 0 3.5px var(--acc),0 5px 0 #a8371a,0 18px 22px -14px #10262d99}
 .kpis div,.face .kpis div,.tg,.panel{box-shadow:var(--rim),0 5px 0 #b9cfcfcc,0 22px 28px -18px #10262d8c}
 .panel{background:linear-gradient(150deg,#ffffffeb,#ffffffc4)}
-.app .ic{transform:perspective(260px) rotateX(calc(var(--ty,0)*-16deg)) rotateY(calc(var(--tx,0)*20deg));box-shadow:inset 0 1.5px 0 #ffffff59,0 1px 0 color-mix(in srgb,var(--c),#000 30%),0 2px 0 color-mix(in srgb,var(--c),#000 32%),0 3px 0 color-mix(in srgb,var(--c),#000 34%),0 4px 0 color-mix(in srgb,var(--c),#000 38%),0 14px 14px -8px #10262d99}
+.app .ic{box-shadow:inset 0 1.5px 0 #ffffff59,0 1px 0 color-mix(in srgb,var(--c),#000 30%),0 2px 0 color-mix(in srgb,var(--c),#000 32%),0 3px 0 color-mix(in srgb,var(--c),#000 34%),0 4px 0 color-mix(in srgb,var(--c),#000 38%),0 14px 14px -8px #10262d99}
 .app:active .ic{box-shadow:inset 0 1.5px 0 #ffffff59,0 1px 0 color-mix(in srgb,var(--c),#000 35%)}
 @media(prefers-reduced-motion:no-preference){.shot img{animation:pan 16s ease-in-out infinite alternate}}
 /* список складывается в 3D у края экрана и раскрывается, когда его листают */
 @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
  :is(#exs,#exo){perspective:700px}
- :is(#exs,#exo)>.ex{transform-origin:50% 0;animation:foldIn linear both,foldOut linear both;animation-timeline:view(),view();animation-range:cover 0% cover 26%,cover 86% cover 100%}
+ :is(#exs,#exo)>.ex{transform-origin:50% 0;animation:foldIn linear both;animation-timeline:view();animation-range:cover 0% cover 26%}
 }}
 @keyframes foldIn{from{rotate:x -62deg;scale:.86;opacity:.15}}
-@keyframes foldOut{to{rotate:x 48deg;scale:.9;opacity:.2}}
 @keyframes flipUp{from{opacity:0;transform:perspective(600px) rotateX(-88deg) translateZ(-40px)}}
 @keyframes spinY{from{transform:perspective(200px) rotateY(-360deg)}}
 /* число серии: объёмное, поворачивается */
-.hero b{transform-origin:0 60%;width:max-content;transform:perspective(480px) rotateY(calc(var(--tx,0)*20deg)) rotateX(calc(var(--ty,0)*-14deg));text-shadow:calc(var(--tx,0)*-1px) 1px 0 #5f8085,calc(var(--tx,0)*-2px) 2px 0 #5f8085,calc(var(--tx,0)*-3px) 3px 0 #587a80,calc(var(--tx,0)*-4px) 4px 0 #52747a,calc(var(--tx,0)*-5px) 5px 0 #4c6e74}
+.hero b{transform-origin:0 60%;width:max-content;text-shadow:1px 1px 0 #5f8085,2px 2px 0 #5f8085,2px 3px 0 #587a80,3px 4px 0 #52747a,3px 5px 0 #4c6e74}
+@keyframes sway{from{transform:perspective(480px) rotateY(-10deg) rotateX(5deg)}to{transform:perspective(480px) rotateY(12deg) rotateX(-5deg)}}
 @media(prefers-reduced-motion:no-preference){
+ .hero b{will-change:transform;animation:sway 4.5s ease-in-out infinite alternate}.over .stage *{animation-play-state:paused}
  .kpis>div{animation:flipUp .5s .12s var(--turn) both;transform-origin:50% 100%}
  .kpis>div:nth-child(2){animation-delay:.2s}.kpis>div:nth-child(3){animation-delay:.28s}.kpis>div:nth-child(4){animation-delay:.36s}
  .tabs [aria-current=page] svg{animation:spinY .6s var(--turn)}
@@ -404,10 +406,11 @@ option{background:#fff;color:#10131a}
 <div class="bar"><h1>Горизонт</h1><span id="hello"></span></div>
 <div class="stage" id="stage">
 <div class="face" id="home">
-<button class="hero" type="button" id="hero" data-tilt><b id="streak">0</b><span id="streakL">дней подряд</span><span class="say" id="say"></span></button>
+<button class="hero" type="button" id="hero"><b id="streak">0</b><span id="streakL">дней подряд</span><span class="say" id="say"></span></button>
 <div class="panel">
 <div><div class="norm"><span id="normT"></span><span id="earnedT"></span></div><div class="bits" id="bits"></div></div>
-<div class="apps" id="apps" data-tilt></div>
+<div class="apps" id="apps"></div>
+<button class="btn ghost" type="button" id="lockOn" hidden>Замок выключен. Включить</button>
 <button class="btn" type="button" id="go">Заработать время</button>
 </div>
 </div>
@@ -436,6 +439,7 @@ option{background:#fff;color:#10131a}
 
 <script src="config.js"></script>
 <script src="account.js"></script>
+<script src="guard.js"></script>
 <script src="trainer.js"></script>
 <script src="live.js"></script>
 <script>
@@ -1121,7 +1125,9 @@ if(!S.bySubj)S.bySubj={};
 if(S.day!==today())Object.assign(S,fresh());
 let PIN='';try{PIN=localStorage.getItem(PKEY)||''}catch(e){}
 let keep=null;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(keep)keep.touch()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(keep)keep.touch();arm()};
+/* список для настоящего замка: он есть только в APK. У родителя телефон не закрываем */
+const arm=()=>Guard.sync(S.role==='child'&&S.child&&S.apps.length,S.apps.filter(i=>APPS[i]).map(i=>({n:APPS[i].n,until:S.open[i]||0})),S.promise);
 window.claude?.hot?.snapshot?.(()=>({S}));
 /* приложения, которые человек дописал сам: вместо значка первая буква */
 const ownApp=n=>({n,c:['#5b8f8a','#b9825a','#7a8fb0','#a87f97'][APPS.length%4],t:`<b>${esc([...n][0].toUpperCase())}</b>`});
@@ -1197,7 +1203,8 @@ function welcome(){
  ${S.child?`<button class="btn" data-a="asChild">${self()?'Это я':'Ученик'}: ${esc(S.child.name)}</button>`:''}
  ${S.parent?`<button class="btn ghost" data-a="asParent">Родитель: ${esc(S.parent.name)}</button>`:self()?'':`<button class="btn ghost" data-a="regStart">Зарегистрировать родителя</button>`}
  ${!S.parent&&mails()&&canMail(S.child)&&S.child.sent?'<button class="btn ghost" data-a="exit">Выйти из аккаунта</button>':''}
- ${S.parent?'':'<button class="btn ghost" data-a="reset">Удалить аккаунт</button>'}
+ ${S.parent||!S.child?'':'<button class="btn ghost" data-a="swapAcc">Сменить аккаунт</button>'}
+ ${S.parent?'':'<button class="btn ghost" data-a="reset">Удалить аккаунт</button><p class="note">Хочешь перейти в другой аккаунт? Сначала сохрани прогресс и скопируй код. По нему ты вернёшься сюда.</p>'}
  ${S.role?'<button class="btn ghost" data-a="back">Отмена</button>':''}`);
 }
 /* первый экран: какая версия нужна */
@@ -1245,7 +1252,7 @@ function gain(w){
  show(`${shot(p?'gora':'pero')}<h3>${p?'Чего может добиться ваш ребёнок':'Чего ты можешь добиться'}</h3>
  <div class="kpis"><div><b>300</b>верных ответов за месяц</div><div><b>15</b>дней в год, если сидеть в телефоне на час меньше</div></div>
  ${GAIN[w].map(([t,x])=>`<div class="tg" style="cursor:default"><div><b>${t}</b><span>${x}</span></div></div>`).join('')}
- <p class="note">300 ответов: дважды в день по 5. Это расчёт, а не гарантия: оценки зависят и от уроков в школе. Сам телефон другие приложения пока не блокирует, ${p?'правило держится на вашем договоре с ребёнком':'правило держишь ты'}.</p>
+ <p class="note">300 ответов: дважды в день по 5. Это расчёт, а не гарантия: оценки зависят и от уроков в школе. ${p?(Guard.can?'Другие приложения закрывает сам телефон ребёнка, когда вы дадите разрешения.':'По-настоящему закрывает приложения только версия для Android на телефоне ребёнка.'):Guard.note}</p>
  <button class="btn stick" data-a="${p?'gainPar':'regStart'}">${p?'Дальше':'Хочу так'}</button>
  <button class="btn ghost" data-a="vFamily">Назад</button>`);
 }
@@ -1283,7 +1290,7 @@ async function saveCode(){
  <div class="err" id="rErr" role="status"></div>
  <button class="btn" data-a="codeCopy">Скопировать код</button><button class="btn ghost" data-a="close">Готово</button>`);
 }
-async function codeCopy(){const ok=await Account.copy($('kCode'));if($('rErr'))$('rErr').style.color=ok?'inherit':'',$('rErr').textContent=ok?'Скопировано. Теперь отправь код себе.':'Нажми на код и удерживай, потом выбери «Копировать».'}
+async function codeCopy(){const ok=await Account.copy($('kCode'));COPIED=ok;if($('rErr'))$('rErr').style.color=ok?'inherit':'',$('rErr').textContent=ok?'Скопировано. Теперь отправь код себе.':'Нажми на код и удерживай, потом выбери «Копировать».'}
 function codeIn(){
  show(`<h3>Вход по коду</h3><p>На старом телефоне открой «Профиль», нажми «Сохранить прогресс» и скопируй код.</p>
  <label class="f">Код сохранения<input id="kIn" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="GZ1-…"></label>
@@ -1594,6 +1601,7 @@ function drawProfile(){
  ${saved()||'<button class="btn ghost" type="button" id="saveBtn">Сохранить прогресс</button>'}${newsRow('child')}
  <button class="btn ghost" type="button" id="dealBtn">Норма на день и обещание</button>
  <button class="btn ghost" type="button" id="appsBtn">Приложения в лимите: ${S.apps.length}</button>
+ ${Guard.can?`<button class="btn ghost" type="button" id="guardBtn">Замок на приложениях: ${Guard.ok()?'включён':'выключен'}</button>`:''}
  <button class="btn ghost" type="button" id="howBtn">Как это работает</button>
  ${me?'<button class="btn ghost" type="button" id="modeBtn">Перейти в «Семью»</button>':S.parent?'':'<button class="btn ghost" type="button" id="addPar">Добавить родителя</button>'}
  ${SITE&&!INSTALLED?'<button class="btn ghost" type="button" id="inst">Установить на телефон</button>':''}
@@ -1602,7 +1610,7 @@ function drawProfile(){
 $('prof').onchange=e=>{if(e.target.dataset.news)newsSet(e.target)};
 $('prof').onclick=e=>{
  const f=e.target.closest('#flip');if(f)f.setAttribute('aria-pressed',f.getAttribute('aria-pressed')!=='true');
- if(e.target.closest('#swap'))welcome();else if(e.target.closest('#saveBtn'))saveCode();else if(e.target.closest('#addPar'))askParent();else if(e.target.closest('#appsBtn'))pickApps('edit');else if(e.target.closest('#howBtn'))how();else if(e.target.closest('#dealBtn'))selfGoal();else if(e.target.closest('#modeBtn'))switchMode();else if(e.target.closest('#inst'))install();
+ if(e.target.closest('#swap'))welcome();else if(e.target.closest('#saveBtn'))saveCode();else if(e.target.closest('#addPar'))askParent();else if(e.target.closest('#appsBtn'))pickApps('edit');else if(e.target.closest('#howBtn'))how();else if(e.target.closest('#guardBtn'))guardView();else if(e.target.closest('#dealBtn'))selfGoal();else if(e.target.closest('#modeBtn'))switchMode();else if(e.target.closest('#inst'))install();
 };
 function parentView(){
  const c=S.child;
@@ -1618,7 +1626,8 @@ function parentView(){
  ${newsRow('parent')}
  <button class="btn" data-a="pkEdit">Приложения в лимите: ${S.apps.length}</button>
  <button class="btn ghost" data-a="hi">Сменить пользователя</button>
- <button class="btn ghost" data-a="reset">Удалить все аккаунты</button>`);
+ <button class="btn ghost" data-a="reset">Удалить все аккаунты</button>
+ <p class="note">Перед удалением сохраните прогресс ребёнка: в его профиле есть кнопка «Сохранить прогресс». По коду аккаунт можно вернуть.</p>`);
 }
 function resetAll(b){
  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Точно удалить? Нажмите ещё раз';return}
@@ -1744,6 +1753,7 @@ function goTab(n,fast){
  b.hidden=false;b.scrollTop=0;
  if(fast||calm())return settle();
  a.inert=true;b.inert=false;$('stage').classList.add('turn');
+ if(window.Live)Live.hold(500);
  const hw=a.offsetWidth/2,side=g=>`translateZ(${-hw}px) rotateY(${g}deg) translateZ(${hw}px)`,tm={duration:460,easing:'cubic-bezier(.25,.75,.35,1)',fill:'both'};
  turns=[
   a.animate([{transform:side(0),opacity:1},{opacity:1,offset:.7},{transform:side(-d*90),opacity:0}],tm),
@@ -1791,7 +1801,7 @@ function how(){
  <p><b>Чего камера не видит.</b> Точек на самой спине нет, поэтому круглую спину она не заметит. Колени внутрь тоже. За этим следи сам. Она может ошибаться, если темно или одежда очень широкая.</p>
  <p><b>Норма и серия.</b> Сделал норму, день засчитан. Пропустил, серия начинается с нуля, а звание остаётся.</p>
  <p><b>Сложный режим.</b> Повторений и минут больше примерно в полтора раза, очков вдвое больше.</p>
- <p class="note">Это прототип: другие приложения на телефоне он пока не блокирует. Если что-то болит, остановись.</p>
+ <p class="note">${Guard.note} Если что-то болит, остановись.</p>
  <button class="btn" data-a="close">Понятно</button>`);
  show(`<h3>Как заработать время</h3>
  <p><b>Учёба.</b> 5, 6 или 7 верных ответов дают 15, 25 или 40 минут.</p>
@@ -1803,7 +1813,7 @@ function how(){
  <p><b>Приложения.</b> Список приложений в лимите можно изменить в «Профиле».</p>
  <h4>Для родителя</h4>
  <p>Родителя добавляют по желанию, кнопкой в «Профиле». Родитель видит статистику, включает способы и ставит лимит минут. Когда родитель подключён, убрать приложение из лимита может только он.</p>
- <p class="note">Это прототип: другие приложения на телефоне он пока не блокирует, а оба аккаунта живут на одном устройстве.</p>
+ <p class="note">${Guard.note} Оба аккаунта живут на одном устройстве.</p>
  <button class="btn" data-a="close">Понятно</button>`);
 }
 /* старт из вкладок «Учёба» и «Спорт»: сначала выбираем, какое приложение открыть */
@@ -1816,6 +1826,12 @@ function pickApp(mode,k){
 }
 $('go').onclick=()=>S.apps.length===1?choose(S.apps[0]):pickApp('any');
 $('goStudy').onclick=()=>pickApp('study');
+$('lockOn').onclick=()=>guardView();
+/* вернулись из настроек телефона: обновляем экран разрешений */
+const lockBar=()=>{$('lockOn').hidden=!Guard.can||Guard.ok()||S.role!=='child'};
+window.guardCheck=()=>{Guard.check();lockBar();if($('gd'))guardView();else if(ov.hidden&&faces[TAB].id==='prof')drawProfile()};
+/* на экране замка нажали «Заработать время» */
+window.guardOpen=()=>{const n=Guard.want(),i=APPS.findIndex(a=>a.n===n);if(n&&i>=0&&S.role==='child'&&S.child&&S.apps.includes(i)&&!cam)choose(i)};
 $('exs').onclick=e=>{const b=e.target.closest('.ex');if(b)pickApp('sport',+b.dataset.k)};
 
 $('apps').onclick=e=>{const b=e.target.closest('.app');if(!b)return;const i=+b.dataset.i;
@@ -1828,12 +1844,13 @@ const ov=$('ov');
 let bt;
 /* экраны: поворот куба вправо, «Назад» — влево, первый встаёт снизу. Старый экран уходит копией в #gh */
 /* вкладка откидывается назад, когда поверх встаёт экран, и поднимается обратно, когда он закрыт */
-const lean=away=>{const s=document.querySelector('.stage'),k=[{transform:'perspective(900px)',opacity:1},{transform:'perspective(900px) translate3d(0,-7%,-320px) rotateX(38deg)',opacity:0}];s.getAnimations().forEach(a=>a.id==='lean'&&a.cancel());if(!calm())s.animate(away?k:k.reverse(),{id:'lean',duration:away?300:420,easing:'cubic-bezier(.25,.75,.35,1)'})};
+const lean=away=>{if(window.Live)Live.hold(420);const s=document.querySelector('.stage'),k=[{transform:'perspective(900px)',opacity:1},{transform:'perspective(900px) translate3d(0,-7%,-320px) rotateX(38deg)',opacity:0}];if(s.getAnimations)s.getAnimations().forEach(a=>a.id==='lean'&&a.cancel());if(!calm())s.animate(away?k:k.reverse(),{id:'lean',duration:away?300:420,easing:'cubic-bezier(.25,.75,.35,1)'})};
 let DIR='fwd',closeT,ghT;
 const gh=$('gh');
 function show(h,first){
  $('screen').classList.toggle('first',!!first);
  clearTimeout(closeT);clearTimeout(ghT);ov.classList.remove('closing','opening');gh.hidden=true;gh.textContent='';
+ if(window.Live)Live.hold(500);
  const dir=ov.hidden?'up':DIR,old=ov.firstElementChild;DIR='fwd';
  if(dir==='up'){void ov.offsetWidth;ov.classList.add('opening');if(!first)lean(true)}
  else if(old&&!calm()){
@@ -1902,7 +1919,7 @@ ov.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.datas
  else if(a==='login')login();else if(a==='ret')ret();else if(a==='regFresh')regFresh();else if(a==='exit')exit(b);
  else if(a==='inst')install();else if(a==='vFamily')gainWho();else if(a==='gain')gain(b.dataset.w||R.who);else if(a==='gainPar')gainPar();else if(a==='vSelf')regStart('self');else if(a==='selfOk')selfOk();else if(a==='regAppsBack')pickApps('reg');else if(a==='modeGo')modeGo();
  else if(a==='choose')choose(i);else if(a==='giveup')fail('Ты остановился раньше.');
- else if(a==='ex')exercise(+b.dataset.k);else if(a==='cam')camOn();else if(a==='plgo')plankGo(b)};
+ else if(a==='ex')exercise(+b.dataset.k);else if(a==='cam')camAsk();else if(a==='camGo'){exercise(SPORT.findIndex(q=>q.n===SP.x.n));camOn()}else if(a==='camBack')exercise(SPORT.findIndex(q=>q.n===SP.x.n));else if(a==='guard')guardView();else if(a==='gdGo')Guard.allow(b.dataset.v);else if(a==='swapAcc')swapAcc();else if(a==='swapGo'){if(!COPIED&&!b.dataset.sure){b.dataset.sure='1';b.textContent='Код не скопирован. Точно перейти?'}else{mailForget();wipe()}}else if(a==='plgo')plankGo(b)};
 
 /* выбор способа */
 function modes(){return [['study',`Учёба: ${plan(S.level)[0]} вопросов → +${plan(S.level)[1]} мин`],['sport',`Спорт: упражнение → +${S.hard?'8–15':'5–10'} мин`],['simple','Простой: пауза → +2 мин']].filter(m=>S[m[0]])}
@@ -1997,6 +2014,32 @@ function exercise(k){
 }
 /* звук: телефон стоит далеко, подсказки должно быть слышно */
 function beep(f,ms){try{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+ms/1000);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+ms/1000)}catch(e){}}
+/* первый раз объясняем, зачем камера, и только потом телефон спрашивает разрешение */
+function camAsk(){
+ let ok;try{ok=localStorage.getItem('cam-ok')}catch(e){}if(ok)return camOn();
+ const r=(t,d)=>`<div class="tg" style="cursor:default"><div><b>${t}</b><span>${d}</span></div></div>`;
+ show(`<h3>Зачем камера</h3><p><b>Телефон сейчас спросит разрешение на камеру. Это не взлом и не слежка.</b></p>
+ ${r('Считает повторы','Камера видит, как ты двигаешься, и засчитывает каждый повтор.')}${r('Следит за техникой','Подскажет, если присел неглубоко или прогнул спину.')}${r('Видео никуда не уходит','Всё считает сам телефон. Запись не ведётся, никто тебя не увидит.')}${r('Работает только в упражнении','Закончил подход, и камера сразу выключилась.')}
+ <button class="btn" data-a="camGo">Понятно, включить</button><button class="btn ghost" data-a="camBack">Назад</button>`);
+}
+/* настоящий замок: разрешения Android */
+function guardView(){
+ const s=Guard.state(),ok=s.usage&&s.overlay,no=Object.keys(s.found||{}).filter(n=>!s.found[n]);
+ show(`<div id="gd" hidden></div><h3>${ok?'Замок включён':'Включи замок'}</h3><p>${ok?'Теперь телефон сам закрывает выбранные приложения и открывает их, когда время заработано.':'Дай два разрешения, и телефон сам закроет TikTok и всё, что в списке. Откроет, когда время заработано.'}</p>
+ ${Guard.steps(s,'Горизонт').map(([k,t,d,y])=>`<div class="tg gd" style="cursor:default"><div><b>${t}</b><span>${y?'Разрешено':d}</span></div>${y?`<i>${OK}</i>`:`<button class="btn${k==='battery'?' ghost':''}" data-a="gdGo" data-v="${k}">${k==='battery'?'Можно':'Дать'}</button>`}</div>`).join('')}
+ ${ok&&no.length?`<p class="note">Не нашёл на этом телефоне: ${esc(no.join(', '))}. Если приложение есть, впиши его точно так, как написано под иконкой.</p>`:''}
+ <p class="note">Замок видит только название открытого приложения. Сообщения, пароли и видео он не видит и ничего не отправляет.</p>
+ ${ok?'':'<p class="note"><b>Переключатель серый?</b> Открой карточку «Горизонт», нажми три точки вверху и выбери «Разрешить ограниченные настройки». Потом вернись сюда.</p><button class="btn ghost" data-a="gdGo" data-v="info">Открыть карточку</button>'}
+ <button class="btn${ok?'':' ghost'}" data-a="close">${ok?'Готово':'Позже'}</button>`);
+}
+/* другой аккаунт: сначала код, потом выход */
+let COPIED=false;
+async function swapAcc(){
+ COPIED=false;const c=S.child,code=await Account.pack('time',{...Object.fromEntries(KEEP.filter(k=>k!=='open').map(k=>[k,S[k]])),name:c.name,age:c.age||MAIL_AGE,code:c.code});
+ show(`<h3>Сменить аккаунт</h3><p><b>Сначала сохрани прогресс.</b> Скопируй код и отправь его себе. Без кода вернуться в аккаунт ${esc(c.name)} не получится: очки и серия пропадут.</p>
+ <label class="f">Код сохранения<input id="kCode" data-n readonly value="${code}"></label><div class="err" id="rErr" role="status"></div>
+ <button class="btn" data-a="codeCopy">Скопировать код</button><button class="btn ghost" data-a="swapGo">Перейти в другой аккаунт</button><button class="btn ghost" data-a="close">Отмена</button>`);
+}
 async function camOn(){
  const btn=ov.querySelector('[data-a=cam]'),tk=++TK;let st;
  btn.disabled=true;$('camErr').textContent='';
@@ -2007,6 +2050,7 @@ async function camOn(){
   $('camErr').textContent=(e&&e.name==='NotAllowedError'?'Камера не разрешена. ':'Камера не включилась. ')+(self()?'Без камеры упражнение не засчитать, приложение остаётся закрытым. Открой ссылку в Safari или Chrome и разреши камеру.':(window.Native?'Разреши её в настройках телефона: Приложения, Горизонт, Разрешения.':'Открой ссылку в Safari или Chrome и разреши камеру.')+' Или открой приложение по-другому: ответь на вопросы либо сделай паузу.');return;
  }
  if(tk!==TK)return st.getTracks().forEach(t=>t.stop());
+ try{localStorage.setItem('cam-ok',1)}catch(e){}
  cam=st;const v=$('vid');v.srcObject=cam;try{await v.play()}catch(e){}
  if(tk!==TK)return;
  cam.getVideoTracks()[0].onended=()=>{if(tk===TK)fail('Камера отключилась.')};
@@ -2084,8 +2128,9 @@ window.goBack=()=>{
 /* часы и таймеры */
 /* приложение может быть открыто сутками: в полночь счёт начинается заново */
 setInterval(()=>{if(S.day!==today()){Object.assign(S,fresh());save()}if(ov.hidden)drawApps()},1000);
-syncForm();setMode();syncMail();keep.touch();
+syncForm();setMode();syncMail();keep.touch();arm();lockBar();
 if(!S.role||!S.child)welcome();else if(S.role==='parent'&&S.parent)parentView();else if(!S.apps.length)pickApps('first');else if(needAsk())askParent();
+guardOpen();
 }
 </script>
 </body>

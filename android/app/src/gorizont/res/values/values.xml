@@ -2,7 +2,13 @@
 <resources>
     <string name="name">Горизонт</string>
     <string name="start" translatable="false">index.html</string>
+    <string name="lock">Ответь на вопросы или сделай упражнение, и приложение откроется.</string>
     <color name="back">#cfe6f0</color>
+    <color name="ink">#10262d</color>
+    <color name="go">#1d5548</color>
+    <color name="on_go">#ffffff</color>
+    <color name="quiet">#f4fafb</color>
+    <integer name="round">28</integer>
     <style name="App" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/back</item>
         <item name="android:statusBarColor">@color/back</item>

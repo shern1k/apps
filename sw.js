@@ -1,7 +1,7 @@
 /* «Горизонт» открывается без интернета: сначала сеть, а если её нет или она висит, сохранённая копия.
    На одном сайте живут два приложения, поэтому чистим только свои старые копии (они начинаются с APP). */
-const APP = 'gorizont-', NAME = APP + '5';
-const FILES = ['index.html', 'manifest.webmanifest', 'icon.svg', 'config.js', 'account.js', 'trainer.js', 'live.js', 'img/ozero.jpg', 'img/pero.jpg', 'img/gryada.jpg', 'img/gora.jpg'];
+const APP = 'gorizont-', NAME = APP + '6';
+const FILES = ['index.html', 'manifest.webmanifest', 'icon.svg', 'config.js', 'account.js', 'trainer.js', 'live.js', 'guard.js', 'img/ozero.jpg', 'img/pero.jpg', 'img/gryada.jpg', 'img/gora.jpg'];
 /* модель камеры и голос большие и не меняются: один раз скачали, дальше берём из памяти */
 const HEAVY = /\/(pose|voice)\//;
 const FONT = /^fonts\.(googleapis|gstatic)\.com$/;

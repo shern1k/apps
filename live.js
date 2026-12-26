@@ -1,5 +1,5 @@
 /* Живое фото: настоящий снимок рисует видеокарта, ближнее сдвигается сильнее дальнего, поэтому видно глубину.
-   Озеро: рябь, туман, облака и солнце. Зал: лучи из окон и пыль. Мел: облако и крупинки.
+   Озеро: рябь, туман, облака и солнце. Зал: лампы, свет за спиной и пыль. Мел: облако и крупинки.
    Нет видеокарты или просят меньше движения: остаётся обычное фото <img>, которое лежит под холстом. */
 window.Live = (() => {
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -26,14 +26,14 @@ if(k<0.){c*=mix(vec3(1.),vec3(1.,.8,.56),S*exp(-r*2.1)*.95);c*=mix(vec3(1.),vec3
 float my=W+(W-sy)*.5;vec2 m=vec2((u.x-.53)*I*2.2,(u.y-my)*.75);float gl=exp(-length(m)*4.5)*step(0.,k);float sp=smoothstep(.55,.95,n(vec2(u.x*20.+sin(u.y*90.+T)*.6,u.y*230.-T*1.4)));c+=w*gl*(.05+.3*S)+vec3(1.,.95,.8)*sp*gl*(.14+.42*S);
 float mi=fog(vec2(u.x*3.2+T*.035,u.y*11.-T*.01));c=mix(c,vec3(.95,.98,.99),smoothstep(.35,.8,mi)*exp(-abs(u.y-W+.035)*17.)*.62);
 gl_FragColor=vec4(c,1.);}`,
-    /* зал: окна на высоте 0.31–0.41 */
-    gym: `void main(){vec2 u=cover(),p=vec2(.5,.4);float d=clamp(length((u-p)*vec2(1.,1.15))*1.5,0.,1.);u-=K*vec2(.05,.03)*(d-.1);u=p+(u-p)*(1.-.018*d*sin(T*.28));
-vec3 c=texture2D(P,u).rgb,l=soft(u);c=mix(c,l,B);float s=u.x+(u.y-.36)*.42,y=u.y-.34;
-float b=smoothstep(.02,.1,s)*smoothstep(1.3,1.,s)*smoothstep(0.,.08,y)*exp(-y*2.6);b*=.35+.65*smoothstep(.3,.7,n(vec2(s*13.,T*.12)))*(.6+.4*fog(vec2(u.x*4.+T*.05,u.y*4.-T*.03)));
-c+=vec3(.86,.84,.76)*b*.27*(.93+.07*sin(T*.9));
-float t=dust(u+K*.03,9.,vec2(.05,.09))+dust(u+K*.05+.3,15.,vec2(-.04,.07))*.8;c+=vec3(1.,.95,.84)*t*(.12+b*1.2)*(1.-B);
-c+=vec3(.72,.09,.04)*S*exp(-length((v-vec2(.8,1.))*vec2(1.,.8))*2.6)*.6;
-gl_FragColor=vec4(c*mix(vec3(1.),vec3(1.05,1.,.92),.8),1.);}`,
+    /* тёмный зал и человек против света. S: сколько сделано за день, лампы загораются от него к нам */
+    hall: `void main(){vec2 u=cover(),p=vec2(.5,.47);float d=clamp(length((u-p)*vec2(.67,1.))*2.,0.,1.);u-=K*vec2(.05,.03)*(d-.12);
+vec3 c=texture2D(P,u).rgb;c=mix(c,soft(u),B);float l=lum(c),t=u.y<.47?(.47-u.y)/.47:max(0.,(u.y-.7)/.3);
+float on=smoothstep(t*.75-.12,t*.75+.22,S);on*=1.-.35*step(.55,t)*step(.93,n(vec2(T*2.3,4.)));c*=mix(.42,1.15,on);
+float g=exp(-length((u-vec2(.5,.455))*vec2(1.,1.3))*(10.-5.*S));c+=vec3(1.,.72,.32)*g*(.12+.7*S)*mix(.2,1.,smoothstep(.0,.14,l));
+float w=exp(-abs(u.x-.5)*4.5)*smoothstep(.1,.5,u.y);c+=vec3(1.,.8,.5)*w*n(vec2(u.x*7.+T*.16,u.y*4.-T*.12))*(.03+.1*S)*mix(.3,1.,smoothstep(.0,.1,l));
+c+=vec3(1.,.86,.6)*dust(u+K*.04,11.,vec2(.05,.1))*(.1+w*.8)*(1.-B);
+gl_FragColor=vec4(c,1.);}`,
     /* мел: рука стоит, облако плывёт, крупинки падают */
     chalk: `void main(){vec2 u=cover();vec3 l=texture2D(L,u).rgb;float hand=smoothstep(.02,.16,l.r-l.b);u-=K*vec2(.05,.03)*(.25+hand);
 vec2 f=vec2(fog(u*5.+vec2(T*.11,-T*.16)),fog(u*5.+vec2(9.-T*.1,T*.13)))-.5;vec3 c=texture2D(P,u+f*.05*(1.-hand)).rgb;
@@ -62,25 +62,27 @@ gl_FragColor=vec4(c,1.);}`
   addEventListener('pointercancel', rest, { passive: true });
 
   const all = new Set();
-  let raf = 0, last = 0, lx = 9, ly = 9, slow = 0, seen = 0;
-  /* 30 кадров в секунду хватает. Телефон не успевает: рисуем мельче, и так до трёх раз */
+  let raf = 0, last = 0, lx = 0, ly = 0, slow = 0, seen = 0, busy = 0;
+  /* пока экран поворачивается или список листают, фото рисуется реже: вся сила телефона идёт на движение */
+  const hold = ms => { busy = Math.max(busy, performance.now() + ms); };
+  addEventListener('scroll', () => hold(180), { passive: true, capture: true });
+  /* 30 кадров в секунду хватает. Телефон не успевает: рисуем мельче, а если и это тяжело, фото замирает */
   function loop(t) {
     raf = requestAnimationFrame(loop);
     const dt = t - last;
-    if (dt < 30) return;
+    if (dt < (t < busy ? 90 : 30)) return;
     last = t;
     K.x += (K.X - K.x) * .12; K.y += (K.Y - K.y) * .12;
     let drew = false;
     all.forEach(s => { if (!s.cv.isConnected) s.free(); else drew = s.step(t / 1000) || drew; });
-    if (drew && dt < 250) {
-      seen++; if (dt > 45) slow++;
-      if (seen >= 45) { if (slow > 22) all.forEach(s => s.less()); seen = slow = 0; }
+    if (drew && dt < 250 && t > busy + 200) {
+      seen++; if (dt > 42) slow++;
+      if (seen >= 24) { if (slow > 9) all.forEach(s => s.less()); seen = slow = 0; }
     }
-    /* предметы покачиваются сами, даже когда телефон лежит на столе */
-    const ax = K.x + Math.sin(t / 1100) * .5, ay = K.y + Math.cos(t / 1500) * .4;
-    if (Math.abs(ax - lx) + Math.abs(ay - ly) > .012) {
-      lx = ax; ly = ay;
-      document.querySelectorAll('[data-tilt]').forEach(e => { if (e.offsetParent) { e.style.setProperty('--tx', lx.toFixed(3)); e.style.setProperty('--ty', ly.toFixed(3)); } });
+    /* фото-окошки и иконки поворачиваются вслед за телефоном. Меняем только сам предмет, чтобы не пересчитывать весь экран */
+    if (Math.abs(K.x - lx) + Math.abs(K.y - ly) > .03 && t > busy) {
+      lx = K.x; ly = K.y;
+      document.querySelectorAll('.shot[data-tilt],.app .ic').forEach(e => { if (e.offsetParent) { const s = e.matches('.shot'); e.style.transform = `perspective(${s ? 700 : 260}px) rotateX(${(ly * (s ? -8 : -16)).toFixed(1)}deg) rotateY(${(lx * (s ? 10 : 20)).toFixed(1)}deg)`; } });
     }
   }
   const wake = () => { cancelAnimationFrame(raf); raf = 0; if (!document.hidden && !calm()) { last = 0; raf = requestAnimationFrame(loop); } };
@@ -92,25 +94,25 @@ gl_FragColor=vec4(c,1.);}`
   function start(box, kind) {
     const img = box.querySelector('img'), cv = document.createElement('canvas');
     const now = { x: 0, y: 0, z: 1.08, b: 0, s: 0 }, to = { ...now };
-    let gl = null, U = null, q = 1, ready = false, dirty = 2, run = true;
+    let gl = null, U = null, q = 1, ready = false, dirty = 2, run = true, stop = false;
     const me = {
       cv,
       /* x, y, z: куда смотрит камера и насколько близко; b: размытие; s: солнце или красный свет; run: живёт или замерло */
       set(o) { if ('run' in o) run = o.run; Object.assign(to, o); delete to.run; dirty = 2; if (calm()) { Object.assign(now, to); me.draw(4); } return me; },
-      less() { q = Math.max(.4, q * .7); dirty = 2; },
+      less() { if (q <= .4) stop = true; q = Math.max(.4, q * .7); dirty = 2; },
       free() { all.delete(me); const e = gl && gl.getExtension('WEBGL_lose_context'); gl = null; if (e) e.loseContext(); },
       step(t) {
         if (!ready || !gl) return false;
         let go = 0;
         for (const k in now) { const d = to[k] - now[k]; go += Math.abs(d); now[k] += d * .11; }
         if (go > .002) dirty = 2;
-        if (!run && !dirty) return false;
+        if ((!run || stop) && !dirty) return false;
         if (dirty) dirty--;
         return me.draw(t);
       },
       draw(t) {
         if (!ready || !gl) return false;
-        const r = Math.min(devicePixelRatio || 1, 1.5) * q * (now.b > .9 ? .5 : 1), w = Math.round(cv.clientWidth * r), h = Math.round(cv.clientHeight * r);
+        const W = cv.clientWidth, H = cv.clientHeight, r = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(420000 / (W * H || 1))) * q * (now.b > .9 ? .5 : 1), w = Math.round(W * r), h = Math.round(H * r);
         if (!w || !h) return false;
         if (Math.abs(cv.width - w) > 1 || Math.abs(cv.height - h) > 1) { cv.width = w; cv.height = h; }
         gl.viewport(0, 0, cv.width, cv.height);
@@ -156,5 +158,5 @@ gl_FragColor=vec4(c,1.);}`
     if (img.complete && img.naturalWidth) init(); else img.addEventListener('load', init, { once: true });
     return me;
   }
-  return { start, tilt: K };
+  return { start, hold, tilt: K, busy: () => performance.now() < busy };
 })();
