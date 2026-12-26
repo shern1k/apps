@@ -2,7 +2,13 @@
 <resources>
     <string name="name">Акме</string>
     <string name="start" translatable="false">disciplina/index.html</string>
+    <string name="lock">Сделай упражнение, и приложение откроется.</string>
     <color name="back">#0d0d0c</color>
+    <color name="ink">#ece7dc</color>
+    <color name="go">#b8261b</color>
+    <color name="on_go">#ffffff</color>
+    <color name="quiet">#26241f</color>
+    <integer name="round">3</integer>
     <style name="App" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/back</item>
         <item name="android:statusBarColor">@color/back</item>
