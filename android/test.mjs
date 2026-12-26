@@ -78,8 +78,8 @@ const d = new Date(), day = sh('date +%Y-%-m-%-d').trim() || `${d.getFullYear()}
 const APK = f => fs.readdirSync('.').find(x => x.includes(f) && x.endsWith('.apk'));
 fs.mkdirSync('shots', { recursive: true });
 try {
-  await app('app.akme.phone', APK('akme'), 'disc-v1', 9311, o => JSON.stringify({ me: { name: 'robot', age: 16 }, apps: [0, 11], own: ['Clock'], goal: 5, vow: 'Хочу высыпаться', hard: false, days: {}, reps: 0, mins: 0, ex: {}, day, tasks: 0, got: 0, open: o ? { 11: 'UNTIL' } : {} }), 'akme');
-  await app('app.gorizont.phone', APK('gorizont'), 'unlock-v1', 9312, o => JSON.stringify({ mode: 'family', goal: 2, days: {}, promise: '', child: { name: '@robot', age: 15, email: '', code: 'ABC234' }, role: 'child', asked: 1, study: true, simple: true, sport: true, limit: 0, total: 0, apps: [0, 12], custom: ['Clock'], grade: 8, level: '5', day, earned: 0, correct: 0, pts: 0, tasks: 0, bySubj: {}, open: o ? { 12: 'UNTIL' } : {} }), 'gorizont');
-} catch (e) { bad++; console.log('::error::' + e.message); shot('сбой'); console.log(adb('logcat -d -b crash').slice(0, 3000)); }
+  if (process.argv[2] !== 'gorizont') await app('app.akme.phone', APK('akme'), 'disc-v1', 9311, o => JSON.stringify({ me: { name: 'robot', age: 16 }, apps: [0, 11], own: ['Clock'], goal: 5, vow: 'Хочу высыпаться', hard: false, days: {}, reps: 0, mins: 0, ex: {}, day, tasks: 0, got: 0, open: o ? { 11: 'UNTIL' } : {} }), 'akme');
+  if (process.argv[2] !== 'akme') await app('app.gorizont.phone', APK('gorizont'), 'unlock-v1', 9312, o => JSON.stringify({ mode: 'family', goal: 2, days: {}, promise: '', child: { name: '@robot', age: 15, email: '', code: 'ABC234' }, role: 'child', asked: 1, study: true, simple: true, sport: true, limit: 0, total: 0, apps: [0, 12], custom: ['Clock'], grade: 8, level: '5', day, earned: 0, correct: 0, pts: 0, tasks: 0, bySubj: {}, open: o ? { 12: 'UNTIL' } : {} }), 'gorizont');
+} catch (e) { bad++; console.log('::error::' + e.message); try { shot('сбой'); } catch { console.log('эмулятор не отвечает'); } console.log(adb('logcat -d -b crash').slice(0, 3000)); }
 console.log(bad ? `\nНе прошло: ${bad}` : '\nВсё прошло');
 process.exit(bad ? 1 : 0);
