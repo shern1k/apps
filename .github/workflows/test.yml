@@ -42,7 +42,7 @@ jobs:
           profile: pixel_5
           ram-size: 4096M
           disable-animations: false
-          emulator-options: -no-window -gpu ${{ matrix.api == 35 && matrix.app == 'gorizont' && 'swangle_indirect' || 'swiftshader_indirect' }} -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu ${{ matrix.api != 30 && matrix.app == 'gorizont' && 'swangle_indirect' || 'swiftshader_indirect' }} -no-snapshot -noaudio -no-boot-anim
           script: node android/test.mjs ${{ matrix.app }}
       - name: Память
         if: always()
