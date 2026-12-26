@@ -31,26 +31,26 @@ svg{display:block}
 #app{position:relative;width:100%;max-width:480px;height:100%;margin:0 auto;overflow:hidden;background:var(--bg);--turn:cubic-bezier(.25,.75,.35,1)}
 @media(min-width:561px){#app{height:min(100%,860px);box-shadow:0 0 0 1px var(--line)}}
 
-.pit{position:absolute;inset:0;overflow:hidden;background:#0d0d0c}
-#gymPic,#gymPic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#gymPic::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0d0d0c99,#0d0d0c14 70%),linear-gradient(#0d0d0c66,#0d0d0c1f 35%,#0d0d0c1f 55%,#0d0d0ce6 92%)}
-.veil{position:absolute;inset:0;background:#0d0d0cbd;opacity:0;transition:opacity .25s;pointer-events:none}
+.pit{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;background:#0d0d0c}
+#gymPic,#gymPic img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover}
+#gymPic::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(90deg,#0d0d0c99,#0d0d0c14 70%),linear-gradient(#0d0d0c66,#0d0d0c1f 35%,#0d0d0c1f 55%,#0d0d0ce6 92%)}
+.veil{position:absolute;top:0;right:0;bottom:0;left:0;background:#0d0d0cbd;opacity:0;transition:opacity .25s;pointer-events:none}
 #app:not([data-v=home]) .veil,.over .veil{opacity:1}
 #app.intro .veil{opacity:0}
 #app.intro #gymPic::after{background:linear-gradient(#0d0d0cb8,#0d0d0ca6 26%,#0d0d0c1f 46%,#0d0d0c1f 58%,#0d0d0ce6 92%)}
 /* фото-окошко за стеклом */
 .shot{height:140px;flex:none;border-radius:4px;overflow:hidden;position:relative;background:#050504;will-change:transform;box-shadow:0 0 0 1px #4a453b,0 5px 0 #000,0 24px 26px -14px #000}
-.shot span{position:absolute;inset:-4%}
-.shot.gl span{inset:0;transform:none}
+.shot span{position:absolute;top:-4%;right:-4%;bottom:-4%;left:-4%}
+.shot.gl span{top:0;right:0;bottom:0;left:0;transform:none}
 button.g.stick{position:sticky;bottom:0;z-index:2}
 .shot img{width:100%;height:100%;object-fit:cover;display:block}
-.shot::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,#ffffff1f,#fff0 34%)}
+.shot::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(115deg,#ffffff1f,#fff0 34%)}
 
-.bar{position:absolute;inset:0 0 auto;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(16px + var(--st)) 20px 10px;font-weight:600;font-size:14px;transition:opacity .3s}
+.bar{position:absolute;top:0;right:0;bottom:auto;left:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(16px + var(--st)) 20px 10px;font-weight:600;font-size:14px;transition:opacity .3s}
 #hi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stage{position:absolute;inset:0;perspective:1000px;overflow:hidden;touch-action:pan-y;transition:opacity .3s}
+.stage{position:absolute;top:0;right:0;bottom:0;left:0;perspective:1000px;overflow:hidden;touch-action:pan-y;transition:opacity .3s}
 .over .stage,.over .bar,.over .tabs{opacity:0;pointer-events:none}
-.face{position:absolute;inset:0;overflow:hidden auto;padding:calc(62px + var(--st)) 18px calc(88px + var(--sb));display:flex;flex-direction:column;gap:14px;backface-visibility:hidden;scrollbar-width:none}
+.face{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden auto;padding:calc(62px + var(--st)) 18px calc(88px + var(--sb));display:flex;flex-direction:column;gap:14px;backface-visibility:hidden;scrollbar-width:none}
 #app:not([data-v=home]) .bar{background:linear-gradient(#0d0d0c 60%,#0d0d0c00)}
 
 /* кнопки: тяжёлые плиты. Под пальцем проседают */
@@ -137,8 +137,8 @@ button.ex{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items
 .k b{display:block;font:900 48px/1 var(--fat);color:var(--ink)}
 
 /* экраны */
-#ov{position:absolute;inset:0;z-index:3;overflow:hidden}
-.pg{position:absolute;inset:0;overflow:hidden auto;padding:calc(26px + var(--st)) 20px calc(26px + var(--sb));display:flex;flex-direction:column;gap:14px;backface-visibility:hidden;scrollbar-width:none}
+#ov{position:absolute;top:0;right:0;bottom:0;left:0;z-index:3;overflow:hidden}
+.pg{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden auto;padding:calc(26px + var(--st)) 20px calc(26px + var(--sb));display:flex;flex-direction:column;gap:14px;backface-visibility:hidden;scrollbar-width:none}
 .c{text-align:center}
 .end{margin-top:auto}
 label.f{display:grid;gap:6px;font-weight:600;font-size:15px}
@@ -178,9 +178,9 @@ button.pk{display:flex;flex-direction:column;align-items:center;gap:8px;padding:
 
 /* камера */
 .cam{position:relative;border-radius:3px;overflow:hidden;background:#000;height:62vh;height:62dvh;flex:none;box-shadow:0 0 0 1px var(--line)}
-.cam video,.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}
+.cam video,.cam canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}
 .num{position:absolute;right:14px;bottom:12px;width:120px;height:120px;display:grid;place-items:center;color:#fff}
-.num svg{position:absolute;inset:0;transform:rotate(-90deg);fill:none;stroke:#ffffff4d;stroke-width:9}
+.num svg{position:absolute;top:0;right:0;bottom:0;left:0;transform:rotate(-90deg);fill:none;stroke:#ffffff4d;stroke-width:9}
 .num .ar{stroke:var(--hi);transition:stroke-dashoffset .3s var(--go)}
 .num b{font:900 72px/1 var(--fat);text-shadow:0 2px 10px #000}
 .live{position:absolute;left:14px;top:14px;background:#000c;color:#fff;font-size:13px;padding:4px 10px;border-radius:2px}
@@ -189,14 +189,14 @@ button.pk{display:flex;flex-direction:column;align-items:center;gap:8px;padding:
 .cue.bad{color:#ff8a76}
 /* телефон лежит горизонтально: камера на весь экран, подсказка и кнопка поверх */
 @media(orientation:landscape) and (max-height:560px){
- .cam{position:fixed;inset:0;height:auto;border-radius:0;z-index:5}
+ .cam{position:fixed;top:0;right:0;bottom:0;left:0;height:auto;border-radius:0;z-index:5}
  .cam~.cue{position:fixed;left:0;right:0;top:0;z-index:6;min-height:0;padding:14px 160px 22px;background:linear-gradient(#000c,#0000)}
  .cam~[data-a=quit]{position:fixed;left:16px;bottom:14px;z-index:6;width:auto;padding:0 24px}
 }
 
 /* награда */
 .rise{align-self:center;width:210px;height:210px;margin:2vh 0 -6px;position:relative;display:grid;place-items:center}
-.rise>svg{position:absolute;inset:0;width:100%;height:100%}
+.rise>svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
 .rise .big{color:var(--ink);font-size:104px;position:relative}
 .sp{position:absolute;left:50%;top:26%;width:7px;height:7px;pointer-events:none}
 
@@ -364,7 +364,7 @@ const turnIn=(e,ax,d)=>e.animate([{transform:cube(e,ax,ax==='Y'?d*90:-d*90)},{tr
 
 /* экраны поверх вкладок: грани куба, который катится вверх, «Назад» катит вниз */
 /* вкладка откидывается назад, когда поверх встаёт экран, и поднимается обратно, когда он закрыт */
-const lean=away=>{if(window.Live)Live.hold(420);const s=document.querySelector('.stage'),k=[{transform:'perspective(900px)',opacity:1},{transform:'perspective(900px) translate3d(0,-7%,-320px) rotateX(38deg)',opacity:0}];s.getAnimations().forEach(a=>a.id==='lean'&&a.cancel());if(!calm())s.animate(away?k:k.reverse(),{id:'lean',duration:away?300:420,easing:'cubic-bezier(.25,.75,.35,1)'})};
+const lean=away=>{if(window.Live)Live.hold(420);const s=document.querySelector('.stage'),k=[{transform:'perspective(900px)',opacity:1},{transform:'perspective(900px) translate3d(0,-7%,-320px) rotateX(38deg)',opacity:0}];if(s.getAnimations)s.getAnimations().forEach(a=>a.id==='lean'&&a.cancel());if(!calm())s.animate(away?k:k.reverse(),{id:'lean',duration:away?300:420,easing:'cubic-bezier(.25,.75,.35,1)'})};
 let shutT=0;
 function show(h,back,intro){
  clearTimeout(shutT);cancelAnimationFrame(figR);
