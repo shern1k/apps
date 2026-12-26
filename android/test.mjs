@@ -15,15 +15,19 @@ const open = p => sh(`monkey -p ${p} -c android.intent.category.LAUNCHER 1`);
 
 /* страница внутри приложения */
 async function page(pkg, port) {
-  let t;
+  let t; await W(500);
   await until(async () => { const id = sh(`pidof ${pkg}`).trim().split(/\s+/)[0]; if (!id) return false; adb(`forward tcp:${port} localabstract:webview_devtools_remote_${id}`); try { t = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type === 'page' && x.url.includes('appassets')); } catch { } return t; }, 40000);
   if (!t) throw new Error('страница не открылась: ' + pkg);
   const ws = new WebSocket(t.webSocketDebuggerUrl), q = {}; let id = 0;
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
-  ws.onmessage = e => { const m = JSON.parse(e.data); if (q[m.id]) q[m.id](m); };
-  return async x => { const r = await new Promise(y => { q[++id] = y; ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: `(async()=>{${x}})()`, awaitPromise: true, returnByValue: true } })); }); if (r.result?.exceptionDetails) console.log('   страница:', r.result.exceptionDetails.exception?.description?.slice(0, 200)); return r.result?.result?.value; };
+  ws.onmessage = e => { const m = JSON.parse(e.data); if (q[m.id]) q[m.id](m); if (m.method === 'Runtime.exceptionThrown') console.log('   ошибка страницы:', m.params.exceptionDetails.exception?.description?.slice(0, 300)); };
+  ws.send('{"id":0,"method":"Runtime.enable"}');
+  const J = async x => { const r = await new Promise(y => { const k = ++id; q[k] = y; setTimeout(() => y({}), 15000); ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: `(async()=>{${x}})()`, awaitPromise: true, returnByValue: true } })); }); if (r.result?.exceptionDetails) console.log('   страница:', r.result.exceptionDetails.exception?.description?.slice(0, 200)); return r.result?.result?.value; };
+  /* страница готова, когда выполнился весь код приложения */
+  if (!await until(() => J(`return document.readyState==='complete'&&!!window.guardOpen&&!!localStorage`), 40000)) console.log('   страница не готова');
+  return J;
 }
-const CLOCK = sh('pm list packages deskclock').match(/package:(\S+)/)?.[1], OTHER = sh('pm list packages contacts').match(/package:(com\S*contacts)\s/)?.[1];
+const CLOCK = sh('pm list packages deskclock').match(/package:(\S+)/)?.[1], OTHER = sh('pm list packages contacts').match(/package:(com\.(?:google\.)?android\.contacts)\s/)?.[1];
 console.log('Android', sh('getprop ro.build.version.release').trim(), 'часы:', CLOCK, 'другое:', OTHER);
 sh('settings put global window_animation_scale 1'); sh('input keyevent 82');
 
@@ -32,18 +36,19 @@ async function app(pkg, apk, key, port, data, words) {
   console.log(adb(`install -r ${apk}`).trim().split('\n').pop());
   open(pkg);
   let J = await page(pkg, port);
-  await J(`localStorage.setItem('${key}',${JSON.stringify(data(0))});location.reload()`); await W(4000);
+  await J(`localStorage.setItem('${key}',${JSON.stringify(data(0))});setTimeout(()=>location.reload(),300)`); await W(2500);
   J = await page(pkg, port);
   ok('замок виден в приложении', await J('return Guard.can')); ok('сначала замок выключен', !(await J('return Guard.check()')));
   shot(words + '-главный');
   await J(`document.getElementById('lockOn').click()`); await W(1200); shot(words + '-разрешения');
   await J(`document.querySelector('[data-a=gdGo][data-v=usage]').click()`);
   ok('кнопка открывает настройки', await until(() => front().includes('settings')), front()); await W(1200); shot(words + '-настройки-1');
-  sh('input keyevent 4'); await W(1500);
+  sh(`appops set ${pkg} GET_USAGE_STATS allow`);
+  ok('после первого разрешения само вернулось', await until(() => front() === pkg), front()); if (front() !== pkg) open(pkg); await W(1500);
   await J(`document.querySelector('[data-a=gdGo][data-v=overlay]').click()`);
   ok('вторая кнопка открывает настройки', await until(() => front().includes('settings')), front()); await W(1200); shot(words + '-настройки-2');
-  sh(`appops set ${pkg} GET_USAGE_STATS allow`); sh(`appops set ${pkg} SYSTEM_ALERT_WINDOW allow`);
-  sh('input keyevent 4'); await until(() => front() === pkg); await W(2000);
+  sh(`appops set ${pkg} SYSTEM_ALERT_WINDOW allow`);
+  ok('после разрешения само вернулось в приложение', await until(() => front() === pkg), front()); if (front() !== pkg) open(pkg); await W(2000);
   ok('после разрешений замок включился', await J('return Guard.ok()'));
   ok('экран обновился сам', /Замок включён/i.test(await J(`return document.getElementById('ov').innerText`)));
   ok('нашёл «Часы» на телефоне', await J(`return Object.values(Guard.state().found).some(Boolean)`), await J('return JSON.stringify(Guard.state())')); shot(words + '-включён');
@@ -59,7 +64,7 @@ async function app(pkg, apk, key, port, data, words) {
   ok('кнопка «Заработать время» есть', await tapText('Заработать время')); ok('открылось наше приложение', await until(() => front() === pkg && !cover(pkg)), front()); await W(1500); shot(words + '-заработать');
   const say = await J(`return document.getElementById('ov').innerText`); ok('сразу экран этого приложения', /clock/i.test(say || ''), say?.slice(0, 120));
 
-  await J(`localStorage.setItem('${key}',${JSON.stringify(data(1))}.replace('"UNTIL"',Date.now()+16000));location.reload()`); await W(4000);
+  await J(`localStorage.setItem('${key}',${JSON.stringify(data(1))}.replace('"UNTIL"',Date.now()+22000));setTimeout(()=>location.reload(),300)`); await W(2500); J = await page(pkg, port);
   open(CLOCK); await W(4000); ok('заработал время: приложение открыто', !cover(pkg) && front() === CLOCK, front()); shot(words + '-открыто');
   ok('время вышло: закрылось само', await until(() => cover(pkg), 20000)); await W(700); shot(words + '-время-вышло'); await tapText('Закрыть');
 
