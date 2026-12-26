@@ -31,7 +31,7 @@ async function link(pkg, port) {
 }
 const CLOCK = sh('pm list packages deskclock').match(/package:(\S+)/)?.[1], OTHER = sh('pm list packages contacts').match(/package:(com\.(?:google\.)?android\.contacts)\s/)?.[1];
 console.log('Android', sh('getprop ro.build.version.release').trim(), 'часы:', CLOCK, 'другое:', OTHER);
-sh('settings put global window_animation_scale 1'); sh('input keyevent 82');
+sh('settings put global hide_error_dialogs 1'); sh('settings put global window_animation_scale 1'); sh('input keyevent 82');
 
 async function app(pkg, apk, key, port, data, words) {
   console.log('\n== ' + pkg);
