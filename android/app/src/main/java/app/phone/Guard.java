@@ -236,10 +236,10 @@ public class Guard extends Service {
     @Override
     public IBinder onBind(Intent i) { return null; }
 
-    /** Что сейчас на экране. Android сообщает об этом событиями, берём последнее. */
+    /** Что сейчас на экране. Android сообщает об этом событиями, берём последнее. На медленном телефоне событие может опоздать, поэтому смотрим минуту назад. */
     private void look() {
         long now = System.currentTimeMillis();
-        UsageEvents all = getSystemService(UsageStatsManager.class).queryEvents(seen == 0 ? now - 3 * 3600_000L : seen - 4000, now);
+        UsageEvents all = getSystemService(UsageStatsManager.class).queryEvents(seen == 0 ? now - 3 * 3600_000L : seen - 60_000, now);
         seen = now;
         UsageEvents.Event e = new UsageEvents.Event();
         while (all != null && all.hasNextEvent()) {
