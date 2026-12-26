@@ -23,7 +23,7 @@ jobs:
       - name: Сборка
         run: |
           mkdir -p site
-          cp index.html auth.html privacy.html sw.js manifest.webmanifest icon.svg config.js account.js trainer.js live.js guard.js site/
+          cp index.html auth.html privacy.html sw.js manifest.webmanifest icon.svg config.js account.js plus.js trainer.js live.js guard.js site/
           cp -r disciplina img fonts voice site/
           bash android/pack.sh
           gradle -p android assembleDebug --no-daemon --stacktrace

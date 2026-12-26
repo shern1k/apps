@@ -2,7 +2,7 @@
 # Раскладывает папку site: общее в pack/all, своё каждому приложению. Так в APK нет чужих фото и шрифтов.
 set -e
 S=site; P=pack; rm -rf $P; mkdir -p $P/all $P/gorizont/{img,fonts} $P/akme/{img,fonts}
-cp $S/{privacy.html,config.js,account.js,trainer.js,live.js,guard.js} $P/all/
+cp $S/{privacy.html,config.js,account.js,plus.js,trainer.js,live.js,guard.js} $P/all/
 [ ! -d $S/voice ] || cp -r $S/voice $P/all/
 if [ -d $S/pose ]; then
   cp -r $S/pose $P/all/

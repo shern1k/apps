@@ -130,6 +130,17 @@ button.ex{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items
 .fig circle{fill:var(--hot);stroke:none}
 .fig.L{width:100%;height:min(34vh,270px)}
 .fig .gr{stroke:#ece7dc40;stroke-width:2}
+.pts{font:900 34px/1 var(--fat);color:var(--hi)}
+.lv>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px;color:var(--soft);font-size:14px}.lv b{white-space:nowrap;font:900 40px/1 var(--fat);color:var(--ink)}
+.rt{display:grid;gap:8px;flex:none}.rt>div{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 12px;border-radius:3px;background:var(--slab);box-shadow:inset 0 0 0 1px var(--line)}
+.rt i{font:900 30px/1 var(--fat);width:1.1em;text-align:center;color:var(--soft)}.rt span{flex:1;min-width:0;font-size:14px;line-height:1.3;color:var(--soft)}.rt b{display:block;font-size:17px;color:var(--ink);overflow-wrap:anywhere}.rt em{font:900 32px/1 var(--fat);color:var(--ink)}
+.rt .my{background:var(--ink);box-shadow:none}.rt .my :is(i,b,em){color:#0d0d0c}.rt .my span{color:#4a463e}
+.rt button{font-size:22px!important;border:0;background:none;font:inherit;color:var(--soft);min-width:44px;min-height:44px;cursor:pointer}
+.owq{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;flex:none}.owq button{min-height:52px;border:0;border-radius:3px;background:var(--slab);box-shadow:inset 0 0 0 1px var(--line);font:900 26px/1 var(--fat);color:var(--ink);cursor:pointer}.owq button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#owN{font:900 48px/1 var(--fat);min-height:76px;text-align:center}.ow{min-height:86px;text-align:center;flex:none}.ow b{display:block;font:900 40px/1.1 var(--fat);color:var(--ink)}.ow span{font-size:14px;color:var(--soft)}.ow.no b{color:var(--hi)}
+.pns{display:grid;gap:10px;flex:none}.pn{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px;padding:12px 16px;text-align:start;border:0;border-radius:3px;font:inherit;font-size:14px;line-height:1.3;color:var(--soft);background:var(--slab);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}.pn b{display:block;font-size:18px;color:var(--ink)}.pn em{font:900 40px/1 var(--fat);color:var(--ink)}
+.pn[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--hot)}.pn:focus-visible,.rt button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.note a{color:var(--ink)}
 .tag{display:inline-block;color:var(--hi);font-weight:700;font-size:14px}
 
 /* путь */
@@ -251,7 +262,7 @@ button.pk{display:flex;flex-direction:column;align-items:center;gap:8px;padding:
 </div>
 </main>
 <!-- общие файлы лежат папкой выше, а на странице Claude рядом -->
-<script>['config','account','trainer','live','guard'].forEach(n=>document.write('<script src="'+(/claudeusercontent/.test(location.host)?'':'../')+n+'.js"><\/script>'))</script>
+<script>['config','account','plus','trainer','live','guard'].forEach(n=>document.write('<script src="'+(/claudeusercontent/.test(location.host)?'':'../')+n+'.js"><\/script>'))</script>
 <script>
 {
 const $=i=>document.getElementById(i),app=$('app'),ov=$('ov'),KEY='disc-v1';
@@ -302,14 +313,16 @@ const dayNo=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth()
 const chal=()=>[0,5,3,2,7,4,1,6,9,8][dayNo()%10],phrase=()=>PH[dayNo()%PH.length];
 const pl=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c,dw=n=>pl(n,'день','дня','дней'),mw=n=>pl(n,'минуту','минуты','минут');
 const zero=()=>({day:today(),tasks:0,got:0,open:{}});
-const blank=()=>({me:null,apps:[],own:[],goal:2,vow:'',hard:false,days:{},reps:0,mins:0,ex:{},...zero()});
+const blank=()=>({me:null,apps:[],own:[],goal:2,vow:'',hard:false,days:{},reps:0,mins:0,ex:{},pts:-1,wk:0,wp:0,fr:[],since:0,...zero()});
 let S=blank();try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const hd=window.claude?.hot?.data;if(hd&&hd.S)Object.assign(S,hd.S);
 if(S.day!==today())Object.assign(S,zero());
+/* раньше очков не было: считаем их по сделанным упражнениям */
+const old=()=>{if(!(S.pts>=0))S.pts=Object.entries(S.ex).reduce((a,[k,n])=>a+(EX[k]?Math.round(n/(EX[k].reps||1)*Plus.pts(EX[k])):0),0)};old();
 let keep=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(keep)keep.touch();arm()};
 /* список для настоящего замка: он есть только в APK */
-const arm=()=>Guard.sync(S.me&&S.apps.length,S.apps.filter(i=>APPS[i]).map(i=>({n:APPS[i].n,until:S.open[i]||0})),S.vow);
+const arm=()=>Guard.sync(S.me&&S.apps.length&&!Plus.over(S),S.apps.filter(i=>APPS[i]).map(i=>({n:APPS[i].n,until:S.open[i]||0})),S.vow);
 window.claude?.hot?.snapshot?.(()=>({S}));
 const BASE=APPS.length,ownApp=n=>({n,c:['#2f7f86','#b0663c','#54709e','#94607f'][APPS.length%4],t:`<b>${esc([...n][0].toUpperCase())}</b>`});
 S.own.forEach(n=>APPS.push(ownApp(n)));S.apps=S.apps.filter(i=>APPS[i]);
@@ -436,12 +449,12 @@ async function syncMail(){
  mailing=false;
 }
 /* прогресс в аккаунте: что сохраняем и как возвращаем при входе */
-const KEEP=['goal','vow','hard','days','reps','mins','ex','apps','own','day','tasks','got','open','gold'];
+const KEEP=['goal','vow','hard','days','reps','mins','ex','apps','own','day','tasks','got','open','gold','pts','wk','wp','fr','since'];
 const pick=s=>Object.fromEntries(KEEP.filter(k=>k!=='open').map(k=>[k,s[k]]));
 keep=Account.keeper('disc',()=>canMail()&&S.me.sent&&!S.me.out?{email:S.me.mail,key:S.me.key,data:Object.fromEntries(KEEP.map(k=>[k,S[k]]))}:null,()=>{if(S.me){S.me.out=1;save()}});
 function restore(r){
  let d={};try{d=JSON.parse(r.data||'{}')||{}}catch(e){}
- S=blank();KEEP.forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});if(S.day!==today())Object.assign(S,zero());
+ S=blank();KEEP.forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});if(S.day!==today())Object.assign(S,zero());old();
  APPS.length=BASE;S.own.forEach(n=>APPS.push(ownApp(n)));S.apps=S.apps.filter(i=>APPS[i]);
  S.me={name:r.name.replace(/^@/,''),age:r.age||MAIL_AGE,via:R.via,mail:r.email,news:!!r.news,pass:r.pass};
  rowKey=key=null;save();draw();syncMail();
@@ -453,7 +466,7 @@ addEventListener('online',()=>syncMail());
 const st=n=>R.login?'':`<div class="st" role="img" aria-label="Шаг ${n} из 5">${[1,2,3,4,5].map(k=>`<i class="${k<=n?'on':''}${k===n?' cur':''}"></i>`).join('')}</div>`;
 function intro(){
  R={};app.dataset.p=0;lift(.6);
- show(`<h2 class="name" aria-label="Акме">${[...'Акме'].map(x=>`<i aria-hidden="true">${x}</i>`).join('')}</h2><p>Дисциплина сильнее настроения.<br>Докажи это себе сегодня.</p>${btn('Регистрация','gain',null,'p end')}${btn('Войти','login')}${instBtn()}<p class="note">Упражнение перед камерой открывает TikTok, YouTube и игры на несколько минут.</p>`,false,true);
+ show(`<h2 class="name" aria-label="Акме">${[...'Акме'].map(x=>`<i aria-hidden="true">${x}</i>`).join('')}</h2><p>Дисциплина сильнее настроения.<br>Докажи это себе сегодня.</p>${btn('Регистрация','gain',null,'p end')}${btn('Войти','login')}${instBtn()}${btn('Почему это безопасно','safe','intro')}<p class="note">Упражнение перед камерой открывает TikTok, YouTube и игры на несколько минут.</p>`,false,true);
  if(!calm())ov.querySelectorAll('.name i').forEach((x,i)=>x.animate([{opacity:0,transform:'scale(1.9)'},{opacity:1,transform:'none'}],{duration:190,delay:120+i*110,easing:'cubic-bezier(.6,0,.9,.6)',fill:'backwards'}));
 }
 /* результат до регистрации. Числа считаются из ответа, обещаний «точно будет» здесь быть не должно */
@@ -557,13 +570,13 @@ const A={
  lvl(v){S.hard=v==='1';save();document.querySelectorAll('.lst').forEach(l=>l.innerHTML=exList());document.querySelectorAll('.seg').forEach(s=>s.innerHTML=segs());draw()},
  ex(k,b){k=+k;if(SP.i==null||!b.closest('#ov')){SP={};return S.apps.length===1?(SP.i=S.apps[0],start(k)):whichApp(k)}start(k)},
  for(v){const [i,k]=v.split(',').map(Number);SP={i};start(k)},
- again(k){start(+k)},list(){lock(SP.i,true)},/* первый раз объясняем, зачем камера, и только потом телефон спрашивает разрешение */
+ again(k){start(+k,SP.own)},list(){lock(SP.i,true)},/* первый раз объясняем, зачем камера, и только потом телефон спрашивает разрешение */
  cam(v,b){let ok;try{ok=localStorage.getItem('cam-ok')}catch(e){}ok?camOn(b):A.camWhy()},
  camWhy(){show(`<h2>Зачем камера</h2><p><b>Телефон сейчас спросит разрешение на камеру. Это не взлом и не слежка.</b></p>${row('Считает повторы','Камера видит, как ты двигаешься, и засчитывает каждый повтор.')}${row('Следит за техникой','Подскажет, если присел неглубоко или прогнул спину.')}${row('Видео никуда не уходит','Всё считает сам телефон. Запись не ведётся, никто тебя не увидит.')}${row('Работает только в упражнении','Закончил подход, и камера сразу выключилась.')}<div class="err" id="err" role="status"></div>${btn('Понятно, включить','camGo',null,'p')}${btn('Назад','again',SP.x.k)}`)},
  camGo(v,b){camOn(b)},
  /* настоящий замок: разрешения Android */
  guard(v,b){
-  const s=Guard.state(),more=Guard.extra(s),t=Guard.step(s,'Акме'),no=Object.keys(s.found||{}).filter(n=>!s.found[n]),ol=l=>`<ol class="st">${l.map(x=>`<li>${x}</li>`).join('')}</ol>`,priv='<p class="note">Замок видит только название открытого приложения. Сообщения, пароли и видео он не видит и ничего не отправляет.</p>';
+  const s=Guard.state(),more=Guard.extra(s),t=Guard.step(s,'Акме'),no=Object.keys(s.found||{}).filter(n=>!s.found[n]),ol=l=>`<ol class="st">${l.map(x=>`<li>${x}</li>`).join('')}</ol>`,priv='<p class="note">Вирусов нет. Замок видит только название открытого приложения. Сообщения, пароли и видео он не видит и ничего не отправляет.</p>'+btn('Почему это безопасно','safe','guard');
   if(S.me)Guard.due(S.me.name);
   if(t.k)return show(`<div id="gd" hidden></div><h2>Включи замок</h2><p>Пока он выключен, TikTok и всё, что ты выбрал, открывается как обычно.</p><div class="sg"><i class="on"></i><i class="${t.num>1?'on':''}"></i></div><h3>Шаг ${t.num} из 2. ${t.name}</h3>${t.stuck?`<p><b>Телефон не дал включить?</b> Это защита Android: так он встречает приложения не из Google Play. Сделай так:</p>${ol(t.fix)}${btn('Открыть карточку «Акме»','gdGo','info','p')}${btn('Открыть настройки','gdGo',t.k)}<p class="note">Нет такого пункта? Сначала нажми «Открыть настройки» и попробуй включить переключатель. После отказа пункт появится. Если телефоном управляют родители, попроси их.</p>`:`<p>${t.why}</p>${ol(t.how)}${btn('Открыть настройки','gdGo',t.k,'p')}${btn('Телефон не даёт включить','gdHelp')}`}${btn('Позже','close')}${priv}`,b);
   show(`<div id="gd" hidden></div><h2>Замок включён</h2><p>Теперь телефон сам закрывает то, что ты выбрал. Сделаешь упражнение, и он откроет.</p>${more?`<div class="tg gd"><div><b>${more.t}</b><span>${more.d}</span></div>${btn('Открыть','gdGo','info','hot')}</div>`:''}${s.battery?'':`<div class="tg gd"><div><b>Работать всё время</b><span>Чтобы телефон не выключил замок ради заряда.</span></div>${btn('Можно','gdGo','battery')}</div>`}${no.length?`<p class="note">Не нашёл на этом телефоне: ${esc(no.join(', '))}. Если приложение есть, впиши его точно так, как написано под иконкой.</p>`:''}${priv}${btn('Готово','close',null,'p')}`,b)},
@@ -580,6 +593,7 @@ const A={
  wipe(v,b){if(b.dataset.s){if(mails()&&S.me&&S.me.sent)mailPost({del:true,email:S.me.mail,key:S.me.key}).catch(()=>{});return clear()}b.dataset.s=1;b.textContent='Точно удалить? Нажми ещё раз'}
 };
 const MAIL={vk:['через VK'],yandex:['через Яндекс','name@yandex.ru',/^[^\s@]+@(ya\.ru|narod\.ru|yandex\.[a-z.]{2,6})$/i,'Адрес должен заканчиваться на @yandex.ru или @ya.ru. Проверь, нет ли опечатки.'],mailru:['через Mail.ru','name@mail.ru',/^[^\s@]+@(mail|inbox|list|bk|internet)\.ru$/i,'Адрес должен заканчиваться на @mail.ru, @bk.ru, @inbox.ru или @list.ru. Проверь, нет ли опечатки.'],google:['через Google','name@gmail.com',/^[a-z0-9](\.?[a-z0-9]){4,29}(\+[^\s@]*)?@(gmail|googlemail)\.com$/i,'Адрес должен заканчиваться на @gmail.com. Проверь, нет ли опечатки.'],apple:['через Apple','name@icloud.com',/^[^\s@]+@[^\s@]+\.[^\s@]+$/,'Похоже, в адресе ошибка. Пример: name@icloud.com'],mail:['по почте','name@mail.ru',/^[^\s@]+@[^\s@]+\.[^\s@]+$/,'Похоже, в адресе ошибка. Пример: name@mail.ru']};
+Object.assign(A,Plus.screens({app:'disc',h:'h2',err:'err',S:()=>S,me:()=>({name:S.me.name,total:S.pts,streak:streak()}),show:h=>show(h),btn:(t,a,v,p)=>btn(t,a,v,p?'p':''),save:()=>save(),minor:()=>S.me.age<18,ex:()=>plan(SP.x.k),now:()=>SP.own,go:n=>start(SP.x.k,n)}));
 function oops(t){const e=$('err');e.textContent=t;e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');e.scrollIntoView({block:'nearest'})}
 let P={set:new Set()};
 const pk=i=>`<button type="button" class="g pk" data-a="pk" data-v="${i}" aria-pressed="${P.set.has(i)}">${icon(APPS[i],OK)}${esc(APPS[i].n)}</button>`;
@@ -619,7 +633,7 @@ function draw(){
  $('pips').classList.toggle('many',S.goal>8);$('pips').innerHTML=Array.from({length:S.goal},(_,j)=>`<i${done||j<S.tasks?' class="on"':''}></i>`).join('');
  $('hero').setAttribute('aria-label',`${n} ${dw(n)} подряд. Сегодня ${Math.min(S.tasks,S.goal)} из ${S.goal}. Открыть путь`);
  $('goS').textContent=`Вызов дня: ${x.n.toLowerCase()}, ${amount(x)}`;
- $('hi').textContent='@'+S.me.name;prep();
+ $('hi').textContent='@'+S.me.name+' · ур. '+Plus.level(S.pts).n;prep();
 }
 /* вернулись из настроек телефона: обновляем экран разрешений */
 const lockBar=()=>{$('lockOn').hidden=!Guard.can||Guard.ok()||!S.me};
@@ -630,7 +644,7 @@ $('row').onclick=e=>{const b=e.target.closest('.app');if(!b)return;const i=+b.da
 $('go').onclick=()=>{SP={};const k=chal();S.apps.length===1?(SP.i=S.apps[0],start(k)):whichApp(k)};
 $('hero').onclick=()=>goTab(2);
 const segs=()=>[['0','Обычный'],['1','Сложный']].map(([v,n])=>`<button type="button" data-a="lvl" data-v="${v}" aria-pressed="${(v==='1')===!!S.hard}">${n}</button>`).join('');
-const exList=()=>EX.map((_,k)=>{const x=plan(k);return `<button type="button" class="g ex" data-a="ex" data-v="${k}">${figSVG(x,1)}<span><b>${x.n}</b>${amount(x)}${k===chal()?'<br><span class="tag">Вызов дня</span>':''}</span><em>+${x.min} мин</em></button>`}).join('');
+const exList=()=>EX.map((_,k)=>{const x=plan(k);return `<button type="button" class="g ex" data-a="ex" data-v="${k}">${figSVG(x,1)}<span><b>${x.n}</b>${amount(x)}, ${Plus.ptsW(Plus.pts(x,S.hard))}${k===chal()?'<br><span class="tag">Вызов дня</span>':''}</span><em>+${x.min} мин</em></button>`}).join('');
 /* потянулся к закрытому приложению: сначала своё обещание, потом упражнение */
 function lock(i,b){
  SP={i};const l=left(i);
@@ -649,13 +663,13 @@ function prep(){clearTimeout(prepT);prepT=setTimeout(()=>(window.requestIdleCall
 function fill(f){
  if(f.id==='gym')put(f,`<div class="shot" data-tilt aria-hidden="true"><span><img src="../img/ganteli.jpg" alt=""></span></div><h2>Тренировка</h2><p>Всего повторений: <b>${S.reps}</b></p><div class="seg g">${segs()}</div><div class="list lst">${exList()}</div>`);
  if(f.id==='way')way(f);
- if(f.id==='me')put(f,`<h2><span class="u">@${esc(S.me.name)}</span></h2>${S.me.mail?`<p>${esc(S.me.mail)}</p>`:''}${saved()}${S.vow?`<p class="vow">«${esc(S.vow)}»</p>`:''}<div class="k"><div class="g"><b>${S.mins}</b>${pl(S.mins,'минута','минуты','минут')} заработано</div><div class="g"><b>${S.reps}</b>${pl(S.reps,'повторение','повторения','повторений')}</div></div>${newsRow()}${saved()?'':btn('Сохранить прогресс','keepCode')}${btn('Норма и обещание','vow')}${btn('Приложения под замком: '+S.apps.length,'edit')}${Guard.can?btn('Замок на приложениях: '+(Guard.ok()?'включён':'выключен'),'guard'):''}${btn('Как это работает','help')}${instBtn()}${mails()&&canMail()&&S.me.sent?btn('Выйти из аккаунта','exit'):''}${btn('Сменить аккаунт','swap')}${btn('Удалить аккаунт','wipe')}<p class="note">Хочешь перейти в другой аккаунт? Сначала нажми «Сохранить прогресс» и скопируй код. По нему ты вернёшься сюда.</p>`);
+ if(f.id==='me')put(f,`<h2><span class="u">@${esc(S.me.name)}</span></h2>${S.me.mail?`<p>${esc(S.me.mail)}</p>`:''}${saved()}${S.vow?`<p class="vow">«${esc(S.vow)}»</p>`:''}<div class="k"><div class="g"><b>${S.mins}</b>${pl(S.mins,'минута','минуты','минут')} заработано</div><div class="g"><b>${S.reps}</b>${pl(S.reps,'повторение','повторения','повторений')}</div><div class="g"><b>${Plus.level(S.pts).n}</b>уровень</div><div class="g"><b>${S.pts}</b>${pl(S.pts,'очко','очка','очков')}</div></div>${btn('Рейтинг недели','rate')}${btn('Подписка','pay')}${newsRow()}${saved()?'':btn('Сохранить прогресс','keepCode')}${btn('Норма и обещание','vow')}${btn('Приложения под замком: '+S.apps.length,'edit')}${Guard.can?btn('Замок на приложениях: '+(Guard.ok()?'включён':'выключен'),'guard'):''}${btn('Как это работает','help')}${btn('Почему это безопасно','safe')}${instBtn()}${mails()&&canMail()&&S.me.sent?btn('Выйти из аккаунта','exit'):''}${btn('Сменить аккаунт','swap')}${btn('Удалить аккаунт','wipe')}<p class="note">Хочешь перейти в другой аккаунт? Сначала нажми «Сохранить прогресс» и скопируй код. По нему ты вернёшься сюда.</p>`);
 }
 function way(f){
  const r=rank(),n=streak(),d=new Date(),now=today(),end=Date.now();d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7-28);let c='';
  for(let k=0;k<35;k++){const q=dk(d),v=S.days[q];c+=`<i class="${v===2?'gold ':v?'on ':''}${q===now?'now':d>end?'far':''}">${d.getDate()}</i>`;d.setDate(d.getDate()+1)}
  const w=r.nx?r.nx[0]-r.t:0,top=Object.entries(S.ex).sort((a,b)=>b[1]-a[1])[0];
- put(f,`<div><h2 class="rank">${r.n}</h2><p style="margin-top:8px">${r.nx?`До звания «${r.nx[1]}» ещё ${w} ${dw(w)} с нормой`:'Все звания взяты. Держи планку.'}</p></div><div class="prog"><i style="width:${r.p*100}%"></i></div><div class="cal">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>`<span>${x}</span>`).join('')}${c}</div><p class="note">Красный: норма сделана. Белый: сделан и вызов дня.</p><div class="k"><div class="g"><b>${n}</b>${dw(n)} подряд</div><div class="g"><b>${best()}</b>лучшая серия</div><div class="g"><b>${r.t}</b>${dw(r.t)} с нормой</div><div class="g"><b>${top?top[1]:0}</b>${top?EX[top[0]].w?pl(top[1],...EX[top[0]].w):'подходов: '+EX[top[0]].n.toLowerCase():'любимое упражнение'}</div></div>`);
+ put(f,`${Plus.levelHTML(S.pts)}${btn(`Рейтинг недели: ${Plus.ptsW(Plus.weekPts(S))}`,'rate',null,'p')}<div><h2 class="rank">${r.n}</h2><p style="margin-top:8px">${r.nx?`До звания «${r.nx[1]}» ещё ${w} ${dw(w)} с нормой`:'Все звания взяты. Держи планку.'}</p></div><div class="prog"><i style="width:${r.p*100}%"></i></div><div class="cal">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>`<span>${x}</span>`).join('')}${c}</div><p class="note">Красный: норма сделана. Белый: сделан и вызов дня.</p><div class="k"><div class="g"><b>${n}</b>${dw(n)} подряд</div><div class="g"><b>${best()}</b>лучшая серия</div><div class="g"><b>${r.t}</b>${dw(r.t)} с нормой</div><div class="g"><b>${top?top[1]:0}</b>${top?EX[top[0]].w?pl(top[1],...EX[top[0]].w):'подходов: '+EX[top[0]].n.toLowerCase():'любимое упражнение'}</div></div>`);
 }
 function settle(){clearTimeout(tT);an.forEach(a=>a.cancel());an=[];faces.forEach((f,k)=>{f.hidden=false;f.inert=k!==TAB;f.classList.toggle('off',k!==TAB)})}
 function goTab(n,fast){
@@ -675,21 +689,22 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.c
 ov.addEventListener('input',e=>{if(e.target.id==='gH'||e.target.id==='gM'){$('err').textContent='';hSum()}});
 ov.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();const b=e.target.id==='pNew'?ov.querySelector('[data-a=pkAdd]'):ov.querySelector('.pg:not(.out) .p');if(b)b.click()}});
 A.age=(f=>(v,b)=>f(v,v==='back'))(A.age);A.how=(f=>(v,b)=>f(v,v==='back'))(A.how);A.deal=(f=>()=>f(0,false))(A.deal);
-function how(){show(`<h2>Как это работает</h2><p><b>Замок.</b> Приложение открывается только после упражнения. Не доделал, значит, оно остаётся закрытым.</p><p><b>Камера.</b> Находит точки на теле: плечи, локти, таз, колени, стопы. По ним меряет углы. Отжимание засчитано, если локти согнулись до прямого угла, а тело осталось прямым. Приседание, если бёдра дошли до параллели с полом. Потом нужно полностью выпрямиться. В планке время идёт, только пока держишь позу. Видео никуда не отправляется.</p><p><b>Чего она не видит.</b> Круглую спину и колени внутрь, а если отжимаешься лицом к телефону, то и поясницу. За этим следи сам. Может ошибаться, если темно или одежда очень широкая.</p><p><b>Вес.</b> Чугунный блин поднимается с каждым упражнением. Норма сделана, и он наверху.</p><p><b>Звания.</b> Их дают за дни с нормой, и они не сгорают. Серия дней подряд сгорает, если пропустить день.</p><p class="note">${Guard.note} Если что-то болит, остановись.</p>${btn('Понятно','close',null,'p')}`)}
+function how(){show(`<h2>Как это работает</h2><p><b>Замок.</b> Приложение открывается только после упражнения. Не доделал, значит, оно остаётся закрытым.</p><p><b>Камера.</b> Находит точки на теле: плечи, локти, таз, колени, стопы. По ним меряет углы. Отжимание засчитано, если локти согнулись до прямого угла, а тело осталось прямым. Приседание, если бёдра дошли до параллели с полом. Потом нужно полностью выпрямиться. В планке время идёт, только пока держишь позу. Видео никуда не отправляется.</p><p><b>Чего она не видит.</b> Круглую спину и колени внутрь, а если отжимаешься лицом к телефону, то и поясницу. За этим следи сам. Может ошибаться, если темно или одежда очень широкая.</p><p><b>Вес.</b> Чугунный блин поднимается с каждым упражнением. Норма сделана, и он наверху.</p><p><b>Очки и уровень.</b> Чем труднее упражнение, тем больше очков: от 10 за приседания до 30 за бёрпи. В сложном режиме вдвое больше. Очки поднимают уровень и место в рейтинге недели.</p><p><b>Звания.</b> Их дают за дни с нормой, и они не сгорают. Серия дней подряд сгорает, если пропустить день.</p><p class="note">${Guard.note} Если что-то болит, остановись.</p>${btn('Понятно','close',null,'p')}`)}
 
 /* упражнение */
 let SP={},cam=null,TK=0,WL=null,AC=null;
 const ring=x=>`<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><circle class="ar" id="arc" cx="60" cy="60" r="52" stroke-dasharray="327" stroke-dashoffset="327"/></svg><b id="num">${x.reps?0:x.sec}</b>`;
-function start(k){
- const x=plan(k);SP={i:SP.i,x,n:0,left:x.sec||0};
- show(`<h2>${x.n}</h2><p>${x.t}</p><div id="coach">${figSVG(x,0,1)}</div><p><b>${amount(x)}, +${x.min} мин для ${esc(APPS[SP.i].n)}.</b> ${Trainer.place(x.cv)} Не помещаешься? Поставь телефон горизонтально.</p><div class="err" id="err" role="status"></div>${btn('Включить камеру','cam',null,'p')}${btn('Другое упражнение','list')}`);
+function start(k,own){
+ if(Plus.over(S))return A.pay();
+ const b=plan(k),x=own?Plus.own(b,own,S.hard):b;SP={i:SP.i,x,own,n:0,left:x.sec||0};
+ show(`<h2>${x.n}</h2><p>${x.t}</p><div id="coach">${figSVG(x,0,1)}</div><p><b>${amount(x)}, +${x.min} мин для ${esc(APPS[SP.i].n)}, ${Plus.ptsW(Plus.pts(x,S.hard))}.</b> ${Trainer.place(x.cv)} Не помещаешься? Поставь телефон горизонтально.</p><div class="err" id="err" role="status"></div>${btn('Включить камеру','cam',null,'p')}${btn(x.reps?'Вписать своё число':'Вписать своё время','own')}${btn('Другое упражнение','list')}`);
  coach(x);
 }
 function beep(f,ms){try{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+ms/1000);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+ms/1000)}catch(e){}}
 async function camOn(b){
  const tk=++TK;let s;b.disabled=true;$('err').textContent='';
  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();Trainer.voiceOn(AC)}catch(e){}
- try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false})}
+ try{s=await Trainer.camera()}
  catch(e){if(tk!==TK)return;b.disabled=false;return oops((e&&e.name==='NotAllowedError'?'Камера не разрешена. ':'Камера не включилась. ')+'Без неё упражнение не засчитать. '+(window.Native?'Разреши её в настройках телефона: Приложения, Акме, Разрешения.':'Открой ссылку в Safari или Chrome и разреши камеру.'))}
  if(tk!==TK)return s.getTracks().forEach(t=>t.stop());
  try{localStorage.setItem('cam-ok',1)}catch(e){}
@@ -722,10 +737,10 @@ function fail(why){
 }
 function done(){
  stopCam();const x=SP.x,i=SP.i,was=rank().k,had=S.days[today()];
- S.open[i]=Math.max(Date.now(),S.open[i]||0)+x.min*60000;S.tasks++;S.got+=x.min;S.mins+=x.min;if(x.reps)S.reps+=x.reps;S.ex[x.k]=(S.ex[x.k]||0)+(x.reps||1);if(x.k===chal())S.gold=today();
+ S.open[i]=Math.max(Date.now(),S.open[i]||0)+x.min*60000;if(!x.short)S.tasks++;S.got+=x.min;S.mins+=x.min;if(x.reps)S.reps+=x.reps;S.ex[x.k]=(S.ex[x.k]||0)+(x.reps||1);const lv=Plus.level(S.pts).n,pt=Plus.add(S,Plus.pts(x,S.hard));S.pts+=pt;const up=Plus.level(S.pts).n;if(x.k===chal()&&!x.short)S.gold=today();
  if(S.tasks>=S.goal||had)S.days[today()]=S.gold===today()?2:1;save();
  const fin=!had&&S.days[today()],r=rank(),n=streak();draw();
- show(`<div class="rise"><svg viewBox="0 0 210 210" aria-hidden="true"><circle cx="105" cy="105" r="104" fill="#3a362f"/><circle cx="105" cy="105" r="94" fill="none" stroke="#b8261b" stroke-width="12"/><circle cx="105" cy="105" r="84" fill="#191816"/></svg><span class="big" id="mn"></span></div><h2 class="c">${mwN(x.min)} для ${esc(APPS[i].n)}</h2><p class="c">${x.n}: ${amount(x)}, всё засчитано.</p>${fin?`<p class="c"><b>Норма закрыта. ${n} ${dw(n)} подряд${n>1?'. Завтра снова.':', начало есть.'}</b></p>`:S.days[today()]?'':`<p class="c"><b>Сегодня ${S.tasks} из ${S.goal}. ${S.goal-S.tasks===1?'Ещё одно, и норма закрыта.':'Света стало больше. Продолжай.'}</b></p>`}${r.k>was?`<p class="c vow">Новое звание: ${r.n}</p>`:''}${btn('Дальше','close',null,'p end')}`);
+ show(`<div class="rise"><svg viewBox="0 0 210 210" aria-hidden="true"><circle cx="105" cy="105" r="104" fill="#3a362f"/><circle cx="105" cy="105" r="94" fill="none" stroke="#b8261b" stroke-width="12"/><circle cx="105" cy="105" r="84" fill="#191816"/></svg><span class="big" id="mn"></span></div><h2 class="c">${mwN(x.min)} для ${esc(APPS[i].n)}</h2><p class="c">${x.n}: ${amount(x)}, всё засчитано.</p><p class="c"><b class="pts">+${Plus.ptsW(pt)}</b></p>${up>lv?`<p class="c vow">Уровень ${up}</p>`:''}${fin?`<p class="c"><b>Норма закрыта. ${n} ${dw(n)} подряд${n>1?'. Завтра снова.':', начало есть.'}</b></p>`:S.days[today()]?'':x.short?`<p class="c">Для нормы дня нужно не меньше: ${amount(plan(x.k))}.</p>`:`<p class="c"><b>Сегодня ${S.tasks} из ${S.goal}. ${S.goal-S.tasks===1?'Ещё одно, и норма закрыта.':'Света стало больше. Продолжай.'}</b></p>`}${r.k>was?`<p class="c vow">Новое звание: ${r.n}</p>`:''}${btn('Дальше','close',null,'p end')}`);
  roll($('mn'),0);setTimeout(()=>{const e=$('mn');if(e)roll(e,x.min)},250);sparks();
 }
 const mwN=n=>pl(n,'минута','минуты','минут');
@@ -744,7 +759,7 @@ setInterval(()=>{if(S.day!==today()){Object.assign(S,zero());save()}if(ov.hidden
 lift(-.4);
 $('me').addEventListener('change',e=>{if(e.target.id==='news'){S.me.news=e.target.checked;save();newsDraw();syncMail()}});
 syncMail();keep.touch();arm();lockBar();
-if(!S.me)requestAnimationFrame(intro);else if(!S.apps.length)pickApps('first');else{draw();pop($('home'));guardOpen();if(ov.hidden&&Guard.due(S.me.name))A.guard()}
+if(!S.me)requestAnimationFrame(intro);else if(!S.apps.length)pickApps('first');else if(Plus.over(S)){draw();A.pay()}else{draw();pop($('home'));guardOpen();if(ov.hidden&&Guard.due(S.me.name))A.guard()}
 }
 </script>
 </body>
