@@ -37,6 +37,7 @@ svg{display:block}
 .veil{position:absolute;inset:0;background:#0d0d0cbd;opacity:0;transition:opacity .25s;pointer-events:none}
 #app:not([data-v=home]) .veil,.over .veil{opacity:1}
 #app.intro .veil{opacity:0}
+#app.intro #gymPic::after{background:linear-gradient(#0d0d0cb8,#0d0d0ca6 26%,#0d0d0c1f 46%,#0d0d0c1f 58%,#0d0d0ce6 92%)}
 /* фото-окошко за стеклом */
 .shot{height:140px;flex:none;border-radius:4px;overflow:hidden;position:relative;background:#050504;will-change:transform;box-shadow:0 0 0 1px #4a453b,0 5px 0 #000,0 24px 26px -14px #000}
 .shot span{position:absolute;inset:-4%}
@@ -169,6 +170,7 @@ button.pk{display:flex;flex-direction:column;align-items:center;gap:8px;padding:
 .pk[aria-pressed=true] .lk{transform:none}
 .add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
 .intro .pg p{color:var(--ink);font-size:21px;line-height:1.3;font-weight:600}
+.intro .pg p:not(.note){text-shadow:0 0 14px #0d0d0c,0 1px 3px #0d0d0c}
 .intro .pg p.note{font-size:15px;font-weight:500}
 .name{font-size:min(42vw,196px);line-height:.86;display:flex}
 .name i{font-style:normal}
@@ -199,6 +201,7 @@ button.pk{display:flex;flex-direction:column;align-items:center;gap:8px;padding:
 .sp{position:absolute;left:50%;top:26%;width:7px;height:7px;pointer-events:none}
 
 @media(max-height:680px){h2{font-size:40px}.big{font-size:140px}.face,.pg{gap:11px}.ic{width:50px;height:50px}#go{min-height:68px;font-size:32px}.dock{padding-top:12px}.rise{width:160px;height:160px}.rise .big{font-size:80px}}
+@media(max-height:680px){#home:has(#lockOn:not([hidden])) .big{font-size:96px}#lockOn{min-height:44px;padding-top:8px;padding-bottom:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* список складывается в 3D у края экрана и раскрывается, когда его листают */
 @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
