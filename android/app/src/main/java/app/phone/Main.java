@@ -10,6 +10,8 @@ import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.view.WindowInsets;
 import android.view.WindowManager;
@@ -192,8 +194,22 @@ public class Main extends Activity {
         }
     }
 
+    /** Ждём, пока человек включит разрешение, и сами возвращаем его в приложение: из настроек бывает трудно выйти. */
+    private final Handler wait = new Handler(Looper.getMainLooper());
+    private boolean given(String kind) {
+        return "usage".equals(kind) ? Guard.usage(this) : "overlay".equals(kind) ? Settings.canDrawOverlays(this) : Guard.battery(this);
+    }
+    private void back(String kind, int left) {
+        wait.removeCallbacksAndMessages(null);
+        if (left > 0) wait.postDelayed(() -> {
+            if (!given(kind)) { back(kind, left - 1); return; }
+            try { startActivity(new Intent(this, Main.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("back", true)); } catch (RuntimeException ignored) { }
+        }, 500);
+    }
+
     /** Настройки телефона, где человек сам даёт разрешения для замка. */
     private void ask(String kind) {
+        if (!"info".equals(kind) && !given(kind)) back(kind, 360);
         String page = "usage".equals(kind) ? Settings.ACTION_USAGE_ACCESS_SETTINGS
                 : "overlay".equals(kind) ? Settings.ACTION_MANAGE_OVERLAY_PERMISSION
                 : "battery".equals(kind) ? Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
@@ -215,6 +231,7 @@ public class Main extends Activity {
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
+        if (i.getBooleanExtra("back", false)) return;
         if (i.getBooleanExtra("want", false)) { web.evaluateJavascript("window.guardOpen&&window.guardOpen()", null); return; }
         Uri u = i.getData();
         if (u == null || !getPackageName().equals(u.getScheme()) || !"enter".equals(u.getHost())) return;
@@ -235,11 +252,12 @@ public class Main extends Activity {
     protected void onResume() {
         super.onResume();
         web.onResume();
+        wait.removeCallbacksAndMessages(null);
         /* могли вернуться из настроек с новым разрешением */
         Guard.start(getApplicationContext());
         web.evaluateJavascript("window.guardCheck&&window.guardCheck()", null);
     }
 
     @Override
-    protected void onDestroy() { web.destroy(); super.onDestroy(); }
+    protected void onDestroy() { wait.removeCallbacksAndMessages(null); web.destroy(); super.onDestroy(); }
 }
