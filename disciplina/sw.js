@@ -1,7 +1,7 @@
 /* «Акме» открывается без интернета: сначала сеть, а если её нет или она висит, сохранённая копия.
    На одном сайте живут два приложения, поэтому чистим только свои старые копии (они начинаются с APP). */
-const APP = 'akme-', NAME = APP + '8';
-const FILES = ['index.html', 'manifest.webmanifest', 'icon.svg', '../config.js', '../account.js', '../trainer.js', '../live.js', '../guard.js', '../img/sila.jpg', '../img/mel.jpg', '../img/ganteli.jpg', '../fonts/golos-ru.woff2', '../fonts/golos.woff2', '../fonts/sofia-ru.woff2', '../fonts/sofia.woff2'];
+const APP = 'akme-', NAME = APP + '9';
+const FILES = ['index.html', 'manifest.webmanifest', 'icon.svg', '../config.js', '../account.js', '../plus.js', '../trainer.js', '../live.js', '../guard.js', '../img/sila.jpg', '../img/mel.jpg', '../img/ganteli.jpg', '../fonts/golos-ru.woff2', '../fonts/golos.woff2', '../fonts/sofia-ru.woff2', '../fonts/sofia.woff2'];
 /* модель камеры и голос большие и не меняются: один раз скачали, дальше берём из памяти */
 const HEAVY = /\/(pose|voice)\//;
 const FONT = /^fonts\.(googleapis|gstatic)\.com$/;
