@@ -11,7 +11,9 @@ window.Trainer = (() => {
   const load = () => ready || (ready = (async () => {
     let m, base = HOME + 'pose/', model = base + 'model.task';
     try { m = await import(base + 'vision_bundle.mjs'); } catch (e) { m = await import(CDN + 'vision_bundle.mjs'); base = CDN; model = NET; }
-    const files = await m.FilesetResolver.forVisionTasks(base + 'wasm');
+    /* в APK лежит только быстрая сборка. Очень старому движку нужна другая, её берём из интернета */
+    const fast = await m.FilesetResolver.isSimdSupported().catch(() => true);
+    const files = await m.FilesetResolver.forVisionTasks((fast ? base : CDN) + 'wasm');
     const make = delegate => m.PoseLandmarker.createFromOptions(files, {
       baseOptions: { modelAssetPath: model, delegate }, runningMode: 'VIDEO', numPoses: 1,
       minPoseDetectionConfidence: .35, minPosePresenceConfidence: .35, minTrackingConfidence: .35 // лежащего вблизи модель узнаёт неуверенно
